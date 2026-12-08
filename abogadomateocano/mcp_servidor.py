@@ -16,6 +16,7 @@ No ejecuta comandos, no entra a sistemas y no envía nada a internet.
 import datetime as dt
 import json
 import os
+import re
 
 from . import AUTOR, anonimizar, claridad, contratos, extraer, indice, lote, plazos, preguntar, validar
 from .ia import cargar_env
@@ -39,7 +40,8 @@ def ruta_segura(ruta):
 
 
 def _salida(nombre):
-    carpeta = os.path.join(BASE, "salidas", f"{dt.datetime.now():%Y%m%d_%H%M%S}_{nombre}")
+    limpio = re.sub(r"[^A-Za-z0-9_\-]", "_", os.path.basename(str(nombre or "salida")))[:60] or "salida"
+    carpeta = os.path.join(BASE, "salidas", f"{dt.datetime.now():%Y%m%d_%H%M%S}_{limpio}")
     os.makedirs(carpeta, exist_ok=True)
     return carpeta
 

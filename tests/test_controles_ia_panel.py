@@ -133,7 +133,7 @@ class TestPanel(unittest.TestCase):
             return json.loads(r.read())
 
     def test_pagina_y_estado(self):
-        with urllib.request.urlopen(self.url + "/") as r:
+        with urllib.request.urlopen(self.url + "/?t=" + panel.TOKEN) as r:
             self.assertIn("Dr. Mateo Cano", r.read().decode())
         with urllib.request.urlopen(self.url + "/api/estado") as r:
             est = json.loads(r.read())

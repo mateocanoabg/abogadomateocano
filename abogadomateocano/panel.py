@@ -96,7 +96,12 @@ class Manejador(BaseHTTPRequestHandler):
         self.wfile.write(cuerpo)
 
     def _leer(self):
-        largo = int(self.headers.get("Content-Length") or 0)
+        try:
+            largo = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            raise ValueError("Tamaño de envío inválido")
+        if largo < 0:
+            raise ValueError("Tamaño de envío inválido")
         if largo > MAX_SUBIDA:
             raise ValueError("Archivo demasiado grande")
         return self.rfile.read(largo)
@@ -127,7 +132,15 @@ class Manejador(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._host_ok():
             return self.send_error(403)
-        if self.path == "/":
+        if self.path.split("?")[0] == "/":
+            from urllib.parse import parse_qs, urlsplit
+            if (parse_qs(urlsplit(self.path).query).get("t") or [""])[0] != TOKEN:
+                aviso = "Abrí el panel desde el programa (iniciar_windows.bat o el comando panel).".encode("utf-8")
+                self.send_response(403)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Content-Length", str(len(aviso)))
+                self.end_headers()
+                return self.wfile.write(aviso)
             cuerpo = PAGINA.replace("{{TOKEN}}", TOKEN).replace("{{VERSION}}", __version__).replace("{{AUTOR}}", AUTOR) \
                 .replace("{{CONTACTO}}", CONTACTO).replace("{{WEB}}", WEB).encode("utf-8")
             self.send_response(200)
@@ -264,14 +277,16 @@ class Manejador(BaseHTTPRequestHandler):
             if self.path == "/api/pase":
                 return self._json({"texto": pases.armar_pase(campos["clave"], campos.get("datos") or {})})
             self.send_error(404)
-        except Exception as e:  # el error se muestra en pantalla
-            self._json({"error": str(e)}, 400)
+        except (ValueError, KeyError) as e:  # errores esperables: el mensaje es nuestro y se muestra
+            self._json({"error": str(e).replace(RAIZ, "<programa>").replace(TRABAJOS, "<trabajos>")}, 400)
+        except Exception:  # lo inesperado no muestra detalles internos
+            self._json({"error": "Error interno. Corré 'diagnostico' y pedí ayuda."}, 400)
 
 
 def servir(puerto=8765, abrir=True):
     os.makedirs(TRABAJOS, exist_ok=True)
     srv = ThreadingHTTPServer(("127.0.0.1", puerto), Manejador)
-    url = f"http://127.0.0.1:{puerto}/"
+    url = f"http://127.0.0.1:{puerto}/?t={TOKEN}"
     print(f"abogadomateocano, creado por el {AUTOR}. Panel en {url}  (cerrá esta ventana para apagarlo)")
     if abrir:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()

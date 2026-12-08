@@ -7,7 +7,7 @@
 - Revisar configuración de IA: busca claves a la vista (las muestra tapadas), .env que se podría subir, permisos de "cualquier comando", servidores MCP sin versión fija e instrucciones peligrosas.
 - Clasificar mensajes en 4 grupos (descartar, para leer, reunión, para responder) sin IA.
 - Feriados provinciales: se elige la provincia con AMC_PROVINCIA. Catamarca verificada con el Digesto (11/05, 25/08 y 07/09). Las demás provincias solo avisan "verificar" hasta que alguien confirme la norma.
-- Seguridad: el panel controla mejor la ruta de la receta (no puede salir de su carpeta, también en Windows).
+- Seguridad (revisión de otras IA, cada punto verificado y probado): ruta de receta del panel con realpath; el panel solo se abre con la clave que pone el programa en la dirección; rechaza tamaños de envío negativos; los errores inesperados no muestran rutas internas; el bot solo obedece a su dueño aunque esté en un grupo (AMC_TELEGRAM_USUARIO); nombres de archivo sin comillas ni saltos de línea al enviarlos; nombres de carpetas de salida de la IA limpios.
 - Ideas adaptadas del proyecto ECC (licencia MIT), con código propio. Ver NOTICE.
 
 ## 0.4.1 (diciembre de 2026)

@@ -36,11 +36,19 @@ CARPETA = os.path.join(os.path.expanduser("~"), "abogadomateocano", "celular")
 MAX_ARCHIVO = 15 * 1024 * 1024
 
 
+def _nombre_cabecera(ruta):
+    """Nombre de archivo seguro para la cabecera del envío (sin comillas ni saltos de línea)."""
+    nombre = os.path.basename(ruta)
+    return "".join("_" if c in '"\\\r\n' or ord(c) < 32 else c for c in nombre) or "archivo"
+
+
 class Bot:
-    def __init__(self, token=None, chat=None):
+    def __init__(self, token=None, chat=None, usuario=None):
         cargar_env()
         self.token = token or os.environ.get("AMC_TELEGRAM_TOKEN", "")
         self.chat = str(chat or os.environ.get("AMC_TELEGRAM_CHAT", ""))
+        # quién puede dar órdenes: por defecto el mismo id del chat (chat privado). En un grupo, poné tu id.
+        self.usuario = str(usuario or os.environ.get("AMC_TELEGRAM_USUARIO", "") or self.chat)
         if not self.token or not self.chat:
             raise SystemExit("Falta AMC_TELEGRAM_TOKEN o AMC_TELEGRAM_CHAT en el .env (ver docs/IA_Y_AVISOS.md)")
         self.offset = 0
@@ -63,7 +71,7 @@ class Bot:
         with open(ruta, "rb") as f:
             contenido = f.read()
         cuerpo = (f"--{limite}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{self.chat}\r\n"
-                  f"--{limite}\r\nContent-Disposition: form-data; name=\"document\"; filename=\"{os.path.basename(ruta)}\"\r\n"
+                  f"--{limite}\r\nContent-Disposition: form-data; name=\"document\"; filename=\"{_nombre_cabecera(ruta)}\"\r\n"
                   "Content-Type: application/octet-stream\r\n\r\n").encode() + contenido + f"\r\n--{limite}--\r\n".encode()
         req = urllib.request.Request(f"https://api.telegram.org/bot{self.token}/sendDocument", data=cuerpo,
                                      headers={"Content-Type": f"multipart/form-data; boundary={limite}"})
@@ -153,7 +161,8 @@ class Bot:
             for u in r.get("result", []):
                 self.offset = u["update_id"] + 1
                 msg = u.get("message") or {}
-                if str((msg.get("chat") or {}).get("id")) != self.chat:
+                if (str((msg.get("chat") or {}).get("id")) != self.chat
+                        or str((msg.get("from") or {}).get("id")) != self.usuario):
                     continue  # mensajes de otros: se ignoran sin responder
                 try:
                     respuesta = self.archivo(msg["document"]) if msg.get("document") else self.responder(msg.get("text", ""))

@@ -329,5 +329,48 @@ class TestRutaReceta(unittest.TestCase):
                 panel._ruta_receta(mala)
 
 
+class TestSeguridadRevisionExterna(unittest.TestCase):
+    def test_nombre_cabecera(self):
+        from abogadomateocano.bot import _nombre_cabecera
+        n = _nombre_cabecera('/x/a"b\r\nX-Malo: 1.pdf')
+        self.assertNotIn('"', n)
+        self.assertNotIn("\r", n)
+        self.assertNotIn("\n", n)
+
+    def test_bot_ignora_a_otro_integrante(self):
+        from abogadomateocano.bot import Bot
+        b = Bot(token="x", chat="-100", usuario="42")
+        self.assertEqual(b.usuario, "42")
+        self.assertEqual(Bot(token="x", chat="42").usuario, "42")
+
+    def test_salida_mcp_no_sale_de_base(self):
+        from abogadomateocano import mcp_servidor
+        c = mcp_servidor._salida("../../etc")
+        self.assertTrue(os.path.realpath(c).startswith(os.path.realpath(mcp_servidor.BASE)))
+        os.rmdir(c)
+
+    def test_panel_pide_token_y_rechaza_largo_negativo(self):
+        import threading
+        import urllib.error
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+        from abogadomateocano import panel
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), panel.Manejador)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}/"
+        try:
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(base)
+            self.assertEqual(e.exception.code, 403)
+            self.assertEqual(urllib.request.urlopen(base + "?t=" + panel.TOKEN).status, 200)
+            pedido = urllib.request.Request(base + "api/plazo", data=b"", method="POST",
+                                            headers={"X-BC": panel.TOKEN, "Content-Length": "-5"})
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(pedido)
+            self.assertEqual(e.exception.code, 400)
+        finally:
+            srv.shutdown()
+
+
 if __name__ == "__main__":
     unittest.main()

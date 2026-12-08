@@ -58,3 +58,8 @@ Cuidados que ya trae:
 - Solo lee y escribe dentro de `TuUsuario/abogadomateocano` (o las carpetas que agregues en `AMC_MCP_CARPETAS`, separadas por `;`).
 - No ejecuta comandos, no entra a sistemas y no envía nada a internet. Lo que la IA mande a su propio servidor depende de la IA que elijas: para expedientes con datos, usá una IA local.
 - Todo documento lo revisa y firma una persona.
+
+
+## Si usás el bot en un grupo
+
+Por defecto el bot solo obedece a la persona cuyo id es el del chat (chat privado). Si lo ponés en un grupo, agregá en .env `AMC_TELEGRAM_USUARIO=` con tu id personal: los demás integrantes no van a poder darle órdenes.
