@@ -1,6 +1,11 @@
 # Cambios
 
 
+## 0.10.0 (diciembre de 2026)
+- Funciones para juzgados, funcionarios judiciales y secretarios (docs/JUZGADOS.md): modelos de proveído, cédula y oficio escritos de cero con huecos (comando despacho); control de una providencia antes de firmarla (comando proveido: fecha, plazo en letras y números, notificación, audiencias en días inhábiles, normas a verificar); causas paradas por tramos con agenda para volver a mirarlas (comando paradas); tiempos por tipo de trámite desde una planilla, con mediana, cuartiles y cantidad de casos, sin datos personales (comando tiempos). Tres herramientas MCP nuevas.
+- docs/PARA_QUIEN.md: una oficina nueva (juzgados y secretarías).
+
+
 ## 0.9.0 (diciembre de 2026)
 - Contratos entre privados, del lado de la empresa: contrato de trabajo, apercibimiento o suspensión por escrito, carta de despido con causa, contrato con proveedor o cliente (pyme), acuerdo de confidencialidad y compraventa internacional. Usan cláusulas comunes propias (no las del Estado) y marcan lo que preocupa: sanciones sin hechos concretos, descuentos de sueldo, motivos genéricos de despido, renuncias anticipadas, Incoterm y ley aplicable que faltan. Las normas que se nombran se verifican antes de usar.
 - PDF a Word editable (comando word y sección nueva del panel). Los escaneos se leen con OCR si la PC tiene Tesseract; queda el texto de cada página, sin el diseño original, y avisa qué páginas no se pudieron leer.

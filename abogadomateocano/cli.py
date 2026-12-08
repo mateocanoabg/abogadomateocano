@@ -279,6 +279,26 @@ def main(argv=None):
     fu.add_argument("--paginas", type=int, default=5)
     fu.add_argument("--chequear", action="store_true", help="probar si las direcciones encontradas responden")
     fu.add_argument("--markdown", action="store_true", help="rehacer docs/FUENTES_PUBLICAS.md")
+    de = sub.add_parser("despacho", help="providencia, cédula u oficio de una página con huecos (sin tipo: la lista)")
+    de.add_argument("tipo", nargs="?", default="")
+    de.add_argument("--dato", action="append", default=[], help="clave=valor (se repite)")
+    de.add_argument("--salida", default="Despacho.docx")
+    pv = sub.add_parser("proveido", help="controlar una providencia antes de firmarla (archivo o texto)")
+    pv.add_argument("origen")
+    pv.add_argument("--hoy", default="", help="fecha de hoy DD/MM/AAAA (para probar)")
+    pd = sub.add_parser("paradas", help="causas sin movimiento y agenda de impulso (planilla: causa, juzgado, ultimo_movimiento)")
+    pd.add_argument("planilla")
+    pd.add_argument("--desde", type=int, default=30, help="mostrar las que llevan N días o más sin movimiento")
+    pd.add_argument("--csv", help="guardar la agenda en una planilla")
+    pd.add_argument("--hoy", default="", help="fecha de hoy DD/MM/AAAA (para probar)")
+    ti = sub.add_parser("tiempos", help="cuánto tarda cada tipo de trámite, desde una planilla, sin datos personales")
+    ti.add_argument("planilla")
+    ti.add_argument("--desde", required=True, help="columna con la fecha de inicio")
+    ti.add_argument("--hasta", required=True, help="columna con la fecha de fin")
+    ti.add_argument("--por", default="", help="columna que agrupa (tipo de proceso, materia)")
+    ti.add_argument("--minimo", type=int, default=5, help="menos casos que esto: sin cifras")
+    ti.add_argument("--csv", help="guardar la tabla anónima")
+    ti.add_argument("--hoy", default="", help="fecha de corte DD/MM/AAAA (para probar)")
     sub.add_parser("servicios", help="soporte, instalación y servicios profesionales del autor")
 
     args = p.parse_args(argv)
@@ -409,6 +429,38 @@ def main(argv=None):
     if args.comando == "controlar":
         from . import secretario
         print(secretario.informe_salida(secretario.control_salida(args.archivo, args.autor, args.estricto)))
+        return 0
+    if args.comando in ("despacho", "proveido", "paradas", "tiempos"):
+        import datetime as _dt
+        from . import causas, juzgado
+        hoy = textos_leer_fecha(args.hoy) if getattr(args, "hoy", "") else _dt.date.today()
+        try:
+            if args.comando == "despacho":
+                if not args.tipo:
+                    for k, v in juzgado.listar_modelos().items():
+                        print(f"  {k}: {v}")
+                    print("Datos comunes: " + ", ".join(juzgado.COMUNES))
+                    return 0
+                datos = dict(x.split("=", 1) for x in args.dato if "=" in x)
+                ruta, faltan = juzgado.modelo(args.tipo, datos, args.salida)
+                print("Documento:", ruta)
+                if faltan:
+                    print("Quedaron huecos [COMPLETAR] en:", ", ".join(faltan))
+            elif args.comando == "proveido":
+                print(juzgado.informe_proveido(juzgado.controlar_proveido(args.origen, hoy=hoy)))
+            elif args.comando == "paradas":
+                res = juzgado.causas_paradas(causas.leer_planilla(args.planilla), hoy=hoy, desde_dias=args.desde)
+                print(juzgado.informe_paradas(res, hoy))
+                if args.csv:
+                    print("Agenda:", juzgado.guardar_agenda_csv(res, args.csv))
+            else:
+                res = juzgado.tiempos(causas.leer_planilla(args.planilla), args.desde, args.hasta, args.por, args.minimo)
+                print(juzgado.informe_tiempos(res, hoy))
+                if args.csv:
+                    print("Tabla anónima:", juzgado.guardar_tiempos_csv(res, args.csv, hoy))
+        except ValueError as e:
+            print("Error:", e)
+            return 1
         return 0
     if args.comando in ("caducidad", "astreintes", "recurso", "regimen"):
         from . import causas

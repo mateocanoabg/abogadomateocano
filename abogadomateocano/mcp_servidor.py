@@ -252,6 +252,27 @@ def crear_servidor():
         return secretario.informe_salida(secretario.control_salida(ruta_segura(archivo), autor))
 
     @srv.tool()
+    def controlar_proveido(archivo: str) -> str:
+        """Controla una providencia antes de firmarla: fecha, plazo en letras y números, notificación, fechas en días inhábiles y normas citadas (a verificar)."""
+        from . import juzgado
+        return juzgado.informe_proveido(juzgado.controlar_proveido(ruta_segura(archivo)))
+
+    @srv.tool()
+    def causas_paradas(planilla: str, desde_dias: int = 30) -> str:
+        """Planilla de causas (causa, juzgado, ultimo_movimiento) -> las que llevan semanas sin movimiento, por tramos, con agenda para volver a mirarlas."""
+        from . import causas, juzgado
+        return juzgado.informe_paradas(juzgado.causas_paradas(causas.leer_planilla(ruta_segura(planilla)), desde_dias=desde_dias))
+
+    @srv.tool()
+    def tiempos_por_tipo(planilla: str, desde: str, hasta: str, por: str = "") -> str:
+        """Cuánto tarda cada tipo de trámite entre dos columnas de fechas de una planilla (mediana y cuartiles), con la cantidad de casos y sin datos personales."""
+        from . import causas, juzgado
+        try:
+            return juzgado.informe_tiempos(juzgado.tiempos(causas.leer_planilla(ruta_segura(planilla)), desde, hasta, por))
+        except ValueError as e:
+            return "Error: " + str(e)
+
+    @srv.tool()
     def resumen_auditoria(archivos: list[str], tramite: str = "") -> str:
         """Audita un expediente y agrupa los hallazgos en pocas cosas para resolver (en vez de una lista larga)."""
         from . import auditar

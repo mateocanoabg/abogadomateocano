@@ -1,6 +1,6 @@
 # ¿Para quién es abogadomateocano?
 
-Un mismo programa, gratis, para diez tipos de oficinas. Cada una empieza por lo suyo. Los comandos se usan desde la ventana, el panel en el navegador, el celular o la IA de escritorio.
+Un mismo programa, gratis, para once tipos de oficinas. Cada una empieza por lo suyo. Los comandos se usan desde la ventana, el panel en el navegador, el celular o la IA de escritorio.
 
 Creado por el **Dr. Mateo Cano**, abogado. Si preferís que lo ponga en marcha en tu oficina o necesitás el trabajo jurídico alrededor, mirá [SERVICIOS.md](SERVICIOS.md).
 
@@ -159,3 +159,18 @@ Conectala con el programa (comando `mcp`): la IA le pide al programa lo mecánic
 - No envía nada a internet salvo que lo pidas (IA externa, bot, avisos o una búsqueda en una fuente pública).
 
 Para el trabajo técnico que va más allá del programa: **Dr. Mateo Cano**, abogadomateocano@gmail.com, abogadomateocano.com.
+
+## 11. Juzgados, funcionarios judiciales y secretarios
+
+**Lo que más tiempo lleva:** proveídos y cédulas que se repiten, controlar plazos y fechas de audiencia, saber qué causas se están durmiendo.
+
+| Para | Usá |
+|---|---|
+| Proveído, cédula u oficio con huecos marcados | `despacho` |
+| Controlar una providencia antes de firmarla | `proveido` |
+| Causas sin movimiento y agenda para volver a mirarlas | `paradas` |
+| Cuánto tarda cada tipo de trámite (sin datos personales) | `tiempos` |
+| Plazos con feriados y ferias | `plazo`, `calendario` |
+| Parte del día y control antes de entregar | `parte`, `controlar` |
+
+Más en [JUZGADOS.md](JUZGADOS.md).
