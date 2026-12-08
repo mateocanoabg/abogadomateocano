@@ -248,6 +248,17 @@ class TestRevisarIA(unittest.TestCase):
             self.assertIn("Baja y ejecuta", texto)
             self.assertIn("git no lo excluye", texto)
 
+    def test_no_confunde_claves_de_diccionario_ni_prohibiciones(self):
+        from abogadomateocano import revisar_ia
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "a.py"), "w") as f:
+                f.write('clave = "fecha"\nVAR_CLAVE = "ANON_KEY"\npassword = "abc123xyz"\n')
+            with open(os.path.join(d, "CLAUDE.md"), "w") as f:
+                f.write("- Nunca usar --no-verify\n")
+            h = revisar_ia.revisar(d)
+            self.assertEqual(len(h), 1)
+            self.assertIn("Contraseña", h[0][3])
+
     def test_carpeta_limpia(self):
         from abogadomateocano import revisar_ia
         with tempfile.TemporaryDirectory() as d:

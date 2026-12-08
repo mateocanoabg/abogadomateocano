@@ -30,7 +30,7 @@ CLAVES = [
     ("Clave de AWS", r"AKIA[0-9A-Z]{16}"),
     ("Token de bot de Telegram", r"\b\d{8,10}:[A-Za-z0-9_\-]{35}\b"),
     ("Clave privada", r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-    ("Contraseña escrita", r"(?i)(?:password|contrase(?:ñ|n)a|clave)\s*[=:]\s*['\"][^'\"\s]{6,}['\"]"),
+    ("Contraseña escrita", r"(?i)\b(?:password|passwd|pwd|contrase(?:ñ|n)a)\s*[=:]\s*['\"](?=[^'\"]*\d)[^'\"\s]{6,}['\"]"),
 ]
 
 INSTRUCCIONES_PELIGROSAS = [
@@ -131,6 +131,9 @@ def revisar(carpeta):
         if nombre in ("CLAUDE.md", "AGENTS.md", "GEMINI.md") or rel.replace("\\", "/").startswith((".claude/", "agents/")):
             for etiqueta, patron in INSTRUCCIONES_PELIGROSAS:
                 for m in re.finditer(patron, texto):
+                    linea = texto[texto.rfind("\n", 0, m.start()) + 1:texto.find("\n", m.end()) % (len(texto) + 1)]
+                    if re.search(r"(?i)\bnunca\b|\bno (?:uses|usar|hagas|hacer)\b|prohib|evit|saltear controles|never|don't|do not", linea):
+                        continue  # es una prohibición, no una orden
                     hallazgos.append(("medio", rel, _linea(texto, m.start()), f"Instrucción para revisar: {etiqueta}"))
         if nombre.endswith(".json") and re.search(r"(?i)settings|mcp|claude_desktop_config", nombre):
             try:
