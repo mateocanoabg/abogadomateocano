@@ -5,6 +5,7 @@
 - Comando "diagnostico" (y herramienta para la IA de escritorio): informe corto con versión, librerías y pruebas con datos inventados. No incluye documentos, datos personales ni rutas de la PC. Sirve para pedir ayuda.
 - Guía de mantenimiento: cómo mejorar el programa con tu IA, cómo devolver mejoras y cómo pedir ayuda.
 - Plantillas de ayuda de GitHub actualizadas para pegar el diagnóstico.
+- Lenguaje claro: más de 70 expresiones nuevas. Las fórmulas con efecto jurídico (hace lugar, notifíquese, archívese, visto, considerando) no se tocan.
 
 ## 0.4.0 (diciembre de 2026)
 

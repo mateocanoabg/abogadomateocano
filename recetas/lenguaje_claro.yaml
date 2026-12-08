@@ -47,3 +47,80 @@ expresiones:
   - {frase: "a tenor de lo dispuesto", cambio: "según"}
   - {frase: "dicho", cambio: "ese / este (si se usa como 'dicho expediente')"}
   - {frase: "dicha", cambio: "esa / esta (si se usa como 'dicha resolución')"}
+  # Sumadas el 08-12-2026 (sugeridas por otras IA, revisadas una por una).
+  # No se incluyeron fórmulas con efecto jurídico (hace lugar, notifíquese, hágase saber, archívese,
+  # cúmplase, visto, considerando, resuelvo) porque cambiarlas cambia el sentido o la validez.
+  - {frase: "de conformidad con lo establecido en", cambio: "según"}
+  - {frase: "en lo que respecta a", cambio: "sobre"}
+  - {frase: "con relación a lo expuesto", cambio: "sobre esto"}
+  - {frase: "mediante la presente", cambio: "por esta nota (o quitarlo)"}
+  - {frase: "por medio de la presente", cambio: "por esta nota (o quitarlo)"}
+  - {frase: "se deja constancia de que", cambio: "queda registrado que"}
+  - {frase: "se deja debida constancia", cambio: "se deja constancia"}
+  - {frase: "proceda a dar intervención a", cambio: "envíe a"}
+  - {frase: "se procede a dar intervención", cambio: "se da intervención"}
+  - {frase: "a la mayor brevedad posible", cambio: "un plazo concreto (por ejemplo: en 5 días hábiles)"}
+  - {frase: "en tiempo y forma", cambio: "dentro del plazo y con los requisitos que corresponden"}
+  - {frase: "obra en autos", cambio: "está en el expediente"}
+  - {frase: "obra agregado a las presentes actuaciones", cambio: "se incorporó al expediente"}
+  - {frase: "se encuentra glosado", cambio: "está incorporado"}
+  - {frase: "de las constancias obrantes", cambio: "de los documentos del expediente"}
+  - {frase: "conforme surge de las actuaciones", cambio: "según consta en el expediente"}
+  - {frase: "dicho extremo", cambio: "ese punto"}
+  - {frase: "los suscriptos", cambio: "quienes firmamos"}
+  - {frase: "se encuentra facultado para", cambio: "puede"}
+  - {frase: "resulta procedente", cambio: "corresponde"}
+  - {frase: "no existen óbices legales para", cambio: "no hay impedimentos legales para"}
+  - {frase: "se impone la necesidad de", cambio: "hay que"}
+  - {frase: "en carácter de", cambio: "como"}
+  - {frase: "con fecha de hoy", cambio: "hoy"}
+  - {frase: "reviste el carácter de urgente", cambio: "es urgente"}
+  - {frase: "a título meramente ilustrativo", cambio: "como ejemplo"}
+  - {frase: "en un todo de acuerdo con", cambio: "de acuerdo con"}
+  - {frase: "se ha dado inicio a", cambio: "se inició"}
+  - {frase: "se ha procedido a realizar", cambio: "se realizó"}
+  - {frase: "se deberá proceder a efectuar", cambio: "se deberá realizar"}
+  - {frase: "corresponde proceder a la remisión", cambio: "corresponde remitir"}
+  - {frase: "cumplido que sea", cambio: "una vez cumplido"}
+  - {frase: "en lo sucesivo", cambio: "de ahora en adelante"}
+  - {frase: "tengo el agrado de dirigirme a usted", cambio: "me dirijo a usted"}
+  - {frase: "me dirijo a usted a efectos de solicitar", cambio: "le solicito"}
+  - {frase: "vengo por la presente a informar", cambio: "informo"}
+  - {frase: "cabe poner de resalto", cambio: "cabe destacar"}
+  - {frase: "es dable señalar", cambio: "cabe señalar"}
+  - {frase: "es dable recordar", cambio: "cabe recordar"}
+  - {frase: "se estima pertinente", cambio: "se considera conveniente"}
+  - {frase: "se considera oportuno y conveniente", cambio: "se considera conveniente"}
+  - {frase: "en caso de corresponder", cambio: "si corresponde"}
+  - {frase: "de corresponder", cambio: "si corresponde"}
+  - {frase: "con carácter previo", cambio: "antes"}
+  - {frase: "en forma previa", cambio: "antes"}
+  - {frase: "con posterioridad", cambio: "después"}
+  - {frase: "en referencia a", cambio: "sobre"}
+  - {frase: "en razón de lo expuesto", cambio: "por lo expuesto"}
+  - {frase: "por las razones precedentemente expuestas", cambio: "por estas razones"}
+  - {frase: "de acuerdo con lo manifestado", cambio: "según lo informado"}
+  - {frase: "se adjunta a la presente", cambio: "se adjunta"}
+  - {frase: "en función de lo expuesto", cambio: "por lo anterior"}
+  - {frase: "por cuanto antecede", cambio: "por lo anterior"}
+  - {frase: "en ese orden de ideas", cambio: "por eso"}
+  - {frase: "sin otro particular", cambio: "(se puede quitar)"}
+  - {frase: "sirva la presente de atenta nota", cambio: "(se puede quitar)"}
+  - {frase: "de mi mayor consideración", cambio: "(se puede quitar o usar un saludo simple)"}
+  - {frase: "agradeciéndole por anticipado", cambio: "le agradezco"}
+  - {frase: "quedo a la espera de", cambio: "espero"}
+  - {frase: "poner en conocimiento", cambio: "informar"}
+  - {frase: "poner en consideración", cambio: "presentar para su análisis"}
+  - {frase: "llegar a la conclusión", cambio: "concluir"}
+  - {frase: "llevar a cabo", cambio: "realizar / hacer"}
+  - {frase: "efectuar la solicitud", cambio: "solicitar"}
+  - {frase: "proceder a la revisión", cambio: "revisar"}
+  - {frase: "adoptar una decisión", cambio: "decidir"}
+  - {frase: "otorgar autorización", cambio: "autorizar"}
+  - {frase: "brindar apoyo", cambio: "apoyar"}
+  - {frase: "proveer información", cambio: "informar"}
+  - {frase: "a tales efectos", cambio: "para eso"}
+  - {frase: "en vista de que", cambio: "porque"}
+  - {frase: "no obstante el hecho de que", cambio: "aunque"}
+  - {frase: "tener el agrado de", cambio: "comunicar / informar"}
+  - {frase: "a partir de la fecha de notificación", cambio: "desde la notificación"}
