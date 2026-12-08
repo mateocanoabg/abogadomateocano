@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
 
 from . import AUTOR, CONTACTO, WEB, __version__, armar, bitacora, contratos, documentos, extraer, ia, pases, validar
-from . import anonimizar, claridad, indice, lote, plazos, preguntar, utilidades
+from . import anonimizar, chat, claridad, indice, lote, plazos, preguntar, utilidades
 from .recetas import NO_RECETAS, Receta
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -154,6 +154,20 @@ class Manejador(BaseHTTPRequestHandler):
             self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
             return self.wfile.write(cuerpo)
+        if self.path.split("?")[0] == "/chat":
+            from urllib.parse import parse_qs, urlsplit
+            if (parse_qs(urlsplit(self.path).query).get("t") or [""])[0] != TOKEN:
+                return self.send_error(403)
+            cuerpo = _pagina_chat().encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Security-Policy", "default-src 'self' 'unsafe-inline'; object-src 'none'; "
+                             "base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.end_headers()
+            return self.wfile.write(cuerpo)
         if self.path == "/api/estado":
             if not secrets.compare_digest(self.headers.get("X-BC", ""), TOKEN):
                 return self.send_error(403)
@@ -269,6 +283,21 @@ class Manejador(BaseHTTPRequestHandler):
                             z.write(os.path.join(raiz, a), os.path.relpath(os.path.join(raiz, a), os.path.join(carpeta, "lote")))
                 return self._json({"trabajo": tid, "generados": ["documentos.zip"],
                                    "filas": [{"fila": r["fila"], "documentos": r["documentos"], "alertas": r["alertas"]} for r in res]})
+            if self.path == "/api/chat":
+                acc = campos.get("accion", "")
+                if acc == "plazo":
+                    return self._json(chat.plazo(campos.get("fecha", ""), campos.get("dias", "")))
+                if acc == "dato":
+                    return self._json(chat.dato(campos.get("valor", "")[:2000]))
+                if acc == "revisar":
+                    return self._json(chat.revisar(campos.get("texto", "")[:200000], campos.get("tipo", "")))
+                if acc == "tapar":
+                    return self._json(chat.tapar(campos.get("texto", "")[:200000]))
+                if acc == "leer":
+                    if not rutas:
+                        return self._json({"error": "No llegó el archivo."})
+                    return self._json({"texto": "\n".join(p.texto for p in extraer.leer(rutas[0]))[:200000]})
+                return self._json({"error": "No entendí el pedido."}, 400)
             if self.path == "/api/plazo":
                 return self._json({"texto": plazos.informe(plazos.leer_fecha(campos["fecha"]), int(campos["dias"]))})
             if self.path == "/api/preguntar":
@@ -392,6 +421,14 @@ class Manejador(BaseHTTPRequestHandler):
             self._json({"error": "Error interno. Corré 'diagnostico' y pedí ayuda."}, 400)
 
 
+def _pagina_chat():
+    ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chat.html")
+    with open(ruta, encoding="utf-8") as f:
+        h = f.read()
+    h = re.sub(r"<!--EJ-->.*?<!--/EJ-->", "", h, flags=re.S)
+    return h.replace("<title>Probá abogadomateocano sin instalar nada</title>", "<title>Asistente abogadomateocano</title>")
+
+
 def servir(puerto=8765, abrir=True):
     os.makedirs(TRABAJOS, exist_ok=True)
     srv = ThreadingHTTPServer(("127.0.0.1", puerto), Manejador)
@@ -474,7 +511,7 @@ a{color:var(--azul);font-weight:700;text-decoration:underline}
 <header><div class="marca" onclick="ver('inicio')">ABOGADO<span>MATEO</span>CANO</div><p>Creado por el {{AUTOR}} &middot; {{CONTACTO}}</p></header>
 <main>
 <section id="inicio"><div class="hero"><span class="pill">Gratis y en tu PC</span><h1>Armá y revisá documentos sin errores.</h1><p>Elegí una opción. Se hace en un minuto.</p></div>
-<div class="grid"><button class="tarjeta" onclick="ver('armar')"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></div><b>Armar documentos</b><span>Subí el expediente y salen los Word.</span><em>1 minuto</em></button><button class="tarjeta" onclick="ver('revisar')"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div><b>Revisar un contrato</b><span>Marca lo que falta y lo peligroso.</span><em>Antes de firmar</em></button><button class="tarjeta" onclick="ver('plazos')"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></div><b>Contar un plazo</b><span>Con fines de semana y feriados.</span><em>Sin errores de cuenta</em></button><button class="tarjeta" onclick="ver('buscar')"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/><circle cx="18" cy="12" r="2"/></svg></div><b>Buscar en el expediente</b><span>En qué archivo y en qué página.</span><em>Sin internet</em></button><button class="tarjeta" onclick="ver('limpiar')"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 19l9-9M14 4l6 6-4 4-6-6z"/></svg></div><b>Limpiar antes de enviar</b><span>Sin autor ni datos ocultos.</span><em>Más prolijo</em></button><button class="tarjeta" onclick="ver('tapar')"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><b>Tapar datos personales</b><span>DNI, CUIT, CBU, correos y nombres.</span><em>Para compartir</em></button></div>
+<div class="grid"><a class="tarjeta" href="/chat?t={{TOKEN}}" style="text-decoration:none;background:var(--azul);color:#fff"><div class="ico" style="background:var(--azul2)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div><b style="color:#fff">Preguntale al asistente</b><span>Escribí o hablá: plazos, CUIT, revisar un Word.</span><em>Chat</em></a><button class="tarjeta" onclick="ver('armar')"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></div><b>Armar documentos</b><span>Subí el expediente y salen los Word.</span><em>1 minuto</em></button><button class="tarjeta" onclick="ver('revisar')"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div><b>Revisar un contrato</b><span>Marca lo que falta y lo peligroso.</span><em>Antes de firmar</em></button><button class="tarjeta" onclick="ver('plazos')"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></div><b>Contar un plazo</b><span>Con fines de semana y feriados.</span><em>Sin errores de cuenta</em></button><button class="tarjeta" onclick="ver('buscar')"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/><circle cx="18" cy="12" r="2"/></svg></div><b>Buscar en el expediente</b><span>En qué archivo y en qué página.</span><em>Sin internet</em></button><button class="tarjeta" onclick="ver('limpiar')"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 19l9-9M14 4l6 6-4 4-6-6z"/></svg></div><b>Limpiar antes de enviar</b><span>Sin autor ni datos ocultos.</span><em>Más prolijo</em></button><button class="tarjeta" onclick="ver('tapar')"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><b>Tapar datos personales</b><span>DNI, CUIT, CBU, correos y nombres.</span><em>Para compartir</em></button></div>
 <div class="mas-t">Más herramientas</div><div class="chips" id="mas"></div>
 <p class="seguro">Tus archivos no salen de tu computadora. El programa no entra al GDE ni pide claves.</p></section>
 <section id="armar"><h2>Armar documentos</h2>
@@ -616,7 +653,7 @@ const mas=document.getElementById("mas");
 for(const k in SEC){if(PRINC.includes(k))continue;const b=document.createElement("button");b.textContent=SEC[k];b.onclick=()=>ver(k);mas.appendChild(b)}
 document.querySelectorAll("section").forEach(sec=>{if(sec.id=="inicio")return;const v=document.createElement("button");v.className="volver";v.textContent="\u2190 Inicio";v.onclick=()=>ver("inicio");sec.prepend(v)});
 function ver(k){document.querySelectorAll("section").forEach(x=>x.classList.toggle("activo",x.id==k));window.scrollTo(0,0)}
-ver("inicio");
+ver(SEC[location.hash.slice(1)]?location.hash.slice(1):"inicio");
 function vistaTexto(t){const L=t.split("\n"),a=[],n=[];L.forEach(l=>{(/^(No se eligió provincia|Controlá asuetos|tu jurisdicción)/.test(l.trim())?n:a).push(l)});return `<pre>${esc(a.join("\n"))}</pre>`+(n.length?`<p class="origen">${esc(n.join(" "))}</p>`:"")}
 function banner(n,txt){return n?`<div class="banner mal"><b>${n}</b> ${txt}</div>`:`<div class="banner bien">No encontré observaciones. Igual leelo antes de firmar.</div>`}
 function esc(t){return String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}

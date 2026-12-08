@@ -1,34 +1,22 @@
 """Puente entre la pagina /probar/ y el programa abogadomateocano (corre en el navegador, sin servidor)."""
 import io, json, re, zipfile
-from abogadomateocano import plazos, utilidades, validar, contratos, anonimizar
+from abogadomateocano import chat, contratos
 
 
 def plazo(fecha, dias):
-    try:
-        t = plazos.informe(plazos.leer_fecha(fecha), int(dias))
-    except Exception:
-        return json.dumps({"error": "Revisá la fecha (DD/MM/AAAA) y los días."})
-    t = "\n".join(l for l in t.splitlines() if not l.startswith("Quedan"))
-    return json.dumps({"texto": t})
+    return json.dumps(chat.plazo(fecha, dias))
 
 
 def dato(valor):
-    partes = [x for x in valor.split() if x.strip()]
-    return json.dumps({"lineas": [utilidades.controlar_dato(x) for x in partes][:20]})
+    return json.dumps(chat.dato(valor))
 
 
 def revisar(texto, tipo):
-    out = {"alertas": validar.revisar_texto(texto)}
-    if tipo:
-        try:
-            out["contrato"] = contratos.revisar_contrato(texto, tipo)
-        except KeyError:
-            pass
-    return json.dumps(out)
+    return json.dumps(chat.revisar(texto, tipo))
 
 
 def tapar(texto):
-    return json.dumps({"texto": anonimizar.tapar_texto(texto)[0]})
+    return json.dumps(chat.tapar(texto))
 
 
 def tipos():

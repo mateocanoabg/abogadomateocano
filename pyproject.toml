@@ -26,3 +26,7 @@ abogadomateocano = "abogadomateocano.cli:main"
 
 [tool.setuptools]
 packages = ["abogadomateocano"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+abogadomateocano = ["chat.html"]

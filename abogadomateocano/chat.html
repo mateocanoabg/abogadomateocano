@@ -40,12 +40,12 @@ pre{white-space:pre-wrap;background:#f1f7f9;padding:10px 12px;border-radius:12px
 .ib.env{background:var(--azul);color:#fff}.ib.grab{background:var(--rojo);color:#fff}
 #info{flex:0 0 auto;text-align:center;font-size:12px;color:#46646d;padding:4px 10px 0}
 </style></head><body>
-<header><div class="av">AM</div><div class="tit"><b>Asistente abogadomateocano</b><span id="estado"><i class="punto"></i><em id="estado_t" style="font-style:normal">Preparando el programa…</em></span></div><a class="pc" href="https://github.com/mateocanoabg/abogadomateocano">Versión de PC</a></header>
+<header><div class="av">AM</div><div class="tit"><b>Asistente abogadomateocano</b><span id="estado"><i class="punto"></i><em id="estado_t" style="font-style:normal">Preparando el programa…</em></span></div><a class="pc" id="lpc" href="https://github.com/mateocanoabg/abogadomateocano">Versión de PC</a></header>
 <div id="msgs">
 <div class="m nota">Gratis. Lo que escribís o adjuntás no sale de tu equipo. Ayuda a controlar, no reemplaza la lectura de quien firma.</div>
-<div class="m bot"><p><b>Hola.</b> Escribime o hablame lo que necesitás, o adjuntá un Word. Mirá un ejemplo:</p></div>
+<!--EJ--><div class="m bot"><p><b>Hola.</b> Escribime o hablame lo que necesitás, o adjuntá un Word. Mirá un ejemplo:</p></div>
 <div class="m yo">¿Cuándo vence un plazo de 10 días hábiles si me notificaron el 04/12/2026?</div>
-<div class="m bot">{{PLAZO}}<p style="margin-top:8px">Probá con tus datos: escribí abajo, adjuntá un Word o tocá el micrófono.</p></div>
+<div class="m bot">{{PLAZO}}<p style="margin-top:8px">Probá con tus datos: escribí abajo, adjuntá un Word o tocá el micrófono.</p></div><!--/EJ-->
 </div>
 <div id="sug"></div>
 <div id="barra">
@@ -57,13 +57,16 @@ pre{white-space:pre-wrap;background:#f1f7f9;padding:10px 12px;border-radius:12px
 </div>
 <script>
 const $=i=>document.getElementById(i);
+const PC=location.pathname==="/chat",TOKEN=new URLSearchParams(location.search).get("t")||"";
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm=t=>t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 /* ---------- motor (Python en el navegador) ---------- */
 let py=null,glue=null,cargando=null;
 function estado(t,ok){$("estado_t").textContent=t;$("estado").parentElement.classList.toggle("listo",!!ok)}
+const api=async(accion,d={})=>{const f=new FormData();f.set("accion",accion);for(const k in d)f.set(k,d[k]);return (await fetch("/api/chat",{method:"POST",headers:{"X-BC":TOKEN},body:f})).json()};
 function motor(){if(cargando)return cargando;
+ if(PC){glue={plazo:(f,d)=>api("plazo",{fecha:f,dias:d}),dato:v=>api("dato",{valor:v}),revisar:(t,tipo)=>api("revisar",{texto:t,tipo:tipo||""}),tapar:t=>api("tapar",{texto:t})};estado("Listo",true);cargando=Promise.resolve(true);return cargando}
  cargando=(async()=>{
   await new Promise((ok,mal)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";s.onload=ok;s.onerror=mal;document.head.appendChild(s)});
   py=await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"});
@@ -72,8 +75,8 @@ function motor(){if(cargando)return cargando;
   glue=py.pyimport("glue");estado("Listo",true);return true})()
  .catch(e=>{estado("No pude preparar el programa");throw e});return cargando}
 const lento=()=>{const c=navigator.connection;return c&&(c.saveData||/2g|3g/.test(c.effectiveType||""))};
-if(!lento())setTimeout(motor,500);else estado("Se activa cuando escribas");
-const J=s=>JSON.parse(s);
+if(PC)motor();else if(!lento())setTimeout(motor,500);else estado("Se activa cuando escribas");
+const J=s=>typeof s==="string"?JSON.parse(s):s;
 /* ---------- vistas ---------- */
 function vPlazo(t){const m=/VENCE\s*:?\s*(.+)/.exec(t);const a=t.split("\n").filter(l=>!/^(No se eligió provincia|Controlá asuetos|tu jurisdicción)/.test(l.trim()));
  return(m?`<div class="gran"><span>VENCE</span><b>${esc(m[1])}</b></div>`:"")+`<pre>${esc(a.join("\n"))}</pre>`}
@@ -86,7 +89,7 @@ const vDato=l=>l.map(x=>`<p class="${/NO v/i.test(x)?"a":"v"}">${esc(x)}</p>`).j
 const msgs=$("msgs");
 function burbuja(cls,html){const d=document.createElement("div");d.className="m "+cls;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
 const bot=h=>burbuja("bot",h), yo=h=>burbuja("yo",h);
-function irPC(txt){return `<p>${esc(txt)}</p><a class="irpc" href="https://github.com/mateocanoabg/abogadomateocano">Descargar la versión de PC (gratis)</a>`}
+function irPC(txt,sec){if(PC)return `<p>${esc(txt)}</p><a class="irpc" href="/?t=${encodeURIComponent(TOKEN)}#${sec||"inicio"}">Abrir en el panel</a>`;return `<p>${esc(txt)}</p><a class="irpc" href="https://github.com/mateocanoabg/abogadomateocano">Descargar la versión de PC (gratis)</a>`}
 function sugerir(l){const s=$("sug");s.innerHTML="";l.forEach(([t,f])=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;s.appendChild(b)})}
 const SUG0=()=>sugerir([["Contar un plazo",()=>{yo("Contar un plazo");pend={i:"plazo",f:null,d:null};pedirPlazo()}],["Revisar un Word",()=>$("arch").click()],["Controlar un CUIT",()=>{yo("Controlar un CUIT");bot("<p>Escribí o dictá el número.</p>");$("t").focus()}],["Más",()=>{yo("¿Qué más hace?");ayuda()}]]);
 function poner(t){$("t").value=t;crecer();botones();$("t").focus()}
@@ -98,9 +101,10 @@ $("env").onclick=enviar;$("clip").onclick=()=>$("arch").click();
 let adjunto=null,pend=null,ultimoTexto="";
 $("arch").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  yo(`<span class="arch">${esc(f.name)}</span>`);
- if(/\.pdf$/i.test(f.name)){bot(irPC("Los PDF los leo en la versión de PC (trabaja con expedientes completos, sin que nada salga de tu computadora). Acá probá con un Word (.docx) o pegá el texto."));return}
+ if(!PC&&/\.pdf$/i.test(f.name)){bot(irPC("Los PDF los leo en la versión de PC (trabaja con expedientes completos, sin que nada salga de tu computadora). Acá probá con un Word (.docx) o pegá el texto."));return}
  const esp=escribiendo();try{await motor()}catch(_){esp();bot("<p>No pude preparar el programa en este navegador. Probá con otro.</p>");return}
- let txt;if(/\.docx$/i.test(f.name)){py.globals.set("_b",new Uint8Array(await f.arrayBuffer()));txt=py.runPython("glue.docx_texto(_b.to_py())")}else txt=await f.text();
+ let txt;if(PC){const fd=new FormData();fd.set("accion","leer");fd.append("archivos",f);try{const r=await (await fetch("/api/chat",{method:"POST",headers:{"X-BC":TOKEN},body:fd})).json();if(r.error){esp();bot(`<p class="a">${esc(r.error)}</p>`);return}txt=r.texto}catch(_){esp();bot("<p>No pude leer el archivo.</p>");return}}
+ else if(/\.docx$/i.test(f.name)){py.globals.set("_b",new Uint8Array(await f.arrayBuffer()));txt=py.runPython("glue.docx_texto(_b.to_py())")}else txt=await f.text();
  esp();ultimoTexto=txt.slice(0,200000);adjunto=f.name;revisarTexto(ultimoTexto);});
 function escribiendo(){const d=bot('<div class="escribe"><i></i><i></i><i></i></div>');return()=>d.remove()}
 async function enviar(){const t=$("t").value.trim();if(!t)return;$("t").value="";crecer();botones();yo(esc(t).replace(/\n/g,"<br>"));await procesar(t)}
@@ -125,7 +129,8 @@ async function procesar(t){
  if(/\b(hola|buenas|buen dia|buenos dias|hey)\b/.test(a)&&t.length<30){return bot("<p>Hola. Decime qué necesitás o tocá una opción de abajo.</p>")}
  if(/(que (mas )?(haces|hace|podes|sabes|puedo)|ayuda|opciones|funciones|para que sirve)/.test(a))return ayuda();
  if(/(armar|redactar|proyecto de resolucion|dictamen|auditar|auditoria|expediente|foliar|folio|separar|unir pdf|comparar|limpiar|metadatos|planilla|telegram|bot\b|word a pdf)/.test(a)&&!/(plazo|vence|cuit|cbu|dni)/.test(a))
-  return bot(irPC("Eso lo hace la versión de PC: arma documentos desde el expediente, audita, busca en PDF, folia, compara y limpia datos ocultos. Todo en tu computadora."));
+  return bot(irPC(PC?"Eso se hace en el panel. Tocá el botón.":"Eso lo hace la versión de PC: arma documentos desde el expediente, audita, busca en PDF, folia, compara y limpia datos ocultos. Todo en tu computadora.",
+   /(auditar|auditoria)/.test(a)?"auditar":/comparar/.test(a)?"comparar":/(limpiar|metadatos)/.test(a)?"limpiar":/planilla/.test(a)?"planilla":/(foliar|folio|separar|unir pdf|word a pdf)/.test(a)?"herramientas":/expediente/.test(a)?"buscar":"armar"));
  if(/(tapa|tapar|anonimiz|oculta|censura|datos personales)/.test(a)){const x=t.replace(/^.*?(tap[aá]r?|anonimiz\w*|ocult\w*|censur\w*)[^:]*:?/i,"").trim()||ultimoTexto;
   if(x.length<12)return bot("<p>Pegá el texto que querés tapar (o adjuntá un Word) y lo hago.</p>");return tapar(x)}
  if(/(plazo|vence|vencimiento|dias habiles|cuanto (me )?queda|notific)/.test(a)||(fechasEn(t).length&&diasEn(t))){pend={i:"plazo",f:fechasEn(t)[0]||null,d:diasEn(t)};
@@ -140,14 +145,14 @@ function fHoy(off){const d=new Date(Date.now()-off*864e5);return `${p2(d.getDate
 function pedirPlazo(){if(!pend.f){sugerir([["Hoy",()=>{yo("Hoy");procesar(fHoy(0))}],["Ayer",()=>{yo("Ayer");procesar(fHoy(1))}]]);return bot("<p>¿Qué día te notificaron? Tocá una opción o escribí la fecha.</p>")}
  sugerir([3,5,10,15,30].map(n=>[n+" días",()=>{yo(n+" días");procesar(String(n))}]));return bot("<p>¿De cuántos días hábiles es el plazo?</p>")}
 async function usar(f){const e=escribiendo();try{await motor();const r=await f();e();return r}catch(x){e();bot("<p>No pude hacerlo en este navegador. La versión de PC sí.</p>");throw x}}
-async function plazo(f,d){const r=await usar(()=>J(glue.plazo(f,d)));if(r.error)return bot(`<p class="a">${esc(r.error)}</p>`);bot(vPlazo(r.texto));
+async function plazo(f,d){const r=await usar(async()=>J(await glue.plazo(f,d)));if(r.error)return bot(`<p class="a">${esc(r.error)}</p>`);bot(vPlazo(r.texto));
  SUG0()}
-async function dato(n){const r=await usar(()=>J(glue.dato(n.join(" "))));bot(vDato(r.lineas));SUG0()}
-async function revisarTexto(txt,tipo=""){const r=await usar(()=>J(glue.revisar(txt,tipo)));bot(vRev(r));
+async function dato(n){const r=await usar(async()=>J(await glue.dato(n.join(" "))));bot(vDato(r.lineas));SUG0()}
+async function revisarTexto(txt,tipo=""){const r=await usar(async()=>J(await glue.revisar(txt,tipo)));bot(vRev(r));
  sugerir([["Revisar cláusulas de contrato",()=>{yo("Revisar cláusulas de contrato");revisarTexto(txt,"general")}],["Tapar los datos personales",()=>{yo("Tapar los datos personales");tapar(txt)}]])}
-async function tapar(txt){const r=await usar(()=>J(glue.tapar(txt)));const d=bot(`<p>Listo. Datos tapados:</p><pre>${esc(r.texto)}</pre><button class="copiar">Copiar texto</button>`);
+async function tapar(txt){const r=await usar(async()=>J(await glue.tapar(txt)));const d=bot(`<p>Listo. Datos tapados:</p><pre>${esc(r.texto)}</pre><button class="copiar">Copiar texto</button>`);
  d.querySelector(".copiar").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(r.texto);e.target.textContent="Copiado"};SUG0()}
-function ayuda(){bot("<p>Acá puedo:</p><p>• Contar plazos con feriados<br>• Controlar CUIT, CUIL, CBU y DNI<br>• Revisar un Word o un texto (CUIT mal, huecos, fechas imposibles)<br>• Tapar datos personales</p>"+irPC("Para armar documentos desde un expediente, auditar, buscar en PDF y más, usá la versión de PC."));SUG0()}
+function ayuda(){bot("<p>Acá puedo:</p><p>• Contar plazos con feriados<br>• Controlar CUIT, CUIL, CBU y DNI<br>• Revisar un Word o un texto (CUIT mal, huecos, fechas imposibles)<br>• Tapar datos personales</p>"+irPC(PC?"Para armar documentos, auditar y más, abrí el panel.":"Para armar documentos desde un expediente, auditar, buscar en PDF y más, usá la versión de PC."));SUG0()}
 /* ---------- voz ---------- */
 let rec=null,avisoVoz=false;
 $("mic").onclick=()=>{if(rec){rec.stop();return}
@@ -156,5 +161,6 @@ $("mic").onclick=()=>{if(rec){rec.stop();return}
  rec.onstart=()=>$("mic").classList.add("grab");
  rec.onresult=e=>{let s="";for(const r of e.results)s+=r[0].transcript;fin=s;$("t").value=s;crecer()};
  rec.onerror=()=>{};rec.onend=()=>{$("mic").classList.remove("grab");rec=null;if(fin.trim())setTimeout(enviar,300)};rec.start()};
+if(PC){const l=$("lpc");l.textContent="Panel";l.href="/?t="+encodeURIComponent(TOKEN);bot("<p><b>Hola.</b> Escribime o hablame lo que necesitás, o adjuntá un Word o un PDF. Voy directo al dato.</p>");const n=document.querySelector(".m.nota");if(n)n.textContent="Todo queda en tu computadora. Ayuda a controlar, no reemplaza la lectura de quien firma."}
 SUG0();botones();
 </script></body></html>

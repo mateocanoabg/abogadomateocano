@@ -132,6 +132,23 @@ class TestPanel(unittest.TestCase):
         with urllib.request.urlopen(req) as r:
             return json.loads(r.read())
 
+    def test_chat(self):
+        with urllib.request.urlopen(self.url + "/chat?t=" + panel.TOKEN) as r:
+            h = r.read().decode()
+        self.assertIn("Asistente abogadomateocano", h)
+        self.assertNotIn("<!--EJ-->", h)
+        with self.assertRaises(urllib.error.HTTPError):
+            urllib.request.urlopen(self.url + "/chat")
+        self.assertIn("VENCE", self._post("/api/chat", {"accion": "plazo", "fecha": "04/12/2026", "dias": "10"})["texto"])
+        self.assertIn("error", self._post("/api/chat", {"accion": "plazo", "fecha": "xx", "dias": "10"}))
+        self.assertEqual(len(self._post("/api/chat", {"accion": "dato", "valor": "30-71234567-2 20123456789"})["lineas"]), 2)
+        self.assertIn("alertas", self._post("/api/chat", {"accion": "revisar", "texto": "CUIT 30-11111111-1"}))
+        self.assertIn("texto", self._post("/api/chat", {"accion": "tapar", "texto": "DNI 12.345.678"}))
+        r = self._post("/api/chat", {"accion": "leer"}, [("a.txt", "Hola mundo".encode())])
+        self.assertIn("Hola mundo", r["texto"])
+        with self.assertRaises(urllib.error.HTTPError):
+            self._post("/api/chat", {"accion": "plazo"}, cabecera=False)
+
     def test_pagina_y_estado(self):
         with urllib.request.urlopen(self.url + "/?t=" + panel.TOKEN) as r:
             self.assertIn("Dr. Mateo Cano", r.read().decode())
