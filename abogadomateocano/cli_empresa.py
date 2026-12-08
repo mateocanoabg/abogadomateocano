@@ -3,7 +3,7 @@
 import datetime as dt
 
 COMANDOS = ("vencimientos", "recurrentes", "alquiler", "poder", "intereses", "juicios", "checklist",
-            "societario", "actas", "cobranzas", "reclamos", "legajos", "aprobacion", "stock", "precedentes")
+            "societario", "actas", "cobranzas", "reclamos", "legajos", "aprobacion", "stock", "precedentes", "vigencia", "guia")
 
 
 def agregar(sub):
@@ -78,6 +78,10 @@ def agregar(sub):
     a.add_argument("--vida-media", type=float, default=10.0, help="años en que una cita pierde la mitad del peso")
     a.add_argument("--csv")
     a.add_argument("--hoy", **hoy)
+    a = sub.add_parser("vigencia", help="avisa si un escrito cita normas que ya no rigen como se las suele citar (tabla editable)")
+    a.add_argument("archivo", help="escrito en .txt, .docx o .pdf")
+    a = sub.add_parser("guia", help="dirección, teléfono y correo de juzgados y organismos de Catamarca, con fuente oficial")
+    a.add_argument("consulta", nargs="+")
 
 
 def _f(texto):
@@ -143,6 +147,14 @@ def ejecutar(args):
             print(precedentes.informe(r))
             if args.csv:
                 print("Planilla:", precedentes.guardar_csv(r, args.csv))
+        elif c == "vigencia":
+            from . import vigencia
+            from .precedentes import _leer
+            texto = _leer(args.archivo)
+            print(vigencia.informe(vigencia.revisar(texto), len(vigencia.citas(texto))))
+        elif c == "guia":
+            from . import guia
+            print(guia.informe(" ".join(args.consulta)))
     except (ValueError, FileNotFoundError) as e:
         print("Error:", e)
         return 1

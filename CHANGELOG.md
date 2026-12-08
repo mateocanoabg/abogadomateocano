@@ -1,6 +1,11 @@
 # Cambios
 
 
+## 0.12.0 (08-12-2026)
+- Comando vigencia: avisa si un escrito cita normas que ya no rigen como se las suele citar (Ley 25.323, multas de la Ley 24.013, CPCC Ley 2339 de Catamarca y otras), con tabla editable en recetas/vigencia_normas.json. Solo filas cotejadas con el texto oficial.
+- Comando guia: dirección, teléfono y correo de 70 juzgados y organismos de Catamarca, con fuente oficial y fecha (recetas/guia_judicial_catamarca.json).
+- Tabla de prescripción editable (recetas/tabla_prescripcion.yaml) con estado verificado o verificar.
+
 ## 0.11.1 (diciembre de 2026)
 - El panel y el chat incorporan el semáforo de vencimientos de empresas: sección "Empresas" en el panel (subir una planilla .csv o .xlsx, ver el informe y bajar el semáforo en .csv, con planilla de ejemplo de datos ficticios) y en el chat de la página de prueba (planilla .csv o ejemplo; se calcula en el navegador, no sube nada).
 - Planilla de ejemplo en ejemplos/vencimientos_ficticio.csv.
