@@ -2,7 +2,7 @@
 
 ## Desde el celular (Telegram)
 
-Cada persona usa su propio bot. Nadie más puede darle órdenes.
+Cada persona usa su propio bot, o el dueño lo comparte con su equipo con roles y botones (ver [BOT_EQUIPO.md](BOT_EQUIPO.md)). Nadie que no esté cargado puede darle órdenes.
 
 1. En Telegram, hablale a @BotFather, escribí `/newbot` y copiá el token.
 2. Hablale a @userinfobot y copiá tu número de chat.

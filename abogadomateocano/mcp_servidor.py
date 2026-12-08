@@ -31,10 +31,17 @@ def carpetas_permitidas():
     return [os.path.realpath(c) for c in [BASE] + extra]
 
 
+SENSIBLES = (".env", "_tabla_privada_", "uso_bot.csv", "aprobaciones.db", ".ssh")
+
+
 def ruta_segura(ruta):
     real = os.path.realpath(os.path.expanduser(ruta))
+    if any(x in os.path.basename(real).lower() or os.sep + x in real.lower() for x in SENSIBLES):
+        raise PermissionError("Ese archivo es privado (claves, tablas para volver atrás o registros): no se le pasa a la IA.")
+    r = os.path.normcase(real)
     for c in carpetas_permitidas():
-        if real == c or real.startswith(c + os.sep):
+        c2 = os.path.normcase(c)
+        if r == c2 or r.startswith(c2 + os.sep):
             return real
     raise PermissionError(f"Solo puedo usar archivos dentro de: {'; '.join(carpetas_permitidas())}")
 
@@ -56,7 +63,8 @@ def _recetas():
                     if a in NO_RECETAS:
                         continue
                     try:
-                        salida[os.path.splitext(a)[0]] = (os.path.join(raiz, a), Receta(os.path.join(raiz, a)).nombre)
+                        # la oficial gana: una receta de la comunidad con el mismo nombre no la pisa
+                        salida.setdefault(os.path.splitext(a)[0], (os.path.join(raiz, a), Receta(os.path.join(raiz, a)).nombre))
                     except Exception:
                         continue
     return salida
@@ -197,6 +205,56 @@ def crear_servidor():
         from .clasificar import clasificar
         g, motivo = clasificar(remitente, asunto, cuerpo)
         return f"{g}: {motivo}"
+
+    @srv.tool()
+    def texto_ordenado(norma_vigente: str, norma_modificatoria: str, nombre_modificatoria: str = "la norma modificatoria") -> str:
+        """Aplica una norma modificatoria (sustitúyese, incorpórase, derógase) sobre la vigente: arma el texto
+        ordenado y el cuadro comparativo en Word. Recibe rutas de archivos."""
+        from . import legislar
+        a, b = legislar.leer_texto(ruta_segura(norma_vigente)), legislar.leer_texto(ruta_segura(norma_modificatoria))
+        enc, arts, notas, av = legislar.aplicar_modificaciones(a, b, nombre_modificatoria)
+        carpeta = _salida("texto_ordenado")
+        legislar.texto_ordenado_docx(enc, arts, notas, os.path.join(carpeta, "Texto ordenado.docx"))
+        legislar.cuadro_docx(legislar.cuadro(a, legislar.texto_plano(enc, arts)), os.path.join(carpeta, "Cuadro comparativo.docx"))
+        return f"Listo en {carpeta}." + ("\nAvisos:\n" + "\n".join(av) if av else "")
+
+    @srv.tool()
+    def controlar_norma(texto: str, tipo: str = "") -> str:
+        """Control de técnica legislativa de un proyecto de ley, decreto, resolución u ordenanza (texto pegado)."""
+        from . import legislar
+        return legislar.informe_norma(legislar.controlar_norma(texto, tipo))
+
+    @srv.tool()
+    def auditar_expediente(archivos: list[str], tramite: str = "") -> str:
+        """Cruza los datos entre todos los documentos de un expediente (CUIT, montos, años, incisos, personería,
+        documentos que faltan según el trámite). Devuelve indicios a verificar con archivo y página."""
+        from . import auditar
+        return auditar.informe(auditar.auditar([ruta_segura(x) for x in archivos], tramite))
+
+    @srv.tool()
+    def tablero_caducidad(planilla: str) -> str:
+        """Planilla de causas (causa, fuero, ultimo_impulso) -> cuándo vence la caducidad de instancia de cada una."""
+        from . import causas
+        return causas.informe_caducidad(causas.tablero_caducidad(causas.leer_planilla(ruta_segura(planilla))))
+
+    @srv.tool()
+    def astreintes(monto_diario: str, desde: str, hasta: str = "") -> str:
+        """Monto acumulado de astreintes en días corridos (fechas DD/MM/AAAA; sin 'hasta' usa hoy)."""
+        from . import causas
+        return causas.astreintes(monto_diario, desde, hasta or None)["texto"]
+
+    @srv.tool()
+    def revisar_recurso(archivo: str, tipo: str = "extraordinario") -> str:
+        """Lista de control de un recurso escrito (extraordinario, casacion o apelacion) antes de presentarlo."""
+        from . import causas
+        texto = "\n".join(p.texto for p in extraer.leer(ruta_segura(archivo)))
+        return causas.informe_recurso(causas.revisar_recurso(texto, tipo))
+
+    @srv.tool()
+    def que_regimen_rige(fecha: str, materia: str = "") -> str:
+        """Qué código o ley rige según la fecha del hecho o del inicio de la causa (tabla de recetas/regimenes.yaml)."""
+        from . import causas
+        return causas.regimen(fecha, materia)
 
     return srv
 

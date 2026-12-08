@@ -13,6 +13,18 @@ Resumen de los errores que más se repiten en contratos y expedientes de organis
 - ✔ Nombres de organismos desactualizados (por ejemplo AFIP en lugar de ARCA).
 - Cuenta de cobro cuyo titular o CUIT no es el de la contraparte.
 
+## Entre documentos del mismo expediente (✔ todas en `auditar`)
+- Un CUIT con un dígito cambiado en el acta que se arrastra al proyecto, al dictamen y a la resolución.
+- El mismo monto con tres ceros de más o de menos en otro documento.
+- Montos totales distintos entre presupuesto, proyecto y resolución.
+- Actos de este año fechados con el año anterior (plantilla vieja).
+- La ley impositiva o la norma anual del año anterior.
+- El mismo artículo citado con dos incisos distintos para el mismo encuadre.
+- Texto de llamado copiado en un proyecto de adjudicación.
+- Persona jurídica sin estatuto, contrato social ni poder de quien firma.
+- Constancia fiscal de mucho antes que el acto.
+- Modificación presupuestaria mencionada sin el documento que la aprueba.
+
 ## Coherencia interna
 - ✔ Figuras jurídicas mezcladas (locación, comodato, concesión, tenencia precaria) en un mismo texto.
 - ✔ Cláusulas duplicadas con redacciones distintas.

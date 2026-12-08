@@ -33,7 +33,10 @@ Buena parte del trabajo con expedientes es pasar datos de un papel a otro: del P
 | **Bitácora de bandeja** | Pegás tu bandeja de tareas y registra qué entró, qué salió y cuántos días lleva cada expediente. Exporta a Excel. |
 | **Textos de pase** | Pases frecuentes listos para copiar y pegar. |
 | **Enseñarle un documento nuevo** | Le das un Word viejo, le decís qué partes cambian y lo convierte en plantilla. Sin programar. |
-| **Desde el celular** | Con un bot propio de Telegram: plazos, revisar un archivo, armar desde una planilla. Solo te responde a vos. Ver [docs/CELULAR_E_IA.md](docs/CELULAR_E_IA.md). |
+| **Leyes, decretos y ordenanzas** | Texto ordenado después de una reforma, cuadro comparativo vigente contra propuesto, control de técnica legislativa (numeración, remisiones, derogaciones genéricas, vigencia, autoridad de aplicación, financiamiento) con observaciones en rojo y azul, y proyectos armados desde cero. Ver [docs/LEGISLAR.md](docs/LEGISLAR.md). |
+| **Auditar un expediente** | Cruza los datos de todos los documentos: CUIT que cambia un dígito entre el acta y la constancia, montos con ceros de más, fechas del año anterior, la ley anual de otro año, incisos mezclados, llamado copiado en una adjudicación, personería sin acreditar y documentos que el trámite exige. |
+| **Juicios** | Tablero de caducidad de instancia, astreintes acumuladas, lista de control antes de recurrir y qué código rige según la fecha. Y un directorio de los portales públicos de todos los poderes judiciales: [docs/PORTALES_JUDICIALES.md](docs/PORTALES_JUDICIALES.md). |
+| **Desde el celular** | Con un bot propio de Telegram: plazos, revisar un archivo, armar desde una planilla. Solo, o compartido con tu equipo con roles y botones grandes. Ver [docs/CELULAR_E_IA.md](docs/CELULAR_E_IA.md) y [docs/BOT_EQUIPO.md](docs/BOT_EQUIPO.md). |
 | **Mensajes con aprobación** | Lo que propone un agente o la IA queda en una bandeja y no sale hasta que una persona aprueba ese texto exacto. También clasifica los mensajes que llegan (responder, reunión, para leer, descartar). |
 | **Seguridad de tu IA** | Revisa que no haya claves a la vista ni permisos peligrosos en la configuración de tu asistente de IA. |
 | **Ayuda y mejoras** | Comando `diagnostico` para pedir ayuda sin datos personales, comando `opinion` para proponer mejoras (lo enviás vos), y cómo mejorar el programa con tu IA y devolver la mejora. Ver [docs/MANTENIMIENTO.md](docs/MANTENIMIENTO.md). |
@@ -76,6 +79,15 @@ python -m abogadomateocano revisar dictamen.docx
 # Lenguaje claro y tapar datos personales
 python -m abogadomateocano claro nota.docx
 python -m abogadomateocano tapar resolucion.docx
+
+# Leyes y decretos: texto ordenado, cuadro comparativo y control
+python -m abogadomateocano norma ordenar ley_vigente.docx reforma.docx --nombre "Ley 1234"
+python -m abogadomateocano norma controlar proyecto.docx --tipo decreto
+
+# Auditar todo un expediente y juicios
+python -m abogadomateocano auditar expediente/*.pdf --tramite contratacion_directa --csv hallazgos.csv
+python -m abogadomateocano caducidad causas.xlsx
+python -m abogadomateocano astreintes 10000 01/11/2026
 
 # Bandeja, pases, comparar, limpiar, enseñar
 python -m abogadomateocano bandeja --avisar

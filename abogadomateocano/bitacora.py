@@ -109,7 +109,8 @@ def exportar_csv(destino, ruta=None):
     with open(destino, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["fecha", "expediente", "evento", "detalle"])
-        w.writerows(filas)
+        from .textos import celda_csv
+        w.writerows([celda_csv(x) for x in fila] for fila in filas)
     return destino
 
 

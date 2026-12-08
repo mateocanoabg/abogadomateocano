@@ -11,6 +11,7 @@ import os
 
 from .armar import armar
 from .recetas import Receta
+from .textos import celda_csv
 
 
 def campos_a_cargar(ruta_receta):
@@ -43,7 +44,7 @@ def planilla_vacia(ruta_receta, destino):
     with open(destino, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(list(campos.keys()))
-        w.writerow(list(campos.values()))
+        w.writerow([celda_csv(x) for x in campos.values()])
     return destino
 
 
@@ -95,5 +96,6 @@ def armar_lote(ruta_receta, ruta_planilla, carpeta_salida="salida_lote", autor="
         w = csv.writer(f, delimiter=";")
         w.writerow(["fila", "documentos", "cantidad de alertas", "alertas"])
         for r in resultados:
-            w.writerow([r["fila"], " | ".join(r["documentos"]), len(r["alertas"]), " | ".join(r["alertas"])[:2000]])
+            w.writerow([celda_csv(x) for x in (r["fila"], " | ".join(r["documentos"]), len(r["alertas"]),
+                                                " | ".join(r["alertas"])[:2000])])
     return resultados, resumen

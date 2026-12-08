@@ -1,0 +1,16 @@
+# Plazos de caducidad de instancia, en meses, por fuero o instancia (columna "fuero" de la planilla).
+# EJEMPLO: régimen nacional (Código Procesal Civil y Comercial de la Nación, arts. 310 y 311).
+# Cada provincia carga el suyo y pone verificado: true después de cotejarlo con el texto oficial.
+verificado: false
+plazos_meses:
+  defecto: 6
+  primera: 6
+  unica: 6
+  segunda: 3
+  tercera: 3
+  incidente: 3
+  sumarisimo: 3
+  ejecutivo: 3
+# Ferias judiciales que no se cuentan (cargalas cada año con las fechas que fije el tribunal).
+ferias:
+  - {desde: 01/01/2027, hasta: 31/01/2027}

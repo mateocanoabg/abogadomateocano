@@ -1,5 +1,19 @@
 # Cambios
 
+## 0.6.0 (diciembre de 2026)
+
+- **Leyes, decretos, resoluciones y ordenanzas** (pestaña nueva, comando `norma`, celular e IA de escritorio):
+  - Texto ordenado: aplica la norma modificatoria ("Sustitúyese", "Incorpórase", "Derógase") sobre la vigente y deja una nota en cada artículo tocado.
+  - Cuadro comparativo de texto vigente y texto propuesto, en Word apaisado.
+  - Control de técnica legislativa: numeración, artículo de forma, remisiones a artículos que no existen o relativas, derogaciones genéricas, vigencia, autoridad de aplicación, reglamentación sin plazo, gasto sin financiamiento, plazos sin aclarar, sanciones sin procedimiento, verbos en futuro, motivos dentro del artículo, montos fijos y partes del decreto (visto, considerando, competencia).
+  - Observaciones en Word: lo observado en rojo, la sugerencia en azul y el texto limpio al final.
+  - Proyecto de ley, decreto, resolución u ordenanza desde los datos y el articulado. Lista de control de 18 puntos. Guía en docs/LEGISLAR.md.
+- **Auditar un expediente** (comando `auditar`): cruza los datos de todos los documentos. CUIT casi iguales (un dígito que se arrastró), montos con ceros de más, montos totales distintos, montos en letras, fechas del año anterior, la ley anual de otro año, el mismo artículo con dos incisos, llamado mezclado con adjudicación, tilde invertida, personería sin acreditar, constancia fiscal vieja y documentos que cada tipo de trámite exige. Indicios con archivo y página, y planilla de hallazgos.
+- **Juicios** (pestaña nueva): tablero de caducidad de instancia con ferias, astreintes acumuladas, lista de control antes de recurrir (extraordinario, casación, apelación) y qué código rige según la fecha.
+- **Bot en equipo**: un bot compartido por la oficina con roles (colega o lector), menú de botones para quien no quiere escribir órdenes, una palabra al enviar un archivo (tapar, claro, norma, auditar, contrato), botón "Necesito ayuda", resumen al dueño de lo que usa cada uno (avisado al entrar) y registro de uso sin contenido. Guía en docs/BOT_EQUIPO.md.
+- Directorio de portales públicos de los poderes judiciales de todo el país (docs/PORTALES_JUDICIALES.md).
+- Seguridad (tercera revisión externa, cada punto con prueba): el estado del panel y las descargas piden la clave de la sesión; planillas a prueba de fórmulas de Excel; recetas solo de sus carpetas y la oficial no se pisa; nombres de archivo del celular saneados; cabeceras CSP completas y nosniff; comparación de clave en tiempo constante; rutas de la IA sin distinguir mayúsculas en Windows; la IA de escritorio no recibe .env, tablas privadas ni registros.
+
 ## 0.5.0 (diciembre de 2026)
 
 - Pestaña "Herramientas" (también por consola, celular e IA de escritorio): foliar PDF (une y numera fojas, con opción frente y dorso), separar PDF por páginas, pasar Word a PDF (con Word o LibreOffice de la PC), antigüedad entre dos fechas, controlar CUIT, CUIL, CBU y DNI, y vencimientos al calendario (.ics con aviso dos días antes).

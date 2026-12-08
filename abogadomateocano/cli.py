@@ -21,6 +21,12 @@ Comandos:
   tapar      tapa datos personales antes de publicar o compartir
   bot        usar la herramienta desde el celular por Telegram
   mcp        conectar la herramienta con una IA de escritorio (MCP)
+  norma      leyes, decretos y ordenanzas: texto ordenado, cuadro comparativo, control y proyecto
+  auditar    cruza los datos de todos los documentos de un expediente
+  caducidad  tablero de caducidad de instancia desde una planilla de causas
+  astreintes cuánto se acumuló de astreintes
+  recurso    lista de control de un recurso antes de presentarlo
+  regimen    qué código o ley rige según la fecha
 """
 
 import argparse
@@ -182,6 +188,33 @@ def main(argv=None):
     ap.add_argument("--quien", default="titular")
     sub.add_parser("bot", help="usar desde el celular por Telegram")
     sub.add_parser("mcp", help="servidor MCP para una IA de escritorio")
+    no = sub.add_parser("norma", help="técnica legislativa: ordenar, comparar, controlar, proyecto, lista")
+    no.add_argument("accion", choices=["ordenar", "comparar", "controlar", "proyecto", "lista"])
+    no.add_argument("archivos", nargs="*", help="ordenar/comparar: vigente y modificatoria; controlar: el proyecto")
+    no.add_argument("--tipo", default="", help="ley, decreto, resolucion u ordenanza")
+    no.add_argument("--datos", help="proyecto: .yaml o .json con titulo, visto, considerandos, articulado...")
+    no.add_argument("--nombre", default="la norma modificatoria", help="ordenar: cómo citar la modificatoria")
+    no.add_argument("--salida", default=".")
+    au = sub.add_parser("auditar", help="cruzar los datos entre todos los documentos de un expediente")
+    au.add_argument("archivos", nargs="*")
+    au.add_argument("--tramite", default="", help="tipo de trámite (ver --tramites)")
+    au.add_argument("--tramites", action="store_true", help="listar los tipos de trámite")
+    au.add_argument("--anio", type=int)
+    au.add_argument("--csv", help="guardar los hallazgos en una planilla CSV")
+    cd = sub.add_parser("caducidad", help="tablero de caducidad (planilla: causa, fuero, ultimo_impulso)")
+    cd.add_argument("planilla")
+    cd.add_argument("--aviso", type=int, default=30, help="avisar si vence en menos de N días")
+    at = sub.add_parser("astreintes", help="monto acumulado de astreintes")
+    at.add_argument("monto_diario")
+    at.add_argument("desde")
+    at.add_argument("hasta", nargs="?")
+    at.add_argument("--tope", type=float)
+    rc = sub.add_parser("recurso", help="lista de control de un recurso escrito")
+    rc.add_argument("archivo")
+    rc.add_argument("--tipo", default="extraordinario", help="extraordinario, casacion o apelacion")
+    rg = sub.add_parser("regimen", help="qué norma rige según la fecha")
+    rg.add_argument("fecha")
+    rg.add_argument("--materia", default="")
 
     args = p.parse_args(argv)
     if args.comando == "mcp":  # por MCP la salida estándar es del protocolo: nada de carteles
@@ -226,6 +259,58 @@ def main(argv=None):
         print(correo)
         print("\nPara publicarlo en GitHub abrí este enlace y tocá 'Submit':\n" + enlace)
         print("Si no tenés GitHub, copiá el texto de arriba y envialo por correo.")
+        return 0
+    if args.comando == "norma":
+        from . import legislar
+        if args.accion == "lista":
+            for i, x in enumerate(legislar.LISTA_DE_CONTROL, 1):
+                print(f"{i:2}. {x}")
+            return 0
+        if args.accion == "proyecto":
+            destino = os.path.join(args.salida, f"Proyecto de {args.tipo or 'decreto'}.docx")
+            print("Listo:", legislar.proyecto_docx(args.tipo or "decreto", _leer_datos(args.datos), destino))
+            return 0
+        textos_ = [legislar.leer_texto(a) for a in args.archivos]
+        if args.accion == "controlar":
+            av = legislar.controlar_norma(textos_[0], args.tipo)
+            print(legislar.informe_norma(av))
+            print("Word:", legislar.observaciones_docx(textos_[0], av, os.path.join(args.salida, "Observaciones.docx")))
+            return 0
+        if len(textos_) != 2:
+            raise SystemExit("Pasá dos archivos: el texto vigente y la norma modificatoria (o la versión nueva).")
+        if args.accion == "ordenar":
+            enc, arts, notas, av = legislar.aplicar_modificaciones(textos_[0], textos_[1], args.nombre)
+            for x in av:
+                print("  !", x)
+            print("Texto ordenado:", legislar.texto_ordenado_docx(enc, arts, notas, os.path.join(args.salida, "Texto ordenado.docx")))
+            nuevo = legislar.texto_plano(enc, arts)
+        else:
+            nuevo = textos_[1]
+        filas = legislar.cuadro(textos_[0], nuevo)
+        print("Cuadro comparativo:", legislar.cuadro_docx(filas, os.path.join(args.salida, "Cuadro comparativo.docx")))
+        return 0
+    if args.comando == "auditar":
+        from . import auditar
+        if args.tramites:
+            for k, v in auditar.tramites().items():
+                print(f"  {k}: {v}")
+            return 0
+        h = auditar.auditar(args.archivos, args.tramite, args.anio)
+        print(auditar.informe(h))
+        if args.csv:
+            print("Planilla:", auditar.guardar_csv(h, args.csv))
+        return 0
+    if args.comando in ("caducidad", "astreintes", "recurso", "regimen"):
+        from . import causas
+        if args.comando == "caducidad":
+            print(causas.informe_caducidad(causas.tablero_caducidad(causas.leer_planilla(args.planilla), aviso_dias=args.aviso)))
+        elif args.comando == "astreintes":
+            print(causas.astreintes(args.monto_diario, args.desde, args.hasta, args.tope)["texto"])
+        elif args.comando == "recurso":
+            texto = "\n".join(pg.texto for pg in extraer.leer(args.archivo))
+            print(causas.informe_recurso(causas.revisar_recurso(texto, args.tipo)))
+        else:
+            print(causas.regimen(args.fecha, args.materia))
         return 0
     if args.comando == "revisar-ia":
         from . import revisar_ia

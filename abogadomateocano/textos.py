@@ -117,3 +117,9 @@ def leer_fecha(texto):
             except ValueError:
                 return None
     return None
+
+
+def celda_csv(valor):
+    """Evita que una planilla abierta en Excel ejecute fórmulas que vinieron dentro de un documento."""
+    s = "" if valor is None else str(valor)
+    return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s

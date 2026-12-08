@@ -1,0 +1,29 @@
+# Lista de control antes de presentar un recurso. "buscar": si la expresión aparece en el escrito,
+# hay un rastro de que el punto se trató. Que aparezca no prueba que esté bien.
+# Nació de medir fallos: una parte importante de los recursos se rechaza por forma, sin llegar al fondo.
+# Normas: A VERIFICAR con el código y las acordadas de cada tribunal.
+recursos:
+  extraordinario:
+    - {punto: "Presentado dentro del plazo (contá los días hábiles desde la notificación)", por_que: "lo extemporáneo no se trata"}
+    - {punto: "Ataca una sentencia definitiva o equiparable", buscar: "sentencia definitiva|equiparable a definitiva|gravamen de imposible|insusceptible de reparaci", por_que: "si no lo es, se rechaza sin más"}
+    - {punto: "Viene del tribunal superior de la causa", buscar: "superior tribunal de la causa|tribunal superior de la causa", por_que: "hay que agotar las instancias locales"}
+    - {punto: "Plantea una cuestión federal concreta (o arbitrariedad) y dice cuál", buscar: "cuesti[oó]n federal|arbitrariedad|art[ií]culo 14 de la ley 48|art\\. 14.{0,10}ley 48", por_que: "es la puerta del recurso"}
+    - {punto: "La cuestión se introdujo a tiempo y se mantuvo en cada instancia", buscar: "introduj|oportunamente|mantuv|reserva del caso federal|reserva federal", por_que: "lo planteado recién ahora no se trata"}
+    - {punto: "Muestra la relación directa entre la cuestión y lo que se decidió", buscar: "relaci[oó]n directa", por_que: ""}
+    - {punto: "Critica cada uno de los fundamentos de la sentencia (autosuficiencia)", buscar: "fundamento|autosuficien|la sentencia sostiene|el tribunal sostuvo", por_que: "si queda un fundamento sin atacar, la sentencia se sostiene"}
+    - {punto: "Dice el agravio concreto y qué se pide", buscar: "agravi|gravamen", por_que: ""}
+    - {punto: "Cumple las reglas de forma del tribunal (carátula, extensión, letra)", buscar: "car[aá]tula", por_que: "hay reglas de forma propias de cada tribunal (A VERIFICAR la acordada vigente)"}
+  casacion:
+    - {punto: "Presentado dentro del plazo y ante el tribunal correcto", por_que: ""}
+    - {punto: "Ataca una sentencia definitiva o equiparable", buscar: "sentencia definitiva|equiparable", por_que: ""}
+    - {punto: "Encuadra en un motivo de casación y lo dice expresamente", buscar: "motivo|inobservancia|err[oó]nea aplicaci|violaci[oó]n de la ley|doctrina legal|arbitrariedad", por_que: "sin encuadre, inadmisible"}
+    - {punto: "Critica cada fundamento de la sentencia (no repite lo dicho antes)", buscar: "fundamento|la sentencia sostiene|el tribunal sostuvo|cr[ií]tica", por_que: "la mera disconformidad no alcanza"}
+    - {punto: "No trae cuestiones nuevas", por_que: "lo no planteado antes no se revisa"}
+    - {punto: "Cita la norma o la doctrina que dice violada", buscar: "art[ií]culo|art\\.|ley\\s+n?[°º]?\\s*\\d", por_que: ""}
+    - {punto: "Depósito o constancia, si el código lo exige", buscar: "dep[oó]sito", por_que: "sin depósito, se declara desierto"}
+    - {punto: "Pide concreto: qué se casa y cómo se resuelve", buscar: "solicito|petitorio|se case|se revoque|se deje sin efecto", por_que: ""}
+  apelacion:
+    - {punto: "Interpuesto en plazo", por_que: ""}
+    - {punto: "Expresión de agravios con crítica concreta y razonada de cada punto", buscar: "agravi|cr[ií]tica concreta", por_que: "si no hay crítica, se declara desierto"}
+    - {punto: "Dice qué se pide que se revoque o modifique", buscar: "revoque|modifique|deje sin efecto", por_que: ""}
+    - {punto: "Reserva del caso federal, si puede haber cuestión federal", buscar: "reserva del caso federal|reserva federal", por_que: "para no perder la vía después"}

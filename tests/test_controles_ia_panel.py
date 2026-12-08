@@ -135,8 +135,12 @@ class TestPanel(unittest.TestCase):
     def test_pagina_y_estado(self):
         with urllib.request.urlopen(self.url + "/?t=" + panel.TOKEN) as r:
             self.assertIn("Dr. Mateo Cano", r.read().decode())
-        with urllib.request.urlopen(self.url + "/api/estado") as r:
+        with self.assertRaises(urllib.error.HTTPError):
+            urllib.request.urlopen(self.url + "/api/estado")  # sin la clave de la sesión: no
+        req = urllib.request.Request(self.url + "/api/estado", headers={"X-BC": panel.TOKEN})
+        with urllib.request.urlopen(req) as r:
             est = json.loads(r.read())
+        self.assertIn("contratacion_directa", est["tramites"])
         self.assertTrue(any(x["id"].endswith("resolucion_y_dictamen.yaml") for x in est["recetas"]))
         self.assertIn("locacion_servicios", est["contratos"])
 
@@ -152,7 +156,9 @@ class TestPanel(unittest.TestCase):
         self.assertIn("CONTROL.txt", r["generados"])
         self.assertEqual(r["valores"]["cuit"], "30-71234567-1")
         nombre = urllib.parse.quote(r["generados"][0])
-        with urllib.request.urlopen(f"{self.url}/descargar/{r['trabajo']}/{nombre}") as d:
+        with self.assertRaises(urllib.error.HTTPError):
+            urllib.request.urlopen(f"{self.url}/descargar/{r['trabajo']}/{nombre}")  # sin clave: no
+        with urllib.request.urlopen(f"{self.url}/descargar/{r['trabajo']}/{nombre}?t={panel.TOKEN}") as d:
             self.assertTrue(d.read().startswith(b"PK"))
 
     def test_descarga_fuera_de_carpeta(self):

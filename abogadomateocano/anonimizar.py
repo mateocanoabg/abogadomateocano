@@ -129,10 +129,11 @@ def anonimizar_archivo(ruta, carpeta_salida, tipos=None):
     cp.last_modified_by = ""
     cp.comments = ""
     doc.save(destino)
+    from .textos import celda_csv
     tabla = os.path.join(carpeta_salida, base + "_TABLA_PRIVADA_no_compartir.csv")
     with open(tabla, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["marca", "dato real"])
         for marca, valor in sorted(t.inversa().items()):
-            w.writerow([marca, valor])
+            w.writerow([marca, celda_csv(valor)])
     return destino, tabla, len(t.tabla)

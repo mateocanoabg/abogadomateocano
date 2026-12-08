@@ -1,0 +1,16 @@
+# Qué norma rige según la fecha (derecho transitorio). Cada tramo: desde qué fecha rige cada norma.
+# La fecha que se consulta es la del hecho, del contrato o del inicio de la causa, según la materia:
+# leé siempre la norma transitoria de la ley nueva.
+regimenes:
+  - materia: Código de fondo (civil y comercial)
+    verificado: true
+    tramos:
+      - {desde: 01/01/1871, norma: "Código Civil (Ley 340) y Código de Comercio"}
+      - {desde: 01/08/2015, norma: "Código Civil y Comercial de la Nación (Ley 26.994; vigencia fijada por la Ley 27.077)"}
+    aviso: "Para relaciones y situaciones existentes, mirá el art. 7 del Código Civil y Comercial."
+  - materia: Código procesal civil y comercial de Catamarca
+    verificado: false
+    tramos:
+      - {desde: 01/01/1900, norma: "Código anterior (Ley 2339)"}
+      - {desde: 01/08/2026, norma: "Código nuevo (Ley 5925)"}
+    aviso: "La transición tiene reglas propias (arts. 880 y siguientes de la Ley 5925) y una acordada del tribunal superior sobre la vigencia plena: leé ambas antes de elegir."

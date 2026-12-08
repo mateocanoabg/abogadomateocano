@@ -55,10 +55,13 @@ def _recetas():
 def _ruta_receta(rid):
     base = os.path.realpath(RAIZ)
     ruta = os.path.realpath(os.path.join(base, str(rid or "")))
-    try:
-        dentro = os.path.commonpath([base, ruta]) == base and ruta != base
-    except ValueError:  # otra unidad de disco en Windows
-        dentro = False
+    dentro = False
+    for carpeta in ("recetas", "recetas_comunidad", "mis_recetas"):
+        c = os.path.join(base, carpeta)
+        try:
+            dentro = dentro or (os.path.commonpath([c, ruta]) == c and ruta != c)
+        except ValueError:  # otra unidad de disco en Windows
+            pass
     if not dentro or not ruta.lower().endswith(".yaml") or not os.path.isfile(ruta):
         raise ValueError("Receta inválida")
     return ruta
@@ -145,10 +148,15 @@ class Manejador(BaseHTTPRequestHandler):
                 .replace("{{CONTACTO}}", CONTACTO).replace("{{WEB}}", WEB).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Security-Policy", "default-src 'self' 'unsafe-inline'")
+            self.send_header("Content-Security-Policy", "default-src 'self' 'unsafe-inline'; object-src 'none'; "
+                             "base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
             return self.wfile.write(cuerpo)
         if self.path == "/api/estado":
+            if not secrets.compare_digest(self.headers.get("X-BC", ""), TOKEN):
+                return self.send_error(403)
             conf = ia.config()
             return self._json({
                 "recetas": _recetas(),
@@ -157,9 +165,14 @@ class Manejador(BaseHTTPRequestHandler):
                 "ia": {"proveedor": conf["proveedor"], "modelo": conf["modelo"], "activa": ia.activa(),
                        "anonimiza": conf["anonimizar"]},
                 "bandeja": bitacora.informe(),
+                "tramites": __import__("abogadomateocano.auditar", fromlist=["tramites"]).tramites(),
             })
-        m = re.fullmatch(r"/descargar/([0-9a-f]{12})/(.+)", self.path)
+        from urllib.parse import parse_qs, urlsplit
+        partes = urlsplit(self.path)
+        m = re.fullmatch(r"/descargar/([0-9a-f]{12})/(.+)", partes.path)
         if m:
+            if not secrets.compare_digest((parse_qs(partes.query).get("t") or [""])[0], TOKEN):
+                return self.send_error(403)
             nombre = _nombre_seguro(unquote(m.group(2)))
             base = os.path.realpath(os.path.join(TRABAJOS, m.group(1), "salida"))
             ruta = os.path.realpath(os.path.join(base, nombre))
@@ -177,7 +190,7 @@ class Manejador(BaseHTTPRequestHandler):
 
     def do_POST(self):
         origen = self.headers.get("Origin", "")
-        if (not self._host_ok() or self.headers.get("X-BC") != TOKEN
+        if (not self._host_ok() or not secrets.compare_digest(self.headers.get("X-BC", ""), TOKEN)
                 or self.headers.get("Sec-Fetch-Site") == "cross-site"
                 or (origen and origen.split("//")[-1].rsplit(":", 1)[0] not in HOSTS_OK)):
             return self.send_error(403)
@@ -309,6 +322,67 @@ class Manejador(BaseHTTPRequestHandler):
                     raise ValueError("Cargá una planilla con columnas fecha y titulo, o un plazo")
                 utilidades.vencimientos_ics(eventos, os.path.join(salida, "vencimientos.ics"))
                 return self._json({"trabajo": tid, "generados": ["vencimientos.ics"], "texto": f"{len(eventos)} vencimientos."})
+            if self.path == "/api/norma":
+                from . import legislar
+                accion = campos.get("accion", "")
+                if accion == "proyecto":
+                    datos = {k: campos.get(k, "") for k in ("titulo", "jurisdiccion", "autoridad", "visto",
+                                                           "considerandos", "norma_competencia", "articulado", "fundamentos")}
+                    tipo = campos.get("tipo") or "decreto"
+                    nombre = f"Proyecto de {tipo}.docx"
+                    legislar.proyecto_docx(tipo, datos, os.path.join(salida, nombre))
+                    return self._json({"trabajo": tid, "generados": [nombre]})
+                textos_ = [legislar.leer_texto(r) for r in rutas]
+                if campos.get("texto"):
+                    textos_.insert(0, campos["texto"])
+                if accion == "controlar":
+                    if not textos_:
+                        raise ValueError("Subí el proyecto o pegá el texto")
+                    av = legislar.controlar_norma(textos_[0], campos.get("tipo", ""))
+                    legislar.observaciones_docx(textos_[0], av, os.path.join(salida, "Observaciones.docx"))
+                    return self._json({"trabajo": tid, "texto": legislar.informe_norma(av), "generados": ["Observaciones.docx"]})
+                if len(textos_) != 2:
+                    raise ValueError("Subí dos archivos: primero el texto vigente y después la modificatoria (o la versión nueva)")
+                generados, avisos = [], []
+                nuevo = textos_[1]
+                if accion == "ordenar":
+                    enc, arts, notas, avisos = legislar.aplicar_modificaciones(textos_[0], textos_[1],
+                                                                              campos.get("nombre") or "la norma modificatoria")
+                    legislar.texto_ordenado_docx(enc, arts, notas, os.path.join(salida, "Texto ordenado.docx"))
+                    generados.append("Texto ordenado.docx")
+                    nuevo = legislar.texto_plano(enc, arts)
+                filas = legislar.cuadro(textos_[0], nuevo)
+                legislar.cuadro_docx(filas, os.path.join(salida, "Cuadro comparativo.docx"))
+                generados.append("Cuadro comparativo.docx")
+                cambios = sum(1 for f in filas if f[3] != "sin cambios")
+                return self._json({"trabajo": tid, "generados": generados,
+                                   "texto": f"{cambios} artículos con cambios de {len(filas)}." +
+                                            ("\n" + "\n".join("! " + a for a in avisos) if avisos else "")})
+            if self.path == "/api/auditar":
+                from . import auditar
+                if not rutas:
+                    raise ValueError("Subí todos los archivos del expediente")
+                h = auditar.auditar(rutas, campos.get("tramite", ""), int(campos["anio"]) if campos.get("anio") else None)
+                auditar.guardar_csv(h, os.path.join(salida, "hallazgos.csv"))
+                return self._json({"trabajo": tid, "texto": auditar.informe(h), "generados": ["hallazgos.csv"]})
+            if self.path == "/api/juicios":
+                from . import causas
+                accion = campos.get("accion", "")
+                if accion == "caducidad":
+                    if len(rutas) != 1:
+                        raise ValueError("Subí una planilla con columnas causa, fuero y ultimo_impulso")
+                    t = causas.tablero_caducidad(causas.leer_planilla(rutas[0]))
+                    return self._json({"texto": causas.informe_caducidad(t)})
+                if accion == "astreintes":
+                    tope = float(campos["tope"]) if campos.get("tope") else None
+                    return self._json({"texto": causas.astreintes(campos.get("monto", ""), campos.get("desde", ""),
+                                                                  campos.get("hasta") or None, tope)["texto"]})
+                if accion == "recurso":
+                    texto = campos.get("texto") or "\n".join(p.texto for p in extraer.leer_varios(rutas))
+                    return self._json({"texto": causas.informe_recurso(causas.revisar_recurso(texto, campos.get("tipo") or "extraordinario"))})
+                if accion == "regimen":
+                    return self._json({"texto": causas.regimen(campos.get("fecha", ""), campos.get("materia", ""))})
+                raise ValueError("Acción desconocida")
             if self.path == "/api/pase":
                 return self._json({"texto": pases.armar_pase(campos["clave"], campos.get("datos") or {})})
             self.send_error(404)
@@ -435,6 +509,39 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;paddin
 <textarea id="pegado"></textarea><label>Marcar para mirar desde (días)</label><input id="dias" type="number" value="5">
 <button class="btn" onclick="bandeja()">Registrar</button><div id="res_bandeja"></div></section>
 
+<section id="norma"><h2>Leyes, decretos, resoluciones y ordenanzas</h2>
+<h3>Texto ordenado y cuadro comparativo</h3>
+<p>Subí primero la norma vigente y después la que la modifica ("Sustitúyese el artículo 5°...", "Incorpórase...", "Derógase..."). Te devuelve el texto actualizado con una nota en cada cambio, y el cuadro de texto vigente contra texto nuevo. Si en vez de la modificatoria subís la versión nueva completa, elegí solo el cuadro.</p>
+<input type="file" id="arch_norma" multiple><label>Cómo citar la modificatoria (por ejemplo "Ley 1234")</label><input id="nombre_norma">
+<button class="btn" onclick="norma('ordenar')">Texto ordenado + cuadro</button> <button class="btn" onclick="norma('comparar')">Solo cuadro comparativo</button><div id="res_norma"></div>
+<h3>Controlar un proyecto (técnica legislativa)</h3>
+<p>Numeración, artículo de forma, remisiones a artículos que no existen, derogaciones genéricas, vigencia, autoridad de aplicación, reglamentación sin plazo, gasto sin financiamiento, plazos sin aclarar, sanciones sin procedimiento. Te da un Word con lo observado en rojo y la sugerencia en azul.</p>
+<label>Tipo</label><select id="tipo_ctrl"><option value="">(adivinar)</option><option>ley</option><option>decreto</option><option>resolucion</option><option>ordenanza</option></select>
+<input type="file" id="arch_ctrl"><label>o pegá el texto</label><textarea id="texto_ctrl"></textarea>
+<button class="btn" onclick="controlNorma()">Controlar</button><div id="res_ctrl"></div>
+<h3>Armar un proyecto</h3>
+<label>Tipo</label><select id="tipo_proy"><option>decreto</option><option>resolucion</option><option>ley</option><option>ordenanza</option></select>
+<label>Título</label><input id="p_titulo"><label>Provincia o municipio</label><input id="p_jurisdiccion"><label>Quién firma (decreto o resolución)</label><input id="p_autoridad">
+<label>Visto</label><input id="p_visto"><label>Considerandos (uno por renglón)</label><textarea id="p_considerandos"></textarea>
+<label>Norma que da competencia</label><input id="p_norma_competencia"><label>Articulado (un artículo por renglón, sin número)</label><textarea id="p_articulado"></textarea>
+<label>Fundamentos (ley u ordenanza)</label><textarea id="p_fundamentos"></textarea>
+<button class="btn" onclick="proyecto()">Armar el proyecto</button><div id="res_proy"></div></section>
+
+<section id="auditar"><h2>Auditar un expediente</h2>
+<p>Subí TODOS los archivos del expediente. Cruza los datos entre documentos: CUIT casi iguales, montos con ceros de más, montos totales distintos, fechas del año anterior, la ley anual de otro año, el mismo artículo con dos incisos, llamado mezclado con adjudicación, personería sin acreditar, constancias fiscales viejas y documentos que el trámite exige y no aparecen. Son indicios a verificar, con archivo y página.</p>
+<label>Tipo de trámite (opcional)</label><select id="tramite"></select><label>Año del trámite (vacío = el más frecuente)</label><input id="anio_aud" type="number">
+<input type="file" id="arch_aud" multiple><button class="btn" onclick="auditarExp()">Auditar</button><div id="res_aud"></div></section>
+
+<section id="juicios"><h2>Juicios</h2>
+<h3>Caducidad de instancia</h3><p>Planilla con columnas causa, fuero (primera, segunda, incidente...) y ultimo_impulso. Los plazos y ferias se cargan en recetas/caducidad.yaml.</p>
+<input type="file" id="arch_cad" accept=".xlsx,.csv"><button class="btn" onclick="juicio('caducidad')">Ver tablero</button><pre id="res_cad"></pre>
+<h3>Astreintes acumuladas</h3><label>Monto diario</label><input id="j_monto"><label>Desde (DD/MM/AAAA)</label><input id="j_desde"><label>Hasta (vacío = hoy)</label><input id="j_hasta"><label>Tope (opcional)</label><input id="j_tope" type="number">
+<button class="btn" onclick="juicio('astreintes')">Calcular</button><pre id="res_ast"></pre>
+<h3>Antes de presentar un recurso</h3><label>Tipo</label><select id="j_tipo"><option>extraordinario</option><option>casacion</option><option>apelacion</option></select>
+<input type="file" id="arch_rec"><button class="btn" onclick="juicio('recurso')">Revisar</button><pre id="res_rec"></pre>
+<h3>¿Qué código rige?</h3><label>Fecha del hecho o de inicio (DD/MM/AAAA)</label><input id="j_fecha">
+<button class="btn" onclick="juicio('regimen')">Ver</button><pre id="res_reg"></pre></section>
+
 <section id="pases"><h2>Textos de pase</h2><select id="pase"></select>
 <button class="btn" onclick="pase()">Armar y copiar</button><pre id="res_pase"></pre></section>
 
@@ -452,6 +559,9 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;paddin
 <p><b>Plazos:</b> fecha de notificación y días hábiles. Saltea fines de semana y feriados nacionales; los asuetos locales se cargan en recetas/feriados_extra.yaml.</p>
 <p><b>Buscar:</b> te dice en qué página del expediente está lo que buscás, o arma el índice de todo.</p>
 <p><b>Lenguaje claro y Tapar datos:</b> para publicar o responder a la gente con textos simples y sin datos personales.</p>
+<p><b>Leyes y decretos:</b> subís la ley vigente y la reforma, y te da el texto ordenado y el cuadro comparativo. También controla un proyecto y te da las observaciones en rojo y azul.</p>
+<p><b>Auditar expediente:</b> subís todos los archivos y cruza los datos entre ellos. Son indicios para mirar, con archivo y página.</p>
+<p><b>Juicios:</b> caducidad de instancia, astreintes, lista de control antes de recurrir y qué código rige.</p>
 <p><b>Celular:</b> con un bot propio de Telegram podés usar varias funciones desde el teléfono (ver docs/CELULAR_E_IA.md).</p>
 <p><b>IA:</b> opcional. Se configura una sola vez en el archivo .env (ver la guía en la carpeta docs).</p>
 <p>Todo queda en tu computadora. El programa no entra al GDE ni pide claves.</p>
@@ -460,7 +570,7 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;paddin
 <footer>abogadomateocano {{VERSION}} &middot; libre y gratis &middot; creado por el {{AUTOR}} &middot; <a href="https://{{WEB}}" target="_blank" rel="noopener">{{WEB}}</a><br>
 Ayuda a controlar, no reemplaza la lectura de quien firma.</footer>
 <script>
-const SEC={armar:"Armar",planilla:"Desde planilla",revisar:"Revisar contrato",plazos:"Plazos",buscar:"Buscar en el expediente",comparar:"Comparar versiones",limpiar:"Limpiar para enviar",bandeja:"Bandeja",pases:"Pases",claro:"Lenguaje claro",tapar:"Tapar datos",herramientas:"Herramientas",ia:"IA",ayuda:"Ayuda"};let EST={},ULT=null;
+const SEC={armar:"Armar",planilla:"Desde planilla",revisar:"Revisar contrato",plazos:"Plazos",buscar:"Buscar en el expediente",comparar:"Comparar versiones",limpiar:"Limpiar para enviar",bandeja:"Bandeja",pases:"Pases",claro:"Lenguaje claro",tapar:"Tapar datos",herramientas:"Herramientas",norma:"Leyes y decretos",auditar:"Auditar expediente",juicios:"Juicios",ia:"IA",ayuda:"Ayuda"};let EST={},ULT=null;
 const nav=document.getElementById("nav");
 for(const k in SEC){const b=document.createElement("button");b.textContent=SEC[k];b.onclick=()=>ver(k);b.id="b_"+k;nav.appendChild(b)}
 function ver(k){document.querySelectorAll("section").forEach(s=>s.classList.toggle("activo",s.id==k));
@@ -468,18 +578,18 @@ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("activo",b
 ver("armar");
 function esc(t){return String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 async function post(url,datos){const r=await fetch(url,{method:"POST",headers:{"X-BC":"{{TOKEN}}"},body:datos});return r.json()}
-function opciones(sel,obj,vacio){sel.innerHTML=(vacio?'<option value="">(no es contrato)</option>':"")+
+function opciones(sel,obj,vacio){sel.innerHTML=(vacio?`<option value="">${vacio===true?"(no es contrato)":vacio}</option>`:"")+
 Object.entries(obj).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join("")}
-async function cargar(){EST=await (await fetch("/api/estado")).json();
+async function cargar(){EST=await (await fetch("/api/estado",{headers:{"X-BC":"{{TOKEN}}"}})).json();
 const rs={};EST.recetas.forEach(r=>rs[r.id]=r.nombre);opciones(receta,rs);receta.onchange=()=>{desc.textContent=(EST.recetas.find(r=>r.id==receta.value)||{}).descripcion||""};receta.onchange();
-opciones(receta_lote,rs);opciones(tipo,EST.contratos,true);opciones(pase,EST.pases);
+opciones(receta_lote,rs);opciones(tipo,EST.contratos,true);opciones(tramite,EST.tramites||{},"(sin tipo de trámite)");opciones(pase,EST.pases);
 estado_ia.innerHTML=EST.ia.activa?`IA configurada: <b>${esc(EST.ia.proveedor)}</b> (${esc(EST.ia.modelo)}). ${EST.ia.anonimiza&&EST.ia.proveedor!="local"?"Se tapan CUIT, DNI, CBU y correos antes de enviar.":""}`:
 "No hay IA configurada. Copiá .env.ejemplo como .env y elegí el proveedor (puede ser una IA local gratis)."}
 function archivos(id){const f=new FormData();for(const a of document.getElementById(id).files)f.append("archivos",a);return f}
 async function armarDocs(datos){const f=datos?ULT.form:archivos("arch_armar");f.set("receta",receta.value);f.set("datos",JSON.stringify(datos||{}));
 if(!datos)ULT={form:f};res_armar.innerHTML="Armando...";const r=await post("/api/armar",f);
 if(r.error){res_armar.innerHTML=`<p class="alerta">${esc(r.error)}</p>`;return}
-let h=`<h3>Documentos listos</h3>`+r.generados.map(g=>`<p><a href="/descargar/${r.trabajo}/${encodeURIComponent(g)}">${esc(g)}</a></p>`).join("");
+let h=`<h3>Documentos listos</h3>`+r.generados.map(g=>`<p><a href="/descargar/${r.trabajo}/${encodeURIComponent(g)}?t={{TOKEN}}">${esc(g)}</a></p>`).join("");
 h+=`<h3 class="${r.alertas.length?"alerta":"ok"}">Alertas: ${r.alertas.length}</h3>`+r.alertas.map(a=>`<p class="alerta">! ${esc(a)}</p>`).join("");
 h+=`<h3>Datos usados (corregí y volvé a armar)</h3><table>`+Object.entries(r.valores).map(([k,v])=>
 `<tr><td>${esc(k)}<div class="origen">${esc(r.origen[k]||"")}</div></td><td><input data-k="${esc(k)}" value="${esc(v)}"></td></tr>`).join("")+`</table>
@@ -500,13 +610,13 @@ async function pase(){const f=new FormData();f.set("clave",pase.value);const r=a
 if(r.texto)navigator.clipboard?.writeText(r.texto)}
 async function comparar(){res_comparar.innerHTML="Comparando...";const r=await post("/api/comparar",archivos("arch_comparar"));
 if(r.error){res_comparar.innerHTML=`<p class="alerta">${esc(r.error)}</p>`;return}
-res_comparar.innerHTML=`<h3>${r.cantidad} diferencias</h3><p><a href="/descargar/${r.trabajo}/comparacion.html">Descargar el informe completo</a></p><table>`+
+res_comparar.innerHTML=`<h3>${r.cantidad} diferencias</h3><p><a href="/descargar/${r.trabajo}/comparacion.html?t={{TOKEN}}">Descargar el informe completo</a></p><table>`+
 r.cambios.map(c=>`<tr><td><b>${esc(c.tipo)}</b></td><td class="alerta">${esc(c.a)}</td><td class="ok">${esc(c.b)}</td></tr>`).join("")+"</table>"}
 async function limpiar(){const f=archivos("arch_limpiar");f.set("autor",autor_limpio.value);const r=await post("/api/limpiar",f);
 if(r.error){res_limpiar.innerHTML=`<p class="alerta">${esc(r.error)}</p>`;return}
-res_limpiar.innerHTML="<h3>Listos</h3>"+r.generados.map(g=>`<p><a href="/descargar/${r.trabajo}/${encodeURIComponent(g)}">${esc(g)}</a></p>`).join("")}
+res_limpiar.innerHTML="<h3>Listos</h3>"+r.generados.map(g=>`<p><a href="/descargar/${r.trabajo}/${encodeURIComponent(g)}?t={{TOKEN}}">${esc(g)}</a></p>`).join("")}
 async function resumir(){res_ia.textContent="Leyendo...";const r=await post("/api/resumir",archivos("arch_ia"));res_ia.textContent=r.resumen||r.error}
-function enlaces(r){return r.generados.map(g=>`<p><a href="/descargar/${r.trabajo}/${encodeURIComponent(g)}">${esc(g)}</a></p>`).join("")}
+function enlaces(r){return r.generados.map(g=>`<p><a href="/descargar/${r.trabajo}/${encodeURIComponent(g)}?t={{TOKEN}}">${esc(g)}</a></p>`).join("")}
 function error(div,r){if(r.error){div.innerHTML=`<p class="alerta">${esc(r.error)}</p>`;return true}return false}
 async function planillaVacia(){const f=new FormData();f.set("receta",receta_lote.value);const r=await post("/api/planilla_vacia",f);if(!error(res_lote,r))res_lote.innerHTML=enlaces(r)}
 async function armarLote(){const f=archivos("arch_lote");f.set("receta",receta_lote.value);res_lote.innerHTML="Armando...";const r=await post("/api/lote",f);
@@ -517,6 +627,11 @@ if(error(res_buscar,r))return;res_buscar.innerHTML=r.resultados.length?r.resulta
 async function indiceExp(){res_buscar.innerHTML="Armando el índice...";const r=await post("/api/indice",archivos("arch_buscar"));
 if(error(res_buscar,r))return;res_buscar.innerHTML=`<p>${esc(r.resumen)}</p>`+enlaces(r)+"<table>"+r.filas.map(x=>`<tr><td>${esc(x.archivo)} p. ${x.pagina}</td><td><b>${esc(x.tipo)}</b></td><td>${esc(x.documentos)}</td><td>${esc(x.fechas)}</td><td>${esc(x.montos)}</td></tr>`).join("")+"</table>"}
 async function claro(){const f=archivos("arch_claro");f.set("texto",texto_claro.value);const r=await post("/api/claro",f);res_claro.textContent=r.texto||r.error}
+async function norma(acc){const f=archivos("arch_norma");f.set("accion",acc);f.set("nombre",nombre_norma.value);res_norma.innerHTML="Trabajando...";const r=await post("/api/norma",f);if(!error(res_norma,r))res_norma.innerHTML=`<pre>${esc(r.texto)}</pre>`+enlaces(r)}
+async function controlNorma(){const f=archivos("arch_ctrl");f.set("accion","controlar");f.set("tipo",tipo_ctrl.value);f.set("texto",texto_ctrl.value);res_ctrl.innerHTML="Controlando...";const r=await post("/api/norma",f);if(!error(res_ctrl,r))res_ctrl.innerHTML=`<pre>${esc(r.texto)}</pre>`+enlaces(r)}
+async function proyecto(){const f=new FormData();f.set("accion","proyecto");f.set("tipo",tipo_proy.value);for(const k of ["titulo","jurisdiccion","autoridad","visto","considerandos","norma_competencia","articulado","fundamentos"])f.set(k,document.getElementById("p_"+k).value);const r=await post("/api/norma",f);if(!error(res_proy,r))res_proy.innerHTML=enlaces(r)}
+async function auditarExp(){const f=archivos("arch_aud");f.set("tramite",tramite.value);f.set("anio",anio_aud.value);res_aud.innerHTML="Auditando (puede tardar)...";const r=await post("/api/auditar",f);if(!error(res_aud,r))res_aud.innerHTML=`<pre>${esc(r.texto)}</pre>`+enlaces(r)}
+async function juicio(acc){const div={caducidad:res_cad,astreintes:res_ast,recurso:res_rec,regimen:res_reg}[acc];const f=acc=="caducidad"?archivos("arch_cad"):acc=="recurso"?archivos("arch_rec"):new FormData();f.set("accion",acc);f.set("monto",j_monto.value);f.set("desde",j_desde.value);f.set("hasta",j_hasta.value);f.set("tope",j_tope.value);f.set("tipo",j_tipo.value);f.set("fecha",j_fecha.value);const r=await post("/api/juicios",f);div.textContent=r.texto||r.error}
 async function foliar(){const f=archivos("arch_foliar");f.set("desde",desde_foliar.value);f.set("dorso",dorso_foliar.checked?"1":"0");const r=await post("/api/foliar",f);if(!error(res_foliar,r))res_foliar.innerHTML=`<p>${esc(r.texto)}</p>`+enlaces(r)}
 async function apdf(){const r=await post("/api/pdf",archivos("arch_pdf"));if(!error(res_pdf,r))res_pdf.innerHTML=enlaces(r)}
 async function separar(){const f=archivos("arch_separar");f.set("rangos",rangos_separar.value);const r=await post("/api/separar",f);if(!error(res_separar,r))res_separar.innerHTML=enlaces(r)}

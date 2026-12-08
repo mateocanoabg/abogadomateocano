@@ -1,0 +1,13 @@
+# Normas que cambian cada año (ley impositiva, presupuesto, valor del módulo, etc.).
+# El control "auditar" avisa si un trámite de un año cita la norma de otro año.
+# Cada provincia o municipio completa su tabla. "verificado: true" solo después de cotejar
+# con el texto oficial (Boletín Oficial o digesto) y anotar la fecha de consulta.
+
+normas:
+  - jurisdiccion: Catamarca
+    nombre: Ley Impositiva
+    por_anio:
+      2025: "5899"
+      2026: "5927"
+    verificado: false
+    nota: "Números tomados de actos publicados. Cotejar con el Digesto de Catamarca antes de marcar verificado."

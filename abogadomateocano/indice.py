@@ -61,7 +61,8 @@ def guardar_csv(lista, destino):
     with open(destino, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(lista[0].keys()) if lista else ["archivo"], delimiter=";")
         w.writeheader()
-        w.writerows(lista)
+        from .textos import celda_csv
+        w.writerows({k: celda_csv(v) for k, v in fila.items()} for fila in lista)
     return destino
 
 

@@ -1,0 +1,79 @@
+# Qué documentos espera cada tipo de trámite. El control "auditar --tramite X" avisa lo que no encuentra.
+# "buscar" es una expresión regular (sin distinguir mayúsculas) sobre el texto de TODO el expediente.
+# Es una lista genérica: cada organismo la adapta a su ley de contrataciones y a sus montos.
+# Que una palabra aparezca no prueba que el documento esté bien: solo que está.
+
+tramites:
+  contratacion_directa:
+    nombre: Contratación directa de bienes o servicios
+    documentos:
+      - {documento: "nota de pedido o solicitud del área", buscar: "nota de pedido|solicitud de (?:compra|contrataci)|requerimiento"}
+      - {documento: "fundamento de la contratación directa (urgencia, exclusividad, monto)", buscar: "contrataci[oó]n directa|exclusividad|urgencia|por (?:su )?monto"}
+      - {documento: "presupuesto u oferta", buscar: "presupuesto|oferta|cotizaci[oó]n"}
+      - {documento: "constancia de inscripción fiscal del proveedor", buscar: "constancia de inscripci[oó]n|monotributo|constancia de opci[oó]n"}
+      - {documento: "afectación o reserva presupuestaria", buscar: "afectaci[oó]n preventiva|reserva presupuestaria|imputaci[oó]n|solicitud de gasto|partida"}
+      - {documento: "dictamen jurídico", buscar: "dictamen"}
+      - {documento: "proyecto de acto (resolución o disposición)", buscar: "proyecto de (?:resoluci|disposici|decreto)|resu[eé]lve|dispone"}
+  licitacion:
+    nombre: Licitación o concurso
+    documentos:
+      - {documento: "pliego de bases y condiciones", buscar: "pliego"}
+      - {documento: "publicación o invitaciones", buscar: "publicaci[oó]n|bolet[ií]n oficial|invitaci[oó]n"}
+      - {documento: "acta de apertura", buscar: "acta de apertura"}
+      - {documento: "garantía de oferta o de cumplimiento", buscar: "garant[ií]a|p[oó]liza|cauci[oó]n"}
+      - {documento: "evaluación o preadjudicación", buscar: "evaluaci[oó]n de ofertas|dictamen de evaluaci|preadjudicaci"}
+      - {documento: "afectación presupuestaria", buscar: "afectaci[oó]n|imputaci[oó]n|partida"}
+      - {documento: "dictamen jurídico", buscar: "dictamen jur[ií]dico|servicio jur[ií]dico|asesor[ií]a legal"}
+  locacion_servicios:
+    nombre: Contrato de locación de servicios
+    documentos:
+      - {documento: "contrato o proyecto de contrato", buscar: "contrato|locaci[oó]n de servicios"}
+      - {documento: "DNI o documento de la persona", buscar: "d\\.?n\\.?i|documento nacional"}
+      - {documento: "constancia de inscripción fiscal", buscar: "constancia de inscripci[oó]n|monotributo"}
+      - {documento: "declaración jurada de incompatibilidad", buscar: "incompatibilidad|declaraci[oó]n jurada"}
+      - {documento: "afectación presupuestaria", buscar: "afectaci[oó]n|imputaci[oó]n|partida"}
+      - {documento: "informe del área que justifica la necesidad", buscar: "informe|justifica|necesidad"}
+  ayuda_economica:
+    nombre: Ayuda económica o subsidio
+    documentos:
+      - {documento: "nota de pedido del beneficiario", buscar: "solicit|nota"}
+      - {documento: "DNI, o estatuto y autoridades si es una entidad", buscar: "d\\.?n\\.?i|estatuto|personer[ií]a"}
+      - {documento: "destino de los fondos y presupuesto", buscar: "destino|presupuesto"}
+      - {documento: "cuenta bancaria o CBU del beneficiario", buscar: "cbu|cuenta"}
+      - {documento: "obligación de rendir cuentas", buscar: "rendici[oó]n de cuentas|rendir"}
+      - {documento: "afectación presupuestaria", buscar: "afectaci[oó]n|imputaci[oó]n|partida"}
+  concesion_espacio:
+    nombre: Concesión o permiso de uso de un espacio
+    documentos:
+      - {documento: "identificación del espacio (plano, croquis o descripción)", buscar: "plano|croquis|ubicaci[oó]n|superficie"}
+      - {documento: "canon y forma de pago", buscar: "canon"}
+      - {documento: "seguro a favor del organismo", buscar: "seguro|p[oó]liza"}
+      - {documento: "plazo y causales de rescisión", buscar: "plazo|rescisi[oó]n|caducidad"}
+      - {documento: "dictamen jurídico", buscar: "dictamen"}
+  convenio:
+    nombre: Convenio con otro organismo o entidad
+    documentos:
+      - {documento: "texto del convenio", buscar: "convenio"}
+      - {documento: "competencia o autorización de quien firma", buscar: "facultad|competencia|autoriza|designaci[oó]n"}
+      - {documento: "obligaciones de cada parte y plazo", buscar: "obligaci|plazo|vigencia"}
+      - {documento: "dictamen jurídico", buscar: "dictamen"}
+
+# Si aparece "si", tiene que aparecer "entonces". Errores que se repiten en expedientes reales.
+condicionales:
+  - si: "modificaci[oó]n presupuestaria"
+    entonces: "solicitud de gasto|\\bSG\\b|resoluci[oó]n de modificaci|acto de modificaci|aprobaci[oó]n de la modificaci"
+    aviso: "Se menciona una modificación presupuestaria y no encontré el documento que la aprueba o la solicitud de gasto."
+  - si: "decreto acuerdo|norma de excepci[oó]n|r[eé]gimen de excepci[oó]n"
+    entonces: "(?:se agrega|obra|agregad|adjunt)[^\\n]{0,60}(?:decreto|norma)"
+    aviso: "Se invoca una norma de excepción: verificá que esté agregada al expediente y que sea la correcta."
+    gravedad: baja
+  - si: "p[oó]liza|seguro"
+    entonces: "(?:a favor|asegurado|beneficiari)[^\\n]{0,80}(?:provincia|municipalidad|ministerio|estado|organismo)"
+    aviso: "Hay seguro o póliza y no encontré que el organismo figure como asegurado o beneficiario."
+  - si: "anticipo"
+    entonces: "garant[ií]a|p[oó]liza|cauci[oó]n"
+    aviso: "Se prevé un anticipo y no encontré garantía que lo cubra."
+  - si: "fecha del (?:evento|servicio|espect[aá]culo)"
+    entonces: "dictamen"
+    aviso: "Hay una fecha de servicio o evento: verificá que el acto se apruebe antes, no después de prestado."
+    gravedad: baja
