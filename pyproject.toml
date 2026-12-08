@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "burocracia-cero"
+version = "0.1.0"
+description = "Herramienta libre para armar proyectos de resolución, dictámenes y contratos y controlar expedientes. Creado por el Dr. Mateo Cano."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "Mateo Cano", email = "abogadomateocano@gmail.com"}]
+requires-python = ">=3.9"
+dependencies = ["docxtpl>=0.16", "python-docx>=1.1", "pypdf>=4.0", "pdfplumber>=0.11", "PyYAML>=6.0", "num2words>=0.5.13"]
+
+[project.optional-dependencies]
+ocr = ["pytesseract>=0.3.10"]
+
+[project.scripts]
+burocracia-cero = "burocracia_cero.cli:main"
+
+[tool.setuptools]
+packages = ["burocracia_cero"]

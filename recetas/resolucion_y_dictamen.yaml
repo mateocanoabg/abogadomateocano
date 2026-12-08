@@ -1,0 +1,75 @@
+# Arma el PROYECTO DE RESOLUCIÓN y el DICTAMEN con los mismos datos.
+# Un solo ingreso de datos para los dos documentos: se termina el copiar y pegar dos veces.
+nombre: Proyecto de resolución + dictamen jurídico
+descripcion: Lee los PDF del expediente, busca los datos y arma los dos documentos con el control.
+
+documentos:
+  - plantilla: ../plantillas/proyecto_resolucion.docx
+    salida: "Proyecto de resolucion {expediente}.docx"
+  - plantilla: ../plantillas/dictamen_juridico.docx
+    salida: "Dictamen {expediente}.docx"
+
+campos:
+  expediente:
+    pregunta: Número de expediente
+    buscar: expediente_gde
+    control: expediente
+    obligatorio: true
+    tildes: false
+  objeto:
+    pregunta: Qué se tramita (por ejemplo "la contratación del servicio de sonido")
+    buscar_regex: "(?i)(?:objeto|asunto|referencia)\\s*:\\s*(.+)"
+    obligatorio: true
+  interesado:
+    pregunta: Nombre o razón social del interesado
+    buscar_regex: "(?i)(?:raz[oó]n social|proveedor|apellido y nombre)\\s*:\\s*(.+)"
+    obligatorio: true
+  cuit:
+    pregunta: CUIT del interesado
+    buscar: cuit
+    control: cuit
+    obligatorio: true
+    tildes: false
+  monto:
+    pregunta: Monto total
+    buscar: monto
+    control: monto
+    obligatorio: true
+    tildes: false
+  monto_letras:
+    calcular: en_letras:monto
+  monto_formateado:
+    calcular: monto_formateado:monto
+  plazo:
+    pregunta: Plazo (por ejemplo "tres (3) meses")
+  imputacion:
+    pregunta: Partida o imputación presupuestaria
+    buscar_regex: "(?i)(?:imputaci[oó]n|partida)\\s*(?:presupuestaria)?\\s*:\\s*(.+)"
+    obligatorio: true
+  fundamento:
+    pregunta: Por qué se dicta el acto (una línea)
+  normativa:
+    pregunta: Normas aplicables (ley de contrataciones, decreto, etc.)
+  norma_competencia:
+    pregunta: Norma que da competencia a quien firma
+    obligatorio: true
+  cargo_autoridad:
+    pregunta: Cargo de quien firma (por ejemplo "EL MINISTRO DE ...")
+  area_dictaminante:
+    pregunta: Área que dictamina (por ejemplo "Asesoría Legal")
+  destinatario:
+    pregunta: A quién va dirigido el dictamen
+  analisis:
+    pregunta: Análisis particular del caso (si no hay, dejar vacío)
+  conclusion:
+    pregunta: Conclusión (por ejemplo "no existen objeciones para continuar el trámite")
+    fijo: no existen objeciones para continuar el trámite, con las observaciones que pudieran corresponder
+  lugar:
+    pregunta: Ciudad
+  fecha:
+    calcular: hoy_largo
+
+listas:
+  antecedentes:
+    # Índice del expediente: "12  IF-2026-00001234-XXX-ABCD  Nota de pedido"
+    buscar_regex: "(?m)^\\s*(?P<orden>\\d{1,3})\\s+(?P<documento>[A-Z]{2,6}-\\d{4}-\\d{6,8}\\S*)\\s+(?P<texto>.+)$"

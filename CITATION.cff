@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Si usás Burocracia Cero en tu organismo, en un trabajo o en una publicación, citalo así."
+title: "Burocracia Cero: herramienta libre para armar actos administrativos y controlar expedientes"
+authors:
+  - family-names: "Cano"
+    given-names: "Mateo"
+    affiliation: "Abogado, San Fernando del Valle de Catamarca, Argentina"
+    email: "abogadomateocano@gmail.com"
+version: "0.1.0"
+date-released: "2026-12-08"
+license: Apache-2.0
+keywords: [GDE, administración pública, Argentina, burocracia, expedientes, dictámenes, contratos]

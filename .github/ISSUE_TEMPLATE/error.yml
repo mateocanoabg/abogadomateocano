@@ -1,0 +1,12 @@
+name: Algo no funciona
+description: Contá qué pasó para arreglarlo
+labels: [error]
+body:
+  - type: textarea
+    attributes:
+      label: ¿Qué hiciste y qué pasó?
+      description: Copiá el mensaje de error si hubo. No pegues datos reales del expediente.
+    validations: {required: true}
+  - type: input
+    attributes:
+      label: Versión (se ve con  python -m burocracia_cero --version)

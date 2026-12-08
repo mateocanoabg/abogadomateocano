@@ -1,0 +1,188 @@
+"""Uso por consola: python -m burocracia_cero <comando> ...
+
+Comandos:
+  armar      arma los documentos de una receta con los PDF del expediente
+  revisar    controla un Word o PDF ya escrito (propio o ajeno)
+  contrato   controla un contrato: cláusulas que faltan y cláusulas peligrosas
+  bandeja    registra la bandeja pegada y muestra lo demorado
+  correos    lee avisos del GDE desde tu correo (solo lectura)
+  pase       arma un texto de pase para copiar
+  ensenar    convierte un Word viejo en plantilla y crea su receta
+  ventana    abre la ventana (sin consola)
+"""
+
+import argparse
+import json
+import os
+import sys
+
+from . import FIRMA, __version__, armar as _armar, bitacora, contratos, ensenar, extraer, pases, validar
+
+BANNER = f"""
+  ==========================================================
+    BUROCRACIA CERO {__version__}
+    Creado por el Dr. Mateo Cano, abogado (Catamarca)
+    Libre y gratis para todo el Estado argentino
+  ==========================================================
+"""
+
+
+def _preguntar(nombre, pregunta):
+    if not sys.stdin.isatty():
+        return None
+    try:
+        return input(f"  {pregunta}: ").strip() or None
+    except EOFError:
+        return None
+
+
+def _leer_datos(ruta):
+    if not ruta:
+        return {}
+    with open(ruta, encoding="utf-8") as f:
+        if ruta.endswith(".json"):
+            return json.load(f)
+        import yaml
+        return yaml.safe_load(f) or {}
+
+
+def _ruta_pases():
+    for c in (os.path.join(os.getcwd(), "recetas", "pases.yaml"), pases.RUTA):
+        if os.path.exists(c):
+            return c
+    return pases.RUTA
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="burocracia_cero", description=BANNER,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--version", action="version", version=FIRMA)
+    sub = p.add_subparsers(dest="comando")
+
+    a = sub.add_parser("armar", help="armar documentos con una receta")
+    a.add_argument("receta")
+    a.add_argument("archivos", nargs="*", help="PDF, Word o imágenes del expediente")
+    a.add_argument("--datos", help="archivo .yaml o .json con datos cargados a mano")
+    a.add_argument("--salida", default="salida")
+    a.add_argument("--autor", default="", help="autor que queda en las propiedades del Word")
+    a.add_argument("--sin-ocr", action="store_true")
+
+    r = sub.add_parser("revisar", help="controlar un documento ya escrito")
+    r.add_argument("archivos", nargs="+")
+
+    k = sub.add_parser("contrato", help="controlar un contrato")
+    k.add_argument("archivo")
+    k.add_argument("--tipo", default="general", help="ver tipos con: contrato --tipos x")
+    k.add_argument("--tipos", action="store_true", help="listar los tipos de contrato")
+
+    b = sub.add_parser("bandeja", help="registrar la bandeja pegada (o desde un .txt)")
+    b.add_argument("--archivo", help="txt con la bandeja copiada; sin esto, se lee lo que pegues")
+    b.add_argument("--dias", type=int, default=5, help="días para marcar como demorado")
+    b.add_argument("--csv", help="exportar el historial a este .csv")
+    b.add_argument("--db", help="ruta de la bitácora (por defecto en tu carpeta de usuario)")
+
+    c = sub.add_parser("correos", help="leer avisos del GDE de tu correo (solo lectura)")
+    c.add_argument("--servidor", required=True)
+    c.add_argument("--usuario", required=True)
+    c.add_argument("--remitente", default="gde")
+    c.add_argument("--dias", type=int, default=7)
+    c.add_argument("--db")
+
+    s = sub.add_parser("pase", help="armar un texto de pase")
+    s.add_argument("clave", nargs="?")
+    s.add_argument("--dato", action="append", default=[], help="campo=valor")
+
+    e = sub.add_parser("ensenar", help="convertir un Word viejo en plantilla + receta")
+    e.add_argument("documento")
+    e.add_argument("--cambia", action="append", default=[],
+                   help='"texto que cambia=nombre_campo" (repetir por cada dato)')
+    e.add_argument("--nombre", default="Documento nuevo")
+    e.add_argument("--carpeta", default="mis_recetas")
+
+    sub.add_parser("ventana", help="abrir la ventana")
+
+    args = p.parse_args(argv)
+    print(BANNER)
+
+    if args.comando == "armar":
+        res = _armar.armar(args.receta, args.archivos, _leer_datos(args.datos), args.salida,
+                           preguntar=_preguntar, autor=args.autor, usar_ocr=not args.sin_ocr)
+        print("Documentos armados:")
+        for g in res["generados"]:
+            print("  -", g)
+        print(f"Alertas: {len(res['alertas'])}")
+        for al in res["alertas"]:
+            print("  !", al)
+        print("Informe de control:", res["informe"])
+    elif args.comando == "revisar":
+        for ruta in args.archivos:
+            texto = "\n".join(pg.texto for pg in extraer.leer(ruta))
+            alertas = validar.revisar_texto(texto)
+            print(f"{os.path.basename(ruta)}: {len(alertas)} alertas")
+            for al in alertas:
+                print("  !", al)
+    elif args.comando == "contrato":
+        if args.tipos:
+            for clave, t in contratos.cargar().get("tipos", {}).items():
+                print(f"  {clave}: {t.get('nombre', '')}")
+            return 0
+        texto = "\n".join(pg.texto for pg in extraer.leer(args.archivo))
+        print(contratos.informe(contratos.revisar_contrato(texto, args.tipo)))
+        for al in validar.revisar_texto(texto):
+            print("  !", al)
+    elif args.comando == "bandeja":
+        if args.csv:
+            print("Exportado:", bitacora.exportar_csv(args.csv, args.db))
+            return 0
+        if args.archivo:
+            with open(args.archivo, encoding="utf-8", errors="ignore") as f:
+                texto = f.read()
+        else:
+            print("Pegá la bandeja y terminá con Ctrl+Z y Enter (Windows) o Ctrl+D (Linux/Mac):")
+            texto = sys.stdin.read()
+        res = bitacora.registrar_bandeja(texto, args.db)
+        print(f"En bandeja: {len(res['en_bandeja'])}. Entraron: {len(res['entraron'])}. "
+              f"Salieron: {len(res['salieron'])}.")
+        for f in bitacora.informe(args.db, args.dias):
+            marca = "DEMORADO " if f["demorado"] else ""
+            print(f"  {marca}{f['expediente']}: {f['dias']} días (desde {f['desde']})")
+    elif args.comando == "correos":
+        clave = os.environ.get("BC_CLAVE_CORREO")
+        if not clave:
+            import getpass
+            clave = getpass.getpass("Contraseña de aplicación del correo: ")
+        for fecha, n, asunto in bitacora.leer_correos(args.servidor, args.usuario, clave,
+                                                      args.remitente, args.dias, args.db):
+            print(f"  {fecha} | {n} | {asunto}")
+    elif args.comando == "pase":
+        ruta = _ruta_pases()
+        if not args.clave:
+            for k, v in pases.cargar(ruta).items():
+                print(f"  {k}: {v.get('descripcion', '')}")
+            return 0
+        datos = dict(d.split("=", 1) for d in args.dato if "=" in d)
+        print(pases.armar_pase(args.clave, datos, ruta))
+    elif args.comando == "ensenar":
+        os.makedirs(args.carpeta, exist_ok=True)
+        reemplazos = {}
+        for item in args.cambia:
+            texto, _, campo = item.rpartition("=")
+            reemplazos[texto] = campo
+        base = os.path.join(args.carpeta, args.nombre.replace(" ", "_"))
+        conteo = ensenar.plantilla_desde_documento(args.documento, base + ".docx", reemplazos)
+        ensenar.receta_desde_plantilla(base + ".docx", base + ".yaml", args.nombre)
+        print("Plantilla:", base + ".docx")
+        print("Receta:", base + ".yaml")
+        for campo, n in conteo.items():
+            aviso = "  (no se encontró el texto)" if n == 0 else ""
+            print(f"  {campo}: {n} reemplazos{aviso}")
+    elif args.comando == "ventana":
+        from .ventana import abrir
+        abrir()
+    else:
+        p.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

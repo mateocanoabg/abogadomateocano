@@ -1,0 +1,15 @@
+nombre: Acta de recepción y conformidad
+descripcion: Para que el pago no se trabe por falta de conformidad.
+documentos:
+  - plantilla: ../plantillas/acta_recepcion.docx
+    salida: "Acta de recepcion {expediente}.docx"
+campos:
+  expediente: {pregunta: Expediente, buscar: expediente_gde, control: expediente, obligatorio: true, tildes: false}
+  responsable: {pregunta: Quién recibe, obligatorio: true}
+  cargo_responsable: {pregunta: Cargo de quien recibe, obligatorio: true}
+  interesado: {pregunta: Proveedor, buscar_regex: "(?i)(?:raz[oó]n social|proveedor)\\s*:\\s*(.+)", obligatorio: true}
+  cuit: {pregunta: CUIT, buscar: cuit, control: cuit, obligatorio: true, tildes: false}
+  objeto: {pregunta: Qué se recibió, obligatorio: true}
+  observaciones: {pregunta: Observaciones, fijo: "sin observaciones"}
+  lugar: {pregunta: Ciudad}
+  fecha: {calcular: hoy_largo}

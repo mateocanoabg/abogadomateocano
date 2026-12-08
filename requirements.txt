@@ -1,0 +1,8 @@
+docxtpl>=0.16
+python-docx>=1.1
+pypdf>=4.0
+pdfplumber>=0.11
+PyYAML>=6.0
+num2words>=0.5.13
+# Opcional, para PDF escaneados (además hay que instalar Tesseract en la PC):
+pytesseract>=0.3.10

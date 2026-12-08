@@ -1,0 +1,15 @@
+EXPEDIENTE EX-2026-00001234- -PRV-EJEMPLO (DATOS FICTICIOS, SOLO PARA PROBAR)
+
+INDICE DEL EXPEDIENTE
+1  IF-2026-00001111-PRV-EJEMPLO  nota de pedido del área requirente
+2  IF-2026-00001112-PRV-EJEMPLO  presupuesto del proveedor
+3  IF-2026-00001113-PRV-EJEMPLO  constancia de inscripcion en ARCA
+4  IF-2026-00001114-PRV-EJEMPLO  afectacion presupuestaria
+
+Objeto: contratacion del servicio de sonido para un evento cultural
+Razón social: EMPRESA FICTICIA DE SONIDO S.A.
+CUIT 30-71234567-1
+Domicilio: Calle Inventada 123, Ciudad de Ejemplo
+Correo: contacto@ejemplo.com
+Monto total: $ 1.500.000,00
+Imputación: Partida 3.4.9 (ficticia)

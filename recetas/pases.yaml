@@ -1,0 +1,38 @@
+# Textos de pase listos para copiar y pegar en el GDE.
+# Lo que va entre llaves se completa: {area}, {motivo}, etc.
+# Cada oficina puede sumar los suyos. Mantenerlos cortos y claros.
+
+a_asesoria_legal:
+  descripcion: Pedir dictamen jurídico
+  texto: |
+    Se remiten las presentes actuaciones a {area} a fin de que emita el dictamen de su competencia respecto de {motivo}. Se adjunta proyecto de acto administrativo.
+
+a_contaduria:
+  descripcion: Pedir imputación o afectación presupuestaria
+  texto: |
+    Pase a {area} para la intervención de su competencia y la afectación presupuestaria correspondiente al gasto de {monto} en concepto de {motivo}.
+
+devolucion_por_faltantes:
+  descripcion: Devolver porque faltan documentos (sin vueltas)
+  texto: |
+    Se devuelven las actuaciones a {area} para que se agregue: {faltantes}. Cumplido, vuelvan a esta área para continuar el trámite.
+
+a_firma:
+  descripcion: Elevar el proyecto a la firma
+  texto: |
+    Se eleva a {cargo} el proyecto de {tipo_acto} vinculado en orden {orden}, que cuenta con dictamen favorable y afectación presupuestaria, para su consideración y firma.
+
+notificacion:
+  descripcion: Mandar a notificar el acto
+  texto: |
+    Pase a {area} para notificar a {interesado} del {tipo_acto} N° {numero_acto} y agregar la constancia de notificación.
+
+archivo:
+  descripcion: Mandar al archivo
+  texto: |
+    Cumplido el trámite ({motivo}), pase al archivo.
+
+toma_de_conocimiento:
+  descripcion: Tomar conocimiento y continuar
+  texto: |
+    Se toma conocimiento de lo actuado en orden {orden}. Pase a {area} para continuar el trámite.

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+salida/
+mis_recetas/
+*.db
+.env
+# Nunca subir expedientes reales
+expedientes/
+datos_reales/

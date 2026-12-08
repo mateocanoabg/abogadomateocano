@@ -1,0 +1,29 @@
+nombre: Contrato de locación de servicios
+descripcion: Contrato con todas las cláusulas que pide el control de contratos.
+documentos:
+  - plantilla: ../plantillas/contrato_locacion_servicios.docx
+    salida: "Contrato {interesado}.docx"
+campos:
+  organismo: {pregunta: Organismo contratante, obligatorio: true}
+  autoridad: {pregunta: Nombre de quien firma por el organismo, obligatorio: true}
+  cargo_autoridad: {pregunta: Cargo de quien firma, obligatorio: true}
+  norma_competencia: {pregunta: Norma que lo faculta a firmar, obligatorio: true}
+  interesado: {pregunta: Nombre o razón social del prestador, buscar_regex: "(?i)(?:raz[oó]n social|apellido y nombre)\\s*:\\s*(.+)", obligatorio: true}
+  cuit: {pregunta: CUIT del prestador, buscar: cuit, control: cuit, obligatorio: true, tildes: false}
+  domicilio: {pregunta: Domicilio del prestador, buscar_regex: "(?i)domicilio\\s*:\\s*(.+)", obligatorio: true}
+  email: {pregunta: Correo para notificaciones, buscar: email, tildes: false}
+  objeto: {pregunta: Servicio que se contrata, obligatorio: true}
+  tareas: {pregunta: Tareas o entregables concretos, obligatorio: true}
+  plazo: {pregunta: Plazo (por ejemplo "seis (6) meses"), obligatorio: true}
+  fecha_inicio: {pregunta: Fecha de inicio, control: fecha, obligatorio: true}
+  fecha_fin: {pregunta: Fecha de fin, control: fecha, obligatorio: true}
+  monto: {pregunta: Monto total, buscar: monto, control: monto, obligatorio: true, tildes: false}
+  monto_letras: {calcular: "en_letras:monto"}
+  monto_formateado: {calcular: "monto_formateado:monto"}
+  forma_pago: {pregunta: Forma de pago (por ejemplo "en seis cuotas mensuales"), obligatorio: true}
+  imputacion: {pregunta: Partida presupuestaria, obligatorio: true}
+  multa: {pregunta: Multa por incumplimiento, fijo: "hasta el diez por ciento (10%) del precio total"}
+  preaviso: {pregunta: Preaviso para rescindir, fijo: "treinta (30) días"}
+  jurisdiccion: {pregunta: Tribunales competentes (ciudad y provincia), obligatorio: true}
+  lugar: {pregunta: Ciudad, obligatorio: true}
+  fecha: {calcular: hoy_largo}

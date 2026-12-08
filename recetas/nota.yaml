@@ -1,0 +1,13 @@
+nombre: Nota
+descripcion: Nota simple con referencia y motivo.
+documentos:
+  - plantilla: ../plantillas/nota.docx
+    salida: "Nota {referencia}.docx"
+campos:
+  destinatario: {pregunta: Destinatario, obligatorio: true}
+  cargo_destinatario: {pregunta: Cargo del destinatario}
+  referencia: {pregunta: Referencia (expediente o tema), buscar: expediente_gde, obligatorio: true}
+  motivo: {pregunta: Motivo (completa la frase "Me dirijo a usted a fin de ..."), obligatorio: true}
+  cuerpo: {pregunta: Texto adicional}
+  lugar: {pregunta: Ciudad}
+  fecha: {calcular: hoy_largo}

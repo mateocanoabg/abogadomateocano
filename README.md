@@ -1,0 +1,93 @@
+<h1 align="center">BUROCRACIA CERO</h1>
+
+<h2 align="center">Creado por el Dr. Mateo Cano</h2>
+
+<p align="center"><b>Abogado, San Fernando del Valle de Catamarca, Argentina</b><br>
+abogadomateocano@gmail.com</p>
+
+<p align="center">Herramienta libre y gratuita para que cualquier provincia, municipio u organismo del Estado argentino arme sus actos administrativos en minutos, controle los errores antes de firmar y lleve un registro de su bandeja de trabajo.</p>
+
+---
+
+## El problema
+
+Buena parte del trabajo administrativo es copiar y pegar: sacar datos de un PDF escaneado, pegarlos en el proyecto de resolución, volver a pegarlos en el dictamen, después en el pase. En cada copia se cuela un error: un CUIT con un dígito cambiado, un monto que en letras dice una cosa y en números otra, un plazo vencido, una cláusula que falta en el contrato.
+
+Esos errores frenan expedientes, generan observaciones y, a veces, abren la puerta a irregularidades que nadie detecta a tiempo.
+
+## Qué hace
+
+| Función | Para qué sirve |
+|---|---|
+| **Armar documentos** | Lee los PDF y Word del expediente (también escaneados, con OCR), encuentra expediente, CUIT, montos, razón social e índice, y arma el proyecto de resolución y el dictamen con los mismos datos. Un solo ingreso, dos documentos. |
+| **Informe de control** | Cada documento sale con un CONTROL.txt que dice qué dato se usó y de qué archivo y página salió. Quien firma sabe exactamente qué revisar. |
+| **Controlar contratos** | Para cada tipo de contrato (servicios, inmueble, comodato, actuación artística, proveedores, convenio, subsidio, adenda) avisa qué cláusulas faltan, cuáles preocupan y qué documentos hay que pedir. |
+| **Revisar cualquier documento** | CUIT con dígito verificador mal, montos en letras distintos a los números, fechas imposibles, huecos sin completar, tildes faltantes, espacios dobles. Sirve también para revisar lo que manda otra área. |
+| **Bitácora de bandeja** | Pegás tu bandeja de tareas del GDE y registra qué entró, qué salió y cuántos días lleva cada expediente. Marca los demorados. Exporta a Excel. Opcional: lee los correos de aviso en modo solo lectura. |
+| **Textos de pase** | Pases frecuentes listos para copiar y pegar, con los datos que faltan marcados. |
+| **Enseñarle un documento nuevo** | Le das un Word viejo, le decís qué partes cambian, y lo convierte en plantilla con su receta. Sin programar. |
+
+**No entra al GDE, no usa usuario ni clave y no envía nada a internet.** Todo queda en la PC de quien lo usa.
+
+## Cómo se usa
+
+### Con ventana (Windows)
+
+1. Instalá Python gratis desde python.org (marcá "Add Python to PATH").
+2. Bajá este repositorio (botón verde "Code", luego "Download ZIP") y descomprimilo.
+3. Doble clic en `iniciar_windows.bat`. La primera vez instala lo necesario.
+
+### Por consola
+
+```
+pip install -r requirements.txt
+
+# Armar proyecto de resolución + dictamen con el ejemplo ficticio
+python -m burocracia_cero armar recetas/resolucion_y_dictamen.yaml ejemplos/expediente_ficticio.txt --datos ejemplos/datos_ficticios.yaml
+
+# Controlar un contrato
+python -m burocracia_cero contrato mi_contrato.docx --tipo locacion_servicios
+
+# Revisar cualquier documento
+python -m burocracia_cero revisar dictamen.docx
+
+# Registrar la bandeja (pegás y cerrás con Ctrl+Z y Enter)
+python -m burocracia_cero bandeja
+
+# Ver y armar textos de pase
+python -m burocracia_cero pase
+python -m burocracia_cero pase devolucion_por_faltantes --dato area=Compras --dato "faltantes=constancia de ARCA"
+
+# Convertir un Word viejo en plantilla
+python -m burocracia_cero ensenar resolucion_vieja.docx --cambia "JUAN PEREZ=interesado" --cambia "$ 50.000,00=monto" --nombre "Resolucion de subsidio"
+```
+
+Para PDF escaneados hay que instalar además [Tesseract](https://github.com/tesseract-ocr/tesseract) con el idioma español.
+
+## Enseñarle cómo trabaja tu oficina
+
+Cada tipo de documento es una **receta**: un archivo de texto (.yaml) que dice qué plantilla usar, qué datos hacen falta y dónde buscarlos. Cualquier empleado puede escribir una sin saber programar. Está explicado paso a paso en [docs/COMO_ENSENARLE.md](docs/COMO_ENSENARLE.md).
+
+Las recetas de cada provincia o municipio se comparten en la carpeta [recetas_comunidad](recetas_comunidad/).
+
+## Sumarse y proponer mejoras
+
+Este proyecto mejora con cada oficina que lo usa:
+
+- **Encontraste un error o tenés una idea:** abrí un "Issue" (pestaña Issues, botón "New issue"). No hace falta saber programar.
+- **Tenés una receta o plantilla que sirve a otros:** mandala por Pull Request o adjuntala en un Issue. Ver [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Querés usar la última versión:** en "Releases" está cada versión con lo que cambió ([CHANGELOG.md](CHANGELOG.md)).
+
+**Regla de oro:** nunca subir expedientes, nombres, CUIT ni datos reales. Solo plantillas vacías y ejemplos ficticios. Cada propuesta pasa por un control automático que busca datos personales.
+
+## Reconocimiento y licencia
+
+Burocracia Cero fue creado por el **Dr. Mateo Cano** y se publica bajo la [Licencia Apache 2.0](LICENSE): se puede usar, copiar, modificar y redistribuir gratis, también dentro del Estado, **con la condición de conservar el aviso de autoría del archivo [NOTICE](NOTICE)**.
+
+Si tu organismo lo adopta, si lo mejorás o si lo citás en un trabajo, contalo y mencioná al autor. Para citarlo, GitHub ofrece el botón "Cite this repository" (archivo [CITATION.cff](CITATION.cff)).
+
+Contacto: **abogadomateocano@gmail.com**
+
+## Aviso
+
+Es una herramienta de ayuda. No es asesoramiento legal ni reemplaza la lectura y la firma responsable de cada funcionario. Las plantillas son modelos generales que cada organismo debe adaptar a su normativa. Se ofrece "tal cual", sin garantías, según la licencia.

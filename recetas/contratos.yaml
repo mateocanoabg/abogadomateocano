@@ -1,0 +1,162 @@
+# Control de contratos del Estado.
+# "buscar" son palabras o expresiones regulares (sin tildes, en minúscula).
+# Si una cláusula no aparece, el control avisa. Sumá tus tipos al final.
+# Es una ayuda para no olvidarse de nada: no reemplaza la lectura de quien firma.
+
+comunes:
+  clausulas:
+    - nombre: Identificación completa de las partes (nombre, CUIT o DNI, domicilio)
+      buscar: ["cuit|c\\.u\\.i\\.t|dni|d\\.n\\.i"]
+    - nombre: Quién firma por el organismo y con qué facultades (cargo y norma que lo habilita)
+      buscar: ["en su caracter de", "en representacion", "facultad", "conforme decreto", "conforme resolucion"]
+    - nombre: Objeto claro (qué se contrata exactamente)
+      buscar: ["objeto"]
+    - nombre: Plazo o vigencia con fecha de inicio y de fin
+      buscar: ["plazo", "vigencia"]
+    - nombre: Precio o monto total, en números y en letras
+      buscar: ["pesos .*\\(\\s*\\$", "monto total", "precio"]
+    - nombre: Forma y condiciones de pago (contra qué se paga y en qué plazo)
+      buscar: ["forma de pago", "se abonara", "pago se efectuara", "factura"]
+    - nombre: Imputación presupuestaria o partida
+      buscar: ["imputa", "partida", "presupuest"]
+    - nombre: Causales de rescisión
+      buscar: ["rescision", "rescindir", "resolver el contrato"]
+    - nombre: Penalidades o multas por incumplimiento
+      buscar: ["penalidad", "multa", "incumplimiento"]
+    - nombre: Domicilios especiales o electrónicos para notificaciones
+      buscar: ["domicilio especial", "domicilio electronico", "constituyen domicilio", "notificaciones"]
+    - nombre: Jurisdicción (tribunales que corresponden)
+      buscar: ["jurisdiccion", "tribunales"]
+    - nombre: Prohibición de ceder el contrato sin autorización
+      buscar: ["ceder", "cesion", "transferir"]
+    - nombre: Lugar, fecha y cantidad de ejemplares
+      buscar: ["ejemplares", "a un solo efecto", "en la ciudad de"]
+  alertas_rojas:
+    - nombre: Pago adelantado total (pide garantía o pago contra entrega)
+      buscar: ["pago total anticipado", "100\\s*% .*anticip", "por adelantado la totalidad"]
+    - nombre: Renovación automática sin límite
+      buscar: ["renovacion automatica", "se renovara automaticamente", "prorroga automatica"]
+    - nombre: El organismo renuncia a derechos o reclamos
+      buscar: ["renuncia a (todo|cualquier) reclamo", "el (ministerio|organismo|estado) renuncia"]
+    - nombre: Ajuste de precio sin índice ni tope
+      buscar: ["ajuste a criterio", "podra ajustar el precio", "actualizacion a criterio"]
+    - nombre: Jurisdicción fuera de la provincia o arbitraje privado
+      buscar: ["arbitraje", "tribunales de otra"]
+    - nombre: Huecos sin completar (puntos, rayas o XXX)
+      buscar: ["\\.{8,}", "_{6,}", "x{4,}"]
+    - nombre: Montos indeterminados ("a convenir", "a definir")
+      buscar: ["a convenir", "a definir", "a determinar"]
+  documentos:
+    - Constancia de inscripción en ARCA (ex AFIP) vigente
+    - Constancia de inscripción en Rentas de la provincia
+    - DNI del firmante y, si es persona jurídica, estatuto y poder o acta de designación
+    - Certificado de no deudor alimentario, si la provincia lo exige
+    - Inscripción en el registro de proveedores, si corresponde
+    - Afectación o reserva presupuestaria
+    - Nota o pedido que origina el trámite, con la justificación
+
+tipos:
+  general:
+    nombre: Contrato general
+  locacion_servicios:
+    nombre: Locación de servicios u obra
+    clausulas:
+      - nombre: Detalle de las tareas o entregables
+        buscar: ["tareas", "servicios", "entregable", "prestara"]
+      - nombre: Aclaración de que no hay relación laboral
+        buscar: ["relacion laboral", "relacion de dependencia", "vinculo laboral"]
+      - nombre: Seguro o responsabilidad del prestador
+        buscar: ["seguro", "responsabilidad"]
+    documentos:
+      - Currículum o antecedentes que justifiquen la elección
+      - Factura o constancia de que puede facturar
+  locacion_inmueble:
+    nombre: Locación de inmueble, sala o predio
+    clausulas:
+      - nombre: Descripción del inmueble (dirección, datos catastrales, estado)
+        buscar: ["inmueble", "catastr", "ubicado en"]
+      - nombre: Destino del uso
+        buscar: ["destino", "destinado"]
+      - nombre: Quién paga servicios, impuestos y expensas
+        buscar: ["servicios", "impuestos", "expensas"]
+      - nombre: Depósito o garantía
+        buscar: ["deposito", "garantia"]
+      - nombre: Estado de entrega y devolución (inventario)
+        buscar: ["inventario", "estado de conservacion", "restituir", "devolver"]
+    documentos:
+      - Título o constancia que acredite que quien alquila puede hacerlo
+      - Informe de dominio o de inhibiciones, si corresponde
+  comodato:
+    nombre: Comodato (préstamo de uso gratuito)
+    clausulas:
+      - nombre: Uso gratuito expresado
+        buscar: ["gratuit", "sin cargo", "comodato"]
+      - nombre: Destino y prohibición de darle otro uso
+        buscar: ["destino", "destinado", "exclusivamente"]
+      - nombre: Obligación de devolver y en qué estado
+        buscar: ["restituir", "devolver", "restitucion"]
+      - nombre: Seguro y responsabilidad por daños
+        buscar: ["seguro", "daños", "danos", "responsabilidad"]
+    alertas_rojas:
+      - nombre: Comodato que en realidad cobra (si hay precio es locación)
+        buscar: ["canon", "alquiler mensual"]
+  actuacion_artistica:
+    nombre: Actuación artística o evento
+    clausulas:
+      - nombre: Fecha, hora, lugar y duración de la actuación
+        buscar: ["duracion", "minutos", "horario", "hora"]
+      - nombre: Rider técnico y quién lo provee
+        buscar: ["rider", "sonido", "iluminacion", "tecnic"]
+      - nombre: Qué pasa si se suspende (clima, fuerza mayor)
+        buscar: ["suspension", "suspend", "fuerza mayor", "caso fortuito", "clima"]
+      - nombre: Derechos de imagen y de autor (SADAIC, AADI-CAPIF u otros)
+        buscar: ["imagen", "sadaic", "derechos de autor", "aadi"]
+      - nombre: Traslado, alojamiento y viáticos, quién los paga
+        buscar: ["traslado", "alojamiento", "viatico", "hospedaje"]
+    documentos:
+      - Carta de exclusividad o poder del representante, si firma un tercero
+  servicios_proveedor:
+    nombre: Compra o servicio de proveedor (contratación directa o licitación)
+    clausulas:
+      - nombre: Número del procedimiento de selección (contratación directa o licitación)
+        buscar: ["contratacion directa", "licitacion", "concurso"]
+      - nombre: Plazo y lugar de entrega
+        buscar: ["entrega", "lugar de entrega"]
+      - nombre: Recepción y conformidad (quién certifica)
+        buscar: ["recepcion", "conformidad", "certific"]
+      - nombre: Garantía de cumplimiento o de los bienes
+        buscar: ["garantia"]
+    documentos:
+      - Presupuestos comparados o justificación de la excepción
+      - Acta o informe de evaluación de ofertas
+  convenio:
+    nombre: Convenio entre organismos o con entidades
+    clausulas:
+      - nombre: Obligaciones de cada parte por separado
+        buscar: ["obligaciones", "se compromete", "a cargo de"]
+      - nombre: Responsables de seguimiento
+        buscar: ["coordinador", "responsable", "seguimiento"]
+      - nombre: Rendición de cuentas, si hay fondos
+        buscar: ["rendicion", "rendir"]
+  subsidio:
+    nombre: Subsidio o aporte
+    clausulas:
+      - nombre: Destino del dinero
+        buscar: ["destino", "destinado", "aplicara"]
+      - nombre: Plazo y forma de rendición
+        buscar: ["rendicion", "rendir"]
+      - nombre: Consecuencia si no se rinde (devolución)
+        buscar: ["reintegr", "devolver", "devolucion"]
+    documentos:
+      - Personería o datos de la entidad beneficiaria
+      - Cuenta bancaria a nombre del beneficiario
+  adenda_prorroga:
+    nombre: Adenda o prórroga
+    clausulas:
+      - nombre: Cita del contrato original que se modifica
+        buscar: ["contrato original", "contrato suscripto", "contrato celebrado", "clausula"]
+      - nombre: Qué se modifica exactamente y qué sigue igual
+        buscar: ["modifica", "subsisten", "mantienen", "vigentes"]
+    alertas_rojas:
+      - nombre: Prórroga firmada después de vencido el contrato
+        buscar: ["vencido", "con efecto retroactivo"]

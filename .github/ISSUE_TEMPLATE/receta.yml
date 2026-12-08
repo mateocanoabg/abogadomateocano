@@ -1,0 +1,22 @@
+name: Nueva receta o plantilla
+description: Compartí un modelo que le sirva a otras oficinas
+labels: [receta]
+body:
+  - type: input
+    attributes:
+      label: ¿Qué documento arma?
+    validations: {required: true}
+  - type: input
+    attributes:
+      label: Provincia, municipio u organismo
+  - type: checkboxes
+    attributes:
+      label: Control
+      options:
+        - label: El archivo no tiene nombres, CUIT, DNI, expedientes ni montos reales
+          required: true
+        - label: Puedo publicarlo (lo escribí yo o ya es público)
+          required: true
+  - type: textarea
+    attributes:
+      label: Adjuntá la plantilla y la receta (o contá cómo es)

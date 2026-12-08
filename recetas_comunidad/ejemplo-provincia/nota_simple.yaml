@@ -1,0 +1,13 @@
+nombre: Nota simple (ejemplo de la comunidad)
+descripcion: Muestra cómo una receta de la comunidad puede usar las plantillas generales.
+documentos:
+  - plantilla: ../../plantillas/nota.docx
+    salida: "Nota {referencia}.docx"
+campos:
+  destinatario: {pregunta: Destinatario, obligatorio: true}
+  cargo_destinatario: {pregunta: Cargo}
+  referencia: {pregunta: Referencia, buscar: expediente_gde, obligatorio: true}
+  motivo: {pregunta: Motivo, obligatorio: true}
+  cuerpo: {pregunta: Texto, fijo: ""}
+  lugar: {pregunta: Ciudad}
+  fecha: {calcular: hoy_largo}
