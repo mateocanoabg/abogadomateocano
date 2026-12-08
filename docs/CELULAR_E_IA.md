@@ -62,4 +62,4 @@ Cuidados que ya trae:
 
 ## Si usás el bot en un grupo
 
-Por defecto el bot solo obedece a la persona cuyo id es el del chat (chat privado). Si lo ponés en un grupo, agregá en .env `AMC_TELEGRAM_USUARIO=` con tu id personal: los demás integrantes no van a poder darle órdenes.
+El bot recibe órdenes solo por chat privado, del dueño y de su equipo. En un grupo no contesta órdenes de nadie, porque todo lo que respondiera quedaría a la vista de todos. Si `AMC_TELEGRAM_CHAT` es un grupo, ese grupo solo recibe los avisos de la bandeja; agregá en .env `AMC_TELEGRAM_USUARIO=` con tu id personal y hablale al bot por privado.

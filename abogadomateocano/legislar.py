@@ -86,7 +86,8 @@ def _sin_rotulo(t):
 # ---------------------------------------------------------------- texto ordenado
 
 _VERBO = re.compile(r"(?i)\b(sustit[uú]y[eé]se|sustit[uú]yense|modif[ií]case|modif[ií]canse|reempl[aá]zase|"
-                    r"incorp[oó]rase|incorp[oó]ranse|agr[eé]gase|der[oó]gase|der[oó]ganse)\b")
+                    r"incorp[oó]rase|incorp[oó]ranse|agr[eé]gase|der[oó]gase|der[oó]ganse|supr[ií]mese|supr[ií]mense|"
+                    r"renum[eé]rase|renum[eé]ranse)\b")
 
 
 def aplicar_modificaciones(texto_vigente, texto_modificatorio, nombre_modificatoria="la norma modificatoria"):
@@ -108,6 +109,9 @@ def aplicar_modificaciones(texto_vigente, texto_modificatorio, nombre_modificato
         if not v:
             continue
         verbo = v.group(1).lower()
+        if verbo.startswith("renum"):
+            avisos.append(f"Art. {k_mod}: renumera artículos. El texto ordenado no renumera solo: revisalo a mano.")
+            continue
         donde = cuerpo[v.end():]
         destino_txt = re.split(r"[“\"«:]", donde, maxsplit=1)[0]
         objetivos = []
@@ -122,6 +126,18 @@ def aplicar_modificaciones(texto_vigente, texto_modificatorio, nombre_modificato
             if k in tocados:
                 avisos.append(f"El artículo {k} se toca dos veces (art. {tocados[k]} y art. {k_mod}): queda el último.")
             tocados[k] = k_mod
+        if verbo.startswith("supr"):
+            quitar = _texto_entre_comillas(donde) or (re.search(r"'([^']+)'", donde) or [None, None])[1]
+            for k in objetivos:
+                if k not in actual or not quitar:
+                    avisos.append(f"Art. {k_mod}: no pude aplicar la supresión en el artículo {k}. Revisalo a mano.")
+                elif actual[k].count(quitar) != 1:
+                    avisos.append(f"Art. {k_mod}: la expresión a suprimir aparece {actual[k].count(quitar)} veces "
+                                  f"en el artículo {k}. Revisalo a mano.")
+                else:
+                    actual[k] = re.sub(r"\s{2,}", " ", actual[k].replace(quitar, "")).replace(" ,", ",").replace(" .", ".").strip()
+                    notas[k] = f"Texto según {ref} (supresión)."
+            continue
         if verbo.startswith("der"):
             for k in objetivos:
                 if k not in actual:
@@ -344,13 +360,18 @@ def controlar_norma(texto, tipo="", hoy=None):
                     a(k, "alta", f"Remite al artículo {n}, que no existe en este texto.",
                       "Corregí la remisión o aclará de qué norma es el artículo.")
         # derogación genérica
-        if re.search(r"(?i)der[oó]g(?:a|ue)se\s+toda\s+(?:norma|disposici)|toda\s+norma\s+que\s+se\s+oponga", t):
+        if re.search(r"(?i)der[oó]g(?:a|ue)se\s+toda\s+(?:norma|disposici)|toda\s+norma\s+que\s+se\s+oponga"
+                     r"|en\s+todo\s+(?:lo\s+)?(?:cuanto\s+)?(?:que\s+)?se\s+oponga", t):
             a(k, "media", "Derogación genérica ('toda norma que se oponga').",
               "Derogá en forma expresa: número de norma y artículos. La genérica deja dudas sobre qué sigue vigente.")
         # modifica sin texto nuevo
         if _VERBO.search(t) and re.search(r"(?i)sustit|modif|incorp|agreg|reempl", t) and _texto_entre_comillas(t) is None:
             a(k, "media", "Modifica o incorpora sin transcribir el texto nuevo entre comillas.",
               "Transcribí el artículo completo como queda, entre comillas.")
+        # fórmula imprecisa
+        if re.search(r"(?i)\bmodif[ií]c(?:a|a)n?se\b", t):
+            a(k, "baja", "Usa 'Modifícase', que no dice si cambia el texto entero, agrega o quita.",
+              "Usá 'Sustitúyese' (reemplaza el texto entero), 'Incorpórase' (agrega) o 'Suprímese' (quita una parte).")
         # y/o
         if re.search(r"\by/o\b", t, re.I):
             a(k, "baja", "Usa 'y/o'.", "Elegí 'y' u 'o'; si son las dos, 'o ambos'.")

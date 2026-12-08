@@ -9,7 +9,8 @@ B) Un bot compartido por la oficina: el dueño suma a su equipo en AMC_TELEGRAM_
     python -m abogadomateocano bot
 
 Seguridad:
-- Solo responde al dueño y a los integrantes cargados por el dueño en su .env. A nadie más.
+- Solo responde al dueño y a los integrantes cargados por el dueño en su .env, y solo por chat privado.
+  En un grupo no contesta órdenes de nadie (todo quedaría a la vista de todos).
 - El equipo no se cambia desde Telegram: solo desde el .env de la PC.
 - No abre puertos: es la PC la que le pregunta a Telegram si hay mensajes.
 - No ejecuta comandos de la PC ni abre sistemas: solo las funciones de abajo.
@@ -42,6 +43,7 @@ import json
 import os
 import re
 import time
+import uuid
 import urllib.parse
 import urllib.request
 
@@ -52,6 +54,8 @@ BASE = os.path.join(os.path.expanduser("~"), "abogadomateocano")
 CARPETA = os.path.join(BASE, "celular")
 USO = os.path.join(BASE, "uso_bot.csv")
 MAX_ARCHIVO = 15 * 1024 * 1024
+MAX_FILAS = 100  # filas por planilla enviada por el celular
+CLAVES_ARCHIVO = ("tapar", "claro", "norma", "auditar", "contrato")
 
 # qué puede hacer cada rol (el dueño puede todo)
 LECTOR = {"/start", "/ayuda", "/help", "/menu", "/plazo", "/antiguedad", "/dato", "/claro", "/pase",
@@ -89,14 +93,22 @@ def _nombre_seguro(nombre):
     return nombre[:120]
 
 
-def leer_equipo(texto):
-    """'111:Ana:colega,222:Juan:lector' -> {'111': ('Ana', 'colega'), ...}. Ignora lo mal escrito."""
+def leer_equipo(texto, descartes=None):
+    """'111:Ana:colega,222:Juan:lector' -> {'111': ('Ana', 'colega'), ...}.
+
+    Sin rol, o con un rol desconocido, queda como lector (el que menos puede). Lo mal escrito
+    se deja afuera y se anota en descartes, para avisarlo al arrancar.
+    """
     equipo = {}
     for parte in (texto or "").split(","):
+        if not parte.strip():
+            continue
         campos = [c.strip() for c in parte.split(":")]
-        if len(campos) >= 2 and campos[0].lstrip("-").isdigit():
-            rol = (campos[2] if len(campos) > 2 else "colega").lower()
+        if len(campos) >= 2 and campos[0].isdigit() and int(campos[0]) > 0:
+            rol = (campos[2] if len(campos) > 2 else "lector").lower()
             equipo[campos[0]] = (campos[1] or campos[0], rol if rol in ("colega", "lector") else "lector")
+        elif descartes is not None:
+            descartes.append(parte.strip())
     return equipo
 
 
@@ -121,10 +133,12 @@ class Bot:
         self.usuario = str(usuario or os.environ.get("AMC_TELEGRAM_USUARIO", "") or self.chat)
         if not self.token or not self.chat:
             raise SystemExit("Falta AMC_TELEGRAM_TOKEN o AMC_TELEGRAM_CHAT en el .env (ver docs/IA_Y_AVISOS.md)")
-        self.equipo = equipo if equipo is not None else leer_equipo(os.environ.get("AMC_TELEGRAM_EQUIPO", ""))
+        self.descartes = []
+        self.equipo = equipo if equipo is not None else leer_equipo(os.environ.get("AMC_TELEGRAM_EQUIPO", ""), self.descartes)
         self.equipo.pop(self.usuario, None)
         self.espejo = os.environ.get("AMC_TELEGRAM_ESPEJO", "resumen").lower()  # resumen, no
-        self.dueno = Quien(self.usuario, self.chat, os.environ.get("AMC_TELEGRAM_NOMBRE", "el dueño"), "dueño")
+        # el dueño se atiende siempre por su chat privado (su id), aunque AMC_TELEGRAM_CHAT sea un grupo de avisos
+        self.dueno = Quien(self.usuario, self.usuario, os.environ.get("AMC_TELEGRAM_NOMBRE", "el dueño"), "dueño")
         self.offset = 0
         self.estado = {}  # por usuario: tipo, receta, espera
         os.makedirs(CARPETA, exist_ok=True)
@@ -159,6 +173,9 @@ class Bot:
             self._api("sendMessage", datos)
 
     def mandar_archivo(self, ruta, chat=None):
+        base = os.path.realpath(CARPETA)
+        if os.path.commonpath([os.path.realpath(ruta), base]) != base:
+            raise PermissionError("Solo se envían archivos de la carpeta del celular.")
         limite = "----amc" + str(int(time.time()))
         with open(ruta, "rb") as f:
             contenido = f.read()
@@ -173,10 +190,14 @@ class Bot:
         if int(doc.get("file_size") or 0) > MAX_ARCHIVO:
             raise ValueError("El archivo pesa más de 15 MB")
         info = self._api("getFile", {"file_id": doc["file_id"]})["result"]
-        destino = os.path.join(CARPETA, f"{int(time.time())}_{_nombre_seguro(doc.get('file_name'))}")
+        destino = os.path.join(CARPETA, f"{uuid.uuid4().hex[:12]}_{_nombre_seguro(doc.get('file_name'))}")
         url = f"https://api.telegram.org/file/bot{self.token}/{info['file_path']}"
-        with urllib.request.urlopen(url, timeout=60) as r, open(destino, "wb") as f:  # nosec B310
-            f.write(r.read(MAX_ARCHIVO + 1))
+        with urllib.request.urlopen(url, timeout=60) as r:  # nosec B310
+            contenido = r.read(MAX_ARCHIVO + 1)
+        if len(contenido) > MAX_ARCHIVO:
+            raise ValueError("El archivo pesa más de 15 MB")
+        with open(destino, "wb") as f:
+            f.write(contenido)
         return destino
 
     # --- quién es ------------------------------------------------------------
@@ -184,9 +205,12 @@ class Bot:
         """Devuelve Quien o None (mensaje ajeno: se ignora sin responder)."""
         chat, de = msg.get("chat") or {}, msg.get("from") or {}
         cid, uid = str(chat.get("id")), str(de.get("id"))
-        if cid == self.chat and uid == self.usuario:
+        privado = cid == uid and chat.get("type", "private") == "private"
+        if not privado:
+            return None  # en grupos no responde órdenes de nadie: todo lo que contesta queda a la vista
+        if uid == self.usuario:
             return self.dueno
-        if uid in self.equipo and cid == uid and chat.get("type", "private") == "private":
+        if uid in self.equipo:
             nombre, rol = self.equipo[uid]
             return Quien(uid, cid, nombre, rol)
         return None
@@ -205,7 +229,7 @@ class Bot:
             pass
         if quien.rol != "dueño" and self.espejo != "no":
             try:
-                self.decir(f"[{quien.nombre}] usó: {accion}" + ("" if permitido else " (no permitido)"))
+                self.decir(f"[{quien.nombre}] usó: {accion}" + ("" if permitido else " (no permitido)"), self.dueno.chat)
             except Exception:  # nosec B110
                 pass
 
@@ -214,7 +238,9 @@ class Bot:
         quien = quien or self.dueno
         est = self._est(quien)
         texto = (texto or "").strip()
-        if texto and not texto.startswith("/") and est["espera"]:
+        if texto.startswith("/"):
+            est["espera"] = ""  # una orden nueva cancela el botón que quedó esperando
+        elif texto and est["espera"]:
             texto = f"/{est['espera']} {texto}"
             est["espera"] = ""
         orden, _, resto = texto.partition(" ")
@@ -262,8 +288,8 @@ class Bot:
             return pases.armar_pase(resto, {})
         if orden == "/ayudame":
             if quien.rol != "dueño":
-                self.decir(f"{quien.nombre} pide ayuda por el bot. {resto}".strip())
-            return f"Listo, le avisé a {self.dueno.nombre}."
+                self.decir(f"{quien.nombre} pide ayuda por el bot.", self.dueno.chat)
+            return f"Listo, le avisé a {self.dueno.nombre}. Si querés contarle qué pasa, escribile directamente."
         if orden == "/bandeja":
             filas = bitacora.informe()
             mirar = [f for f in filas if f["demorado"]]
@@ -303,6 +329,9 @@ class Bot:
         """Un botón del menú: pide el dato que falta y queda esperando la respuesta."""
         est = self._est(quien)
         if dato == "pase":
+            if not quien.puede("/pase"):
+                self.anotar(quien, "/pase", False)
+                return "Esa función no está habilitada para vos.", None
             claves = list(pases.cargar().items())[:12]
             return "Elegí el pase:", [[(v.get("descripcion", k)[:30] or k, "p:" + k)] for k, v in claves]
         if dato.startswith("p:"):
@@ -324,10 +353,13 @@ class Bot:
         est = self._est(quien)
         ruta = self.bajar(doc)
         pedido = (pedido or "").strip().lower()
-        self.anotar(quien, "archivo " + (pedido.split()[0] if pedido else "revisar"))
+        clave = pedido.split()[0] if pedido else ""
+        self.anotar(quien, "archivo " + (clave if clave in CLAVES_ARCHIVO else "revisar"))
         if ruta.lower().endswith((".xlsx", ".csv")):
             if not est["receta"]:
                 return "Primero elegí la receta con /usar <receta>."
+            if len(lote.leer_planilla(ruta)) > MAX_FILAS:
+                return f"Por el celular se arman hasta {MAX_FILAS} filas por planilla. Para más, usá la PC."
             from .mcp_servidor import _recetas
             res, resumen = lote.armar_lote(_recetas()[est["receta"]][0], ruta, ruta + "_salida")
             for r in res:
@@ -408,7 +440,10 @@ class Bot:
 
     def correr(self):
         extra = f" y a {len(self.equipo)} integrantes del equipo" if self.equipo else ""
-        print(f"Bot activo. Responde al dueño{extra}. Cerrá esta ventana para apagarlo.")
+        print(f"Bot activo. Responde al dueño{extra}, solo por chat privado. Cerrá esta ventana para apagarlo.")
+        if self.descartes:
+            print(f"Aviso: en AMC_TELEGRAM_EQUIPO hay {len(self.descartes)} entradas mal escritas que no se cargaron: "
+                  + ", ".join(self.descartes))
         while True:
             try:
                 r = self._api("getUpdates", {"offset": self.offset, "timeout": 30}, timeout=45)
@@ -424,9 +459,10 @@ class Bot:
                     try:
                         if quien and quien.rol != "dueño":
                             self.decir(f"No pude con eso. Ya le avisé a {self.dueno.nombre}.", quien.chat)
-                            self.decir(f"[{quien.nombre}] falló un pedido: {type(e).__name__}")
-                        else:
-                            self.decir(f"No pude: {e}")
+                            self.decir(f"[{quien.nombre}] falló un pedido: {type(e).__name__}", self.dueno.chat)
+                        elif quien:
+                            # sin el texto del error: puede traer rutas de la PC
+                            self.decir(f"No pude con eso ({type(e).__name__}). Revisá el pedido o probalo en la PC.", quien.chat)
                     except Exception:  # nosec B110
                         pass
 

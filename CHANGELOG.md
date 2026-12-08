@@ -7,6 +7,9 @@
 - Cinco modelos nuevos para más oficinas: carta documento o intimación, convenio privado (para certificar firmas ante escribano), convenio de honorarios, autorización de venta de inmueble y pedido de documentación.
 - docs/PARA_QUIEN.md: qué usar en cada tipo de oficina (abogados y estudios, áreas legales del Estado, escribanías y martilleros, contadores, mesas de entradas y gestores, colegios profesionales y defensorías).
 - Conectar la IA propia para gastar menos tokens: la IA usa las herramientas del programa para lo mecánico (sección nueva en IA_Y_AVISOS y aviso en el servidor MCP).
+- Bot, tercera revisión externa de seguridad (verificada punto por punto, con pruebas): las órdenes se atienden solo por chat privado, también las del dueño, y en un grupo no contesta nada; avisos internos, pedidos de ayuda y errores van al privado del dueño, sin el texto del usuario ni detalles de la PC; solo envía archivos de su carpeta; controla el tamaño real de lo que baja; nombres de archivo que no se pisan; una orden nueva cancela el botón pendiente; el botón de pases respeta los permisos; en el equipo, sin rol queda como lector y se avisan las entradas mal escritas; tope de 100 filas por planilla desde el celular; el registro de uso no guarda el texto del archivo.
+- Técnica legislativa: aplica "Suprímese" (quita una expresión de un artículo), avisa "Renuméranse", marca "Modifícase" como fórmula imprecisa y reconoce "en todo lo que se oponga" como derogación genérica.
+- Documentos por trámite: se sumaron ofertas, retiro de pliego y adjudicación (licitación), propuesta y antecedentes (locación de servicios), declaración jurada e informe técnico (ayudas), propuesta de explotación y libre deuda (concesión).
 - Comando servicios y docs/SERVICIOS.md: puesta en marcha, soporte mensual por organismo y servicios profesionales del autor. El programa sigue siendo gratis.
 
 ## 0.7.0 (diciembre de 2026)

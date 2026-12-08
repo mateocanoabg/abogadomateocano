@@ -6,7 +6,7 @@ Hay tres formas de usarlo. Elegí según cuánta gente lo va a usar y cuánta pr
 |---|---|---|---|
 | **A. Cada uno su bot** | Cada persona con su PC | Máxima privacidad: nadie ve lo de otro | Cada uno instala el programa |
 | **B. Un bot compartido** | Oficina chica, colegas que no quieren instalar nada | Los colegas solo usan Telegram; el dueño controla quién entra y qué puede hacer | Todo pasa por la PC del dueño |
-| C. Un grupo de Telegram con el bot | No recomendado | | En un grupo todos ven todo. Si igual lo usás, solo el dueño da órdenes (AMC_TELEGRAM_USUARIO) |
+| C. Un grupo de Telegram con el bot | Solo para avisos | Todo el grupo ve los avisos de la bandeja | En un grupo el bot no contesta órdenes de nadie. Las órdenes, siempre por privado (AMC_TELEGRAM_USUARIO con tu id) |
 
 ## A. Cada uno su bot
 

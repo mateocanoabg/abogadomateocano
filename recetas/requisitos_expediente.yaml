@@ -20,8 +20,11 @@ tramites:
       - {documento: "pliego de bases y condiciones", buscar: "pliego"}
       - {documento: "publicación o invitaciones", buscar: "publicaci[oó]n|bolet[ií]n oficial|invitaci[oó]n"}
       - {documento: "acta de apertura", buscar: "acta de apertura"}
+      - {documento: "ofertas presentadas", buscar: "propuesta econ[oó]mica|sobre|oferente"}
+      - {documento: "constancia de retiro o compra del pliego", buscar: "retiro de(?:l)? pliego|adquisici[oó]n de(?:l)? pliego|compra de(?:l)? pliego"}
       - {documento: "garantía de oferta o de cumplimiento", buscar: "garant[ií]a|p[oó]liza|cauci[oó]n"}
       - {documento: "evaluación o preadjudicación", buscar: "evaluaci[oó]n de ofertas|dictamen de evaluaci|preadjudicaci"}
+      - {documento: "acto de adjudicación", buscar: "adjud[ií]c"}
       - {documento: "afectación presupuestaria", buscar: "afectaci[oó]n|imputaci[oó]n|partida"}
       - {documento: "dictamen jurídico", buscar: "dictamen jur[ií]dico|servicio jur[ií]dico|asesor[ií]a legal"}
   locacion_servicios:
@@ -33,6 +36,8 @@ tramites:
       - {documento: "declaración jurada de incompatibilidad", buscar: "incompatibilidad|declaraci[oó]n jurada"}
       - {documento: "afectación presupuestaria", buscar: "afectaci[oó]n|imputaci[oó]n|partida"}
       - {documento: "informe del área que justifica la necesidad", buscar: "informe|justifica|necesidad"}
+      - {documento: "propuesta de honorarios, plan de trabajo o términos de referencia", buscar: "honorarios|plan de trabajo|t[eé]rminos de referencia"}
+      - {documento: "antecedentes o currículum de quien presta el servicio", buscar: "curr[ií]cul|antecedentes"}
   ayuda_economica:
     nombre: Ayuda económica o subsidio
     documentos:
@@ -41,12 +46,16 @@ tramites:
       - {documento: "destino de los fondos y presupuesto", buscar: "destino|presupuesto"}
       - {documento: "cuenta bancaria o CBU del beneficiario", buscar: "cbu|cuenta"}
       - {documento: "obligación de rendir cuentas", buscar: "rendici[oó]n de cuentas|rendir"}
+      - {documento: "declaración jurada del beneficiario", buscar: "declaraci[oó]n jurada"}
+      - {documento: "informe técnico o socioeconómico", buscar: "informe (?:t[eé]cnico|socio-?econ[oó]mico|social)"}
       - {documento: "afectación presupuestaria", buscar: "afectaci[oó]n|imputaci[oó]n|partida"}
   concesion_espacio:
     nombre: Concesión o permiso de uso de un espacio
     documentos:
       - {documento: "identificación del espacio (plano, croquis o descripción)", buscar: "plano|croquis|ubicaci[oó]n|superficie"}
       - {documento: "canon y forma de pago", buscar: "canon"}
+      - {documento: "propuesta de explotación", buscar: "propuesta de explotaci|plan de explotaci|oferta de canon|propuesta"}
+      - {documento: "libre deuda o habilitaciones del interesado", buscar: "libre deuda|habilitaci[oó]n"}
       - {documento: "seguro a favor del organismo", buscar: "seguro|p[oó]liza"}
       - {documento: "plazo y causales de rescisión", buscar: "plazo|rescisi[oó]n|caducidad"}
       - {documento: "dictamen jurídico", buscar: "dictamen"}

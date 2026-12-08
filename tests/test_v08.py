@@ -147,3 +147,111 @@ class TestParaQuien(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRevisionesExternas(unittest.TestCase):
+    """Arreglos de la tercera revisión externa del bot y respuestas de otras IA, verificados uno por uno."""
+
+    def setUp(self):
+        import tempfile
+        from abogadomateocano import bot
+        self.bot = bot
+        self.tmp = tempfile.TemporaryDirectory()
+        self._uso, self._carpeta = bot.USO, bot.CARPETA
+        bot.USO = os.path.join(self.tmp.name, "uso.csv")
+        bot.CARPETA = os.path.join(self.tmp.name, "celular")
+        env = self.enviados = []
+
+        class B(bot.Bot):
+            def decir(self, t, chat=None, botones=None):
+                env.append((str(chat or self.chat), t, botones))
+
+            def _api(self, m, d=None, timeout=40):
+                return {}
+
+        # el chat de avisos es un grupo (-100); el dueño es el 1
+        self.b = B(token="x", chat="-100", usuario="1", equipo=bot.leer_equipo("2:Ana:colega,3:Juan"))
+
+    def tearDown(self):
+        self.bot.USO, self.bot.CARPETA = self._uso, self._carpeta
+        self.tmp.cleanup()
+
+    def _msg(self, uid, texto, chat=None, tipo="private"):
+        return {"message": {"chat": {"id": int(chat or uid), "type": tipo}, "from": {"id": int(uid)}, "text": texto}}
+
+    def test_duenio_en_grupo_no_recibe_respuestas_en_el_grupo(self):
+        self.b._atender(self._msg(1, "/tapar a@b.com", chat=-100, tipo="group"))
+        self.assertEqual(self.enviados, [])
+        self.b._atender(self._msg(1, "/tapar a@b.com"))
+        self.assertEqual(self.enviados[-1][0], "1")
+
+    def test_espejo_y_ayuda_van_al_privado_sin_contenido(self):
+        self.b._atender(self._msg(2, "/ayudame tengo el expediente 123 con datos"))
+        avisos = [t for c, t, _ in self.enviados if c == "1"]
+        self.assertTrue(any("pide ayuda" in t for t in avisos))
+        self.assertFalse(any("123" in t for t in avisos))
+        self.assertFalse(any(c == "-100" for c, _, _ in self.enviados))
+
+    def test_rol_por_defecto_lector_e_ids_raros(self):
+        descartes = []
+        eq = self.bot.leer_equipo("3:Juan,-5:Grupo:colega,abc:x,,7:Eva:jefe", descartes)
+        self.assertEqual(eq, {"3": ("Juan", "lector"), "7": ("Eva", "lector")})
+        self.assertEqual(len(descartes), 2)
+
+    def test_orden_nueva_cancela_boton_pendiente(self):
+        quien = self.b.identificar(self._msg(2, "x")["message"])
+        self.b.boton("plazo", quien)
+        self.b.responder("/menu", quien)
+        self.assertEqual(self.b._est(quien)["espera"], "")
+
+    def test_boton_pase_respeta_permisos(self):
+        from unittest import mock
+        from abogadomateocano.bot import Quien
+        with mock.patch.object(self.bot, "LECTOR", {"/menu"}):
+            texto, _ = self.b.boton("pase", Quien("3", "3", "Juan", "lector"))
+        self.assertIn("no está habilitada", texto)
+
+    def test_solo_envia_archivos_de_la_carpeta(self):
+        os.makedirs(self.bot.CARPETA, exist_ok=True)
+        afuera = os.path.join(self.tmp.name, "secreto.txt")
+        with open(afuera, "w", encoding="utf-8") as fh:
+            fh.write("x")
+        with self.assertRaises(PermissionError):
+            self.b.mandar_archivo(os.path.join(self.bot.CARPETA, "..", "secreto.txt"))
+
+    def test_registro_no_guarda_el_texto_del_archivo(self):
+        quien = self.b.identificar(self._msg(2, "x")["message"])
+        self.b.bajar = lambda doc: os.path.join(self.tmp.name, "nota.txt")
+        with open(os.path.join(self.tmp.name, "nota.txt"), "w", encoding="utf-8") as fh:
+            fh.write("Texto de prueba.")
+        self.b.archivo({"file_id": "f"}, quien, "confidencial cliente Pérez")
+        with open(self.bot.USO, encoding="utf-8") as fh:
+            uso = fh.read()
+        self.assertIn("archivo revisar", uso)
+        self.assertNotIn("confidencial", uso)
+
+    def test_supresion_y_formulas(self):
+        from abogadomateocano import legislar
+        vigente = "ARTÍCULO 1°.- Uno.\nARTÍCULO 2°.- Rige la Ley 1 y sus modificatorias, salvo excepción.\nARTÍCULO 3°.- De forma."
+        modif = ('ARTÍCULO 1°.- Suprímese en el artículo 2° la expresión "y sus modificatorias".\n'
+                 "ARTÍCULO 2°.- Renuméranse los artículos 2 y 3.")
+        _, arts, notas, avisos = legislar.aplicar_modificaciones(vigente, modif)
+        self.assertEqual(dict(arts)["2"], "Rige la Ley 1, salvo excepción.")
+        self.assertIn("supresión", notas["2"])
+        self.assertEqual(len(avisos), 1)
+        self.assertIn("renumera", avisos[0])
+        textos = " ".join(a[2] for a in legislar.controlar_norma(
+            "ARTÍCULO 1°.- Modifícase el artículo 2 de la Ley 5.\n"
+            "ARTÍCULO 2°.- Derógase la Ley 4 en todo lo que se oponga a la presente.\nARTÍCULO 3°.- Comuníquese."))
+        self.assertIn("Modifícase", textos)
+        self.assertIn("Derogación genérica", textos)
+
+    def test_requisitos_nuevos(self):
+        import yaml
+        with open(os.path.join(RAIZ, "recetas", "requisitos_expediente.yaml"), encoding="utf-8") as fh:
+            t = yaml.safe_load(fh)["tramites"]
+        docs = {k: " ".join(d["documento"] for d in v["documentos"]) for k, v in t.items()}
+        self.assertIn("adjudicación", docs["licitacion"])
+        self.assertIn("currículum", docs["locacion_servicios"])
+        self.assertIn("declaración jurada", docs["ayuda_economica"])
+        self.assertIn("libre deuda", docs["concesion_espacio"])
