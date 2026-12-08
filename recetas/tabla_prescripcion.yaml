@@ -29,15 +29,15 @@ un_año:
     estado: verificado
   - tema: cheque, acciones del portador contra librador, endosantes y avalistas
     norma: Ley 24.452 art. 61
-    desde_cuando: cheque comun, desde la expiracion del plazo de presentacion; pago diferido, desde el rechazo del girado (a la registracion o al pago)
+    desde_cuando: cheque común, desde que vence el plazo de presentación; pago diferido, desde el rechazo del banco (a la registración o al pago)
     estado: verificado
-    nota: Una de las tres respuestas de IA dijo 6 meses, y es un error (la Ley 24.452 dice un año). Entre obligados, un año desde que el obligado reembolso o fue notificado de la demanda. Vencido el año queda la accion causal u otra que corresponda.
+    nota: Es un año, no seis meses. Entre obligados, un año desde que el obligado reembolsó o fue notificado de la demanda. Vencido el año queda la acción causal u otra que corresponda.
 discutido_o_sin_leer:
   - tema: cobro de facturas
     plazo: 5 años (general) o 2 años si el credito es periodico
     norma: CCyC arts. 2560 y 2562 inc. c
     estado: verificar
-    nota: Define el plazo la naturaleza del credito, no la palabra factura. Hay jurisprudencia dividida.
+    nota: Define el plazo la naturaleza del crédito, no la palabra factura. Hay jurisprudencia dividida.
   - tema: creditos laborales
     plazo: 2 años
     norma: LCT art. 256
