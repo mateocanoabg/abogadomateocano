@@ -65,9 +65,9 @@ class TestPreguntar(unittest.TestCase):
 class TestAnonimizar(unittest.TestCase):
     def test_tapa_datos(self):
         texto = ("El Sr. Juan Carlos Pérez, DNI 12.345.678, CUIT 20-12345678-6, con domicilio en calle Falsa 123, "
-                 "correo juan@ejemplo.com, teléfono 383 4123456. Luego Juan Carlos Pérez firmó.")
+                 "correo juan@ejemplo.com, teléfono 011 4123 4567. Luego Juan Carlos Pérez firmó.")
         tapado, tabla = anonimizar.tapar_texto(texto)
-        for dato in ("Juan Carlos Pérez", "12.345.678", "20-12345678-6", "Falsa 123", "juan@ejemplo.com", "4123456"):
+        for dato in ("Juan Carlos Pérez", "12.345.678", "20-12345678-6", "Falsa 123", "juan@ejemplo.com", "4123 4567"):
             self.assertNotIn(dato, tapado)
         self.assertEqual(tapado.count("[PERSONA_1]"), 2)
         self.assertIn("[PERSONA_1]", tabla)
