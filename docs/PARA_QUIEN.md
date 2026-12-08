@@ -103,6 +103,10 @@ Creado por el **Dr. Mateo Cano**, abogado. Si preferís que lo ponga en marcha e
 
 ---
 
+## Si ya usás IA
+
+Conectala con el programa (comando `mcp`): la IA le pide al programa lo mecánico y gasta menos tokens, menos plata y menos energía. Ver [IA_Y_AVISOS.md](IA_Y_AVISOS.md).
+
 ## Lo que el programa no hace
 
 - No entra a sistemas con usuario y clave (GDE, portales judiciales, ARCA con clave fiscal, catastros con sesión). Cada uno usa su cuenta, a mano.

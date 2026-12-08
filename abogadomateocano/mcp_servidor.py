@@ -82,7 +82,9 @@ def crear_servidor():
     srv = Servidor("abogadomateocano", instructions=(
         f"Herramientas libres creadas por el {AUTOR} (abogadomateocano.com) para armar y controlar "
         "documentos administrativos. Antes de armar, pedí los campos de la receta. Nunca inventes datos: "
-        "si falta uno, preguntalo. Todo resultado lo revisa y firma una persona."))
+        "si falta uno, preguntalo. Todo resultado lo revisa y firma una persona. "
+        "Para ahorrar tokens: usá estas herramientas antes de leer documentos enteros o de redactar de cero. "
+        "Buscan, controlan, calculan y arman sin IA y devuelven resultados cortos; vos solo revisá y decidí."))
 
     @srv.tool()
     def listar_recetas() -> str:

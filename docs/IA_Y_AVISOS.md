@@ -21,6 +21,18 @@ Con cualquier IA de afuera, antes de enviar se tapan CUIT, DNI, CBU, correos, te
 
 Probala con `python -m abogadomateocano ia`.
 
+## Conectá tu IA y gastá menos
+
+Si ya usás una IA de escritorio (Claude, ChatGPT u otra que acepte MCP), conectala con abogadomateocano: `python -m abogadomateocano mcp` y la configuración de [CELULAR_E_IA.md](CELULAR_E_IA.md).
+
+Por qué conviene:
+
+- **Menos tokens.** Sin el programa, la IA tiene que leer el expediente entero, buscar los datos y redactar todo. Con el programa, la parte repetitiva (buscar el CUIT, calcular el plazo, armar el Word, controlar el contrato, encontrar la página) la hace el programa sin IA y le devuelve a la IA un resultado corto. La IA solo revisa y decide.
+- **Menos costo.** Si pagás por uso, menos tokens es menos plata. Si tenés un plan con límite, te rinde más.
+- **Menos errores.** Los datos salen del documento y del cálculo, no de la memoria de la IA.
+- **Menos energía.** Cada token que no se procesa es cómputo que no se usa en un centro de datos, con su electricidad y su agua de refrigeración. No medimos cuánto se ahorra en cada caso, pero el camino es ese: que la IA piense lo importante y el programa haga lo mecánico.
+- **Tus datos.** Lo que el programa hace en tu PC no sale de tu PC.
+
 ## Qué hace la IA en el programa
 
 - Pestaña "IA" del panel: resume el expediente y marca faltantes e inconsistencias.
