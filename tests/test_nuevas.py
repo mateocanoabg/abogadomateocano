@@ -372,5 +372,59 @@ class TestSeguridadRevisionExterna(unittest.TestCase):
             srv.shutdown()
 
 
+class TestUtilidades(unittest.TestCase):
+    def _pdf(self, carpeta, nombre, paginas):
+        from pypdf import PdfWriter
+        w = PdfWriter()
+        for _ in range(paginas):
+            w.add_blank_page(595, 842)
+        ruta = os.path.join(carpeta, nombre)
+        with open(ruta, "wb") as f:
+            w.write(f)
+        return ruta
+
+    def test_foliar_y_separar(self):
+        from pypdf import PdfReader
+        from abogadomateocano import utilidades
+        with tempfile.TemporaryDirectory() as d:
+            a, b = self._pdf(d, "a.pdf", 2), self._pdf(d, "b.pdf", 3)
+            destino, primera, ultima = utilidades.foliar([a, b], os.path.join(d, "f.pdf"), desde=10)
+            self.assertEqual((primera, ultima), (10, 14))
+            lector = PdfReader(destino)
+            self.assertEqual(len(lector.pages), 5)
+            self.assertIn("Fs. 14", lector.pages[4].extract_text())
+            _, p1, u1 = utilidades.foliar([a, b], os.path.join(d, "g.pdf"), solo_impares=True)
+            self.assertEqual((p1, u1), (1, 3))
+            partes = utilidades.separar_pdf(destino, os.path.join(d, "sep"), "1-2,5")
+            self.assertEqual(len(partes), 2)
+            with self.assertRaises(ValueError):
+                utilidades.separar_pdf(destino, os.path.join(d, "sep"), "4-9")
+
+    def test_antiguedad(self):
+        from abogadomateocano import utilidades
+        a = utilidades.antiguedad(dt.date(2020, 2, 29), dt.date(2021, 2, 28))
+        self.assertEqual((a["anios"], a["meses"], a["dias"]), (1, 0, 0))
+        a = utilidades.antiguedad(dt.date(2019, 5, 10), dt.date(2027, 6, 15))
+        self.assertEqual((a["anios"], a["meses"], a["dias"]), (8, 1, 5))
+
+    def test_calendario_y_dato(self):
+        from abogadomateocano import utilidades
+        with tempfile.TemporaryDirectory() as d:
+            ics = utilidades.vencimientos_ics([(dt.date(2027, 3, 1), "Vence; traslado, expte 1", "")],
+                                              os.path.join(d, "v.ics"))
+            with open(ics, encoding="utf-8") as f:
+                texto = f.read()
+            self.assertIn("DTSTART;VALUE=DATE:20270301", texto)
+            self.assertIn("Vence\\; traslado\\, expte 1", texto)
+            self.assertIn("TRIGGER:-P2D", texto)
+        self.assertIn("válido", utilidades.controlar_dato("20-12345678-6"))
+        self.assertIn("NO válido", utilidades.controlar_dato("20-12345678-5"))
+
+    def test_recetas_nuevas_cargan(self):
+        from abogadomateocano.recetas import Receta
+        for r in ("memorandum", "cedula_notificacion", "conformidad_factura"):
+            Receta(os.path.join(RAIZ, "recetas", r + ".yaml"))
+
+
 if __name__ == "__main__":
     unittest.main()

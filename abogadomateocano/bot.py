@@ -16,6 +16,8 @@ Seguridad:
   /claro <texto>            sugerencias de lenguaje claro
   /tapar <texto>            tapa datos personales
   /pase                     lista de pases; /pase <clave> arma uno
+  /antiguedad 01/03/2015    años, meses y días hasta hoy (o agregá otra fecha)
+  /dato 20-12345678-6       controla un CUIT, CUIL, CBU o DNI
   /bandeja                  resumen de la bitácora
   /recetas                  qué documentos se pueden armar
   /planilla <receta>        te manda la planilla vacía de esa receta
@@ -98,6 +100,14 @@ class Bot:
         if orden == "/plazo":
             fecha, dias = resto.split()[:2]
             return plazos.informe(plazos.leer_fecha(fecha), int(dias))
+        if orden == "/antiguedad":
+            from . import utilidades
+            partes = resto.split()
+            hasta = plazos.leer_fecha(partes[1]) if len(partes) > 1 else None
+            return utilidades.texto_antiguedad(plazos.leer_fecha(partes[0]), hasta)
+        if orden == "/dato":
+            from . import utilidades
+            return "\n".join(utilidades.controlar_dato(v) for v in resto.split()) or "Escribí /dato y el número."
         if orden == "/claro":
             return claridad.informe(claridad.revisar(resto))
         if orden == "/tapar":

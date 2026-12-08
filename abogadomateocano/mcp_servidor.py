@@ -151,6 +151,33 @@ def crear_servidor():
         return d.correr()
 
     @srv.tool()
+    def foliar_pdf(archivos: list[str], desde: int = 1, solo_frente: bool = False) -> str:
+        """Une los PDF en orden y numera las fojas arriba a la derecha."""
+        from . import utilidades
+        destino = os.path.join(_salida("foliado"), "foliado.pdf")
+        d, a, b = utilidades.foliar([ruta_segura(x) for x in archivos], destino, desde, solo_impares=solo_frente)
+        return f"Fojas {a} a {b}: {d}"
+
+    @srv.tool()
+    def antiguedad(desde: str, hasta: str = "") -> str:
+        """Años, meses y días entre dos fechas (DD/MM/AAAA). Sin 'hasta' usa hoy."""
+        from . import utilidades
+        return utilidades.texto_antiguedad(plazos.leer_fecha(desde), plazos.leer_fecha(hasta) if hasta else None)
+
+    @srv.tool()
+    def controlar_cuit_cbu_dni(valor: str) -> str:
+        """Controla el dígito verificador de un CUIT/CUIL o CBU, o el formato de un DNI."""
+        from . import utilidades
+        return utilidades.controlar_dato(valor)
+
+    @srv.tool()
+    def vencimientos_a_calendario(planilla: str) -> str:
+        """Pasa una planilla (columnas fecha y titulo) a un archivo .ics para Outlook, Google o el celular."""
+        from . import utilidades
+        ev = utilidades.leer_vencimientos(ruta_segura(planilla))
+        return f"{len(ev)} vencimientos: " + utilidades.vencimientos_ics(ev, os.path.join(_salida("calendario"), "vencimientos.ics"))
+
+    @srv.tool()
     def revisar_configuracion_ia(carpeta: str) -> str:
         """Busca claves a la vista y permisos peligrosos en una carpeta permitida. Muestra las claves tapadas."""
         from . import revisar_ia

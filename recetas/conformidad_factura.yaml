@@ -1,0 +1,21 @@
+nombre: Certificación de servicios y conformidad de factura
+descripcion: Certifica que el servicio se prestó y da conformidad a la factura para que se pague.
+documentos:
+  - plantilla: ../plantillas/conformidad_factura.docx
+    salida: "Conformidad {factura}.docx"
+campos:
+  expediente: {pregunta: Expediente, buscar: expediente_gde, obligatorio: true}
+  responsable: {pregunta: Quién certifica, obligatorio: true}
+  cargo_responsable: {pregunta: Cargo de quien certifica, obligatorio: true}
+  interesado: {pregunta: Proveedor o prestador, obligatorio: true}
+  cuit: {pregunta: CUIT del proveedor, buscar: cuit, control: cuit, obligatorio: true, tildes: false}
+  objeto: {pregunta: Qué se prestó o entregó, obligatorio: true}
+  periodo: {pregunta: Período (por ejemplo marzo de 2027), obligatorio: true}
+  contrato: {pregunta: Contrato u orden de compra, obligatorio: true}
+  factura: {pregunta: Tipo y número de factura, obligatorio: true}
+  monto: {pregunta: Monto de la factura, obligatorio: true}
+  monto_letras: {calcular: "en_letras:monto"}
+  monto_formateado: {calcular: "monto_formateado:monto"}
+  observaciones: {pregunta: Observaciones}
+  lugar: {pregunta: Ciudad}
+  fecha: {calcular: hoy_largo}

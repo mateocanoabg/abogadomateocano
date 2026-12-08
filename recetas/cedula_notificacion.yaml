@@ -1,0 +1,16 @@
+nombre: Cédula de notificación
+descripcion: Notificación de un acto administrativo con plazo, recursos y constancia de entrega.
+documentos:
+  - plantilla: ../plantillas/cedula_notificacion.docx
+    salida: "Cedula {notificado}.docx"
+campos:
+  expediente: {pregunta: Expediente, buscar: expediente_gde, obligatorio: true}
+  notificado: {pregunta: Persona o empresa a notificar, obligatorio: true}
+  domicilio: {pregunta: Domicilio donde se notifica, obligatorio: true}
+  acto: {pregunta: Qué se dictó (por ejemplo la Resolución N° 15/2027), obligatorio: true}
+  fecha_acto: {pregunta: Fecha del acto, obligatorio: true}
+  parte_dispositiva: {pregunta: Qué dispone (resumen o texto)}
+  plazo: {pregunta: Plazo que corre desde la notificación, obligatorio: true}
+  recursos: {pregunta: Recursos que proceden y ante quién, obligatorio: true}
+  lugar: {pregunta: Ciudad}
+  fecha: {calcular: hoy_largo}

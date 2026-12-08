@@ -17,8 +17,8 @@ import sys
 from . import FIRMA
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-LIBRERIAS = ["docx", "docxtpl", "pypdf", "pdfplumber", "yaml", "num2words", "openpyxl", "holidays", "mcp"]
-OPCIONALES = {"mcp", "holidays", "pdfplumber"}
+LIBRERIAS = ["docx", "docxtpl", "pypdf", "pdfplumber", "yaml", "num2words", "openpyxl", "reportlab", "holidays", "mcp", "docx2pdf"]
+OPCIONALES = {"mcp", "holidays", "pdfplumber", "docx2pdf"}
 
 
 def limpiar(texto):

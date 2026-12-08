@@ -220,8 +220,51 @@ def inicio_expediente():
     guardar(d, "inicio_expediente.docx")
 
 
+def memorandum():
+    d = nuevo()
+    p(d, "MEMORÁNDUM N° {{ numero }}", negrita=True, centro=True)
+    p(d, "{{ lugar }}, {{ fecha }}", derecha=True)
+    p(d, "De: {{ remitente }}")
+    p(d, "Para: {{ destinatario }}")
+    p(d, "Asunto: {{ asunto }}", negrita=True)
+    p(d, "{{ texto }}")
+    p(d, "Plazo de respuesta: {{ plazo_respuesta }}.")
+    guardar(d, "memorandum.docx")
+
+
+def cedula_notificacion():
+    d = nuevo()
+    p(d, "CÉDULA DE NOTIFICACIÓN", negrita=True, centro=True)
+    p(d, "Expediente: {{ expediente }}")
+    p(d, "Destinatario: {{ notificado }}")
+    p(d, "Domicilio: {{ domicilio }}")
+    p(d, "Por la presente se le notifica que en el expediente indicado se dictó {{ acto }} el {{ fecha_acto }}, "
+         "cuya copia se acompaña. {{ parte_dispositiva }}")
+    p(d, "Plazo: {{ plazo }}. Recursos que proceden: {{ recursos }}.")
+    p(d, "{{ lugar }}, {{ fecha }}", derecha=True)
+    p(d, "CONSTANCIA DE ENTREGA", negrita=True)
+    p(d, "Recibí copia el día ____/____/______ a las ____:____ horas. Firma: ______________ "
+         "Aclaración: ______________ DNI: ______________")
+    guardar(d, "cedula_notificacion.docx")
+
+
+def conformidad_factura():
+    d = nuevo()
+    p(d, "CERTIFICACIÓN DE SERVICIOS Y CONFORMIDAD DE FACTURA", negrita=True, centro=True)
+    p(d, "{{ lugar }}, {{ fecha }}", derecha=True)
+    p(d, "Expediente: {{ expediente }}")
+    p(d, "{{ responsable }}, en su carácter de {{ cargo_responsable }}, certifica que {{ interesado }} "
+         "(CUIT {{ cuit }}) prestó de conformidad {{ objeto }} durante {{ periodo }}, según lo pactado en "
+         "{{ contrato }}.")
+    p(d, "Se presta conformidad a la factura {{ factura }} por {{ monto_letras }} ({{ monto_formateado }}).")
+    p(d, "Observaciones: {{ observaciones }}")
+    p(d, "Se remiten las actuaciones al área contable para continuar el trámite de pago.")
+    guardar(d, "conformidad_factura.docx")
+
+
 if __name__ == "__main__":
     for f in (proyecto_resolucion, dictamen_juridico, providencia_pase, nota,
-              contrato_locacion_servicios, acta_recepcion, adenda, inicio_expediente):
+              contrato_locacion_servicios, acta_recepcion, adenda, inicio_expediente,
+              memorandum, cedula_notificacion, conformidad_factura):
         f()
         print("ok", f.__name__)

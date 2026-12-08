@@ -2,6 +2,9 @@
 
 ## 0.5.0 (diciembre de 2026)
 
+- Pestaña "Herramientas" (también por consola, celular e IA de escritorio): foliar PDF (une y numera fojas, con opción frente y dorso), separar PDF por páginas, pasar Word a PDF (con Word o LibreOffice de la PC), antigüedad entre dos fechas, controlar CUIT, CUIL, CBU y DNI, y vencimientos al calendario (.ics con aviso dos días antes).
+- Modelos nuevos: memorándum interno, cédula de notificación con constancia de entrega y certificación de servicios con conformidad de factura.
+
 - Opiniones con permiso: comando "opinion" arma un pedido en GitHub ya completo (texto, funciones usadas y diagnóstico). Lo ves antes y lo enviás vos. El programa solo cuenta en tu PC qué funciones usás, sin contenido; se apaga con AMC_SIN_CONTADOR=1.
 - Bandeja de aprobación: un agente o la IA propone un mensaje y no sale hasta que una persona aprueba ese texto exacto. Si el texto cambia, hay que aprobar de nuevo. Cada mensaje se envía una sola vez y queda el recibo.
 - Revisar configuración de IA: busca claves a la vista (las muestra tapadas), .env que se podría subir, permisos de "cualquier comando", servidores MCP sin versión fija e instrucciones peligrosas.

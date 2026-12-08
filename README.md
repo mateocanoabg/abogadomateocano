@@ -19,11 +19,12 @@ Buena parte del trabajo con expedientes es pasar datos de un papel a otro: del P
 |---|---|
 | **Armar documentos** | Lee los PDF y Word del expediente (también escaneados, con OCR), encuentra expediente, CUIT, montos, razón social e índice, y arma el proyecto de resolución y el dictamen con los mismos datos. |
 | **Muchos documentos desde una planilla** | Una fila de Excel = una nota, un contrato o una adenda. El programa te da la planilla vacía de cada tipo de documento; la completás y te devuelve todos los Word. |
-| **Notas, contratos, adendas, inicio de expediente** | Plantillas listas, escritas de cero, que cada oficina adapta. |
+| **Modelos listos** | Nota, memorándum, inicio de expediente, proyecto de resolución, dictamen, pase, cédula de notificación, contrato de servicios, adenda, acta de recepción y conformidad de factura. Escritos de cero; cada oficina los adapta. |
 | **Informe de control** | Cada documento sale con un CONTROL.txt: qué dato se usó y de qué archivo y página salió. |
 | **Revisar contratos** | Para cada tipo de contrato (servicios, inmueble, comodato, actuación artística, proveedores, convenio, subsidio, adenda) avisa qué cláusulas faltan, cuáles conviene mirar y qué documentos pedir. |
 | **Revisar cualquier documento** | CUIT con dígito verificador mal, montos en letras distintos de los números, fechas imposibles, huecos sin completar, tildes faltantes. |
-| **Calcular plazos** | Vencimiento en días hábiles, salteando fines de semana, feriados nacionales y los asuetos que cargue la oficina. |
+| **Calcular plazos** | Vencimiento en días hábiles, salteando fines de semana, feriados nacionales, provinciales (elegís la provincia) y los asuetos que cargue la oficina. Los vencimientos se pasan al calendario de Outlook, Google o el celular. |
+| **Herramientas de todos los días** | Foliar PDF (une y numera fojas), separar PDF, pasar Word a PDF, antigüedad entre dos fechas y control de CUIT, CUIL, CBU y DNI. |
 | **Buscar en el expediente** | "¿Dónde está la póliza?": te dice archivo y página, sin IA y sin internet. También arma el índice de todo el expediente (qué hay en cada página) en una planilla. |
 | **Comparar versiones** | Subís dos versiones de un contrato o resolución y ves en rojo y verde qué cambió. |
 | **Lenguaje claro** | Marca oraciones largas y expresiones que se pueden decir más simple, para notas y resoluciones que lee la gente. |
@@ -33,7 +34,9 @@ Buena parte del trabajo con expedientes es pasar datos de un papel a otro: del P
 | **Textos de pase** | Pases frecuentes listos para copiar y pegar. |
 | **Enseñarle un documento nuevo** | Le das un Word viejo, le decís qué partes cambian y lo convierte en plantilla. Sin programar. |
 | **Desde el celular** | Con un bot propio de Telegram: plazos, revisar un archivo, armar desde una planilla. Solo te responde a vos. Ver [docs/CELULAR_E_IA.md](docs/CELULAR_E_IA.md). |
-| **Ayuda y mejoras** | Comando `diagnostico` para pedir ayuda sin datos personales, y cómo mejorar el programa con tu IA y devolver la mejora. Ver [docs/MANTENIMIENTO.md](docs/MANTENIMIENTO.md). |
+| **Mensajes con aprobación** | Lo que propone un agente o la IA queda en una bandeja y no sale hasta que una persona aprueba ese texto exacto. También clasifica los mensajes que llegan (responder, reunión, para leer, descartar). |
+| **Seguridad de tu IA** | Revisa que no haya claves a la vista ni permisos peligrosos en la configuración de tu asistente de IA. |
+| **Ayuda y mejoras** | Comando `diagnostico` para pedir ayuda sin datos personales, comando `opinion` para proponer mejoras (lo enviás vos), y cómo mejorar el programa con tu IA y devolver la mejora. Ver [docs/MANTENIMIENTO.md](docs/MANTENIMIENTO.md). |
 | **Pedírselo a una IA** | Se conecta por MCP con la IA de escritorio que uses: "armame la adenda con estos datos" y la IA usa el programa, con sus controles. |
 | **IA a elección (opcional)** | Una local y gratis en tu PC, o la de tu preferencia con tu clave. Antes de enviar afuera tapa los datos personales. Ver [docs/IA_Y_AVISOS.md](docs/IA_Y_AVISOS.md). |
 | **Lecciones de expedientes** | Los errores que más se repiten en contratos, convertidos en controles. Ver [docs/LECCIONES.md](docs/LECCIONES.md). |

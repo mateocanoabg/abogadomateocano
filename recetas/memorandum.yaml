@@ -1,0 +1,14 @@
+nombre: Memorándum interno
+descripcion: Comunicación interna entre áreas, con asunto y plazo de respuesta.
+documentos:
+  - plantilla: ../plantillas/memorandum.docx
+    salida: "Memorandum {numero}.docx"
+campos:
+  numero: {pregunta: Número de memorándum, obligatorio: true}
+  remitente: {pregunta: De (área o persona), obligatorio: true}
+  destinatario: {pregunta: Para (área o persona), obligatorio: true}
+  asunto: {pregunta: Asunto, obligatorio: true}
+  texto: {pregunta: Texto, obligatorio: true}
+  plazo_respuesta: {pregunta: Plazo de respuesta (por ejemplo 3 días hábiles)}
+  lugar: {pregunta: Ciudad}
+  fecha: {calcular: hoy_largo}

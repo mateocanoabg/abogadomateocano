@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
 
 from . import AUTOR, CONTACTO, WEB, __version__, armar, bitacora, contratos, documentos, extraer, ia, pases, validar
-from . import anonimizar, claridad, indice, lote, plazos, preguntar
+from . import anonimizar, claridad, indice, lote, plazos, preguntar, utilidades
 from .recetas import NO_RECETAS, Receta
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -274,6 +274,41 @@ class Manejador(BaseHTTPRequestHandler):
                     d, t, _ = anonimizar.anonimizar_archivo(ruta, salida)
                     listos += [os.path.basename(d), os.path.basename(t)]
                 return self._json({"trabajo": tid, "generados": listos})
+            if self.path == "/api/foliar":
+                pdfs = [r for r in rutas if r.lower().endswith(".pdf")]
+                if not pdfs:
+                    raise ValueError("Subí uno o más PDF")
+                _, a, b = utilidades.foliar(pdfs, os.path.join(salida, "foliado.pdf"), int(campos.get("desde") or 1),
+                                            solo_impares=campos.get("dorso") == "1")
+                return self._json({"trabajo": tid, "generados": ["foliado.pdf"], "texto": f"Fojas {a} a {b}."})
+            if self.path == "/api/pdf":
+                hechos = [utilidades.word_a_pdf(r, salida) for r in rutas if r.lower().endswith(".docx")]
+                if not hechos:
+                    raise ValueError("Subí uno o más Word (.docx)")
+                return self._json({"trabajo": tid, "generados": [os.path.basename(h) for h in hechos]})
+            if self.path == "/api/separar":
+                pdfs = [r for r in rutas if r.lower().endswith(".pdf")]
+                if len(pdfs) != 1:
+                    raise ValueError("Subí un solo PDF")
+                hechos = utilidades.separar_pdf(pdfs[0], salida, campos.get("rangos") or None)
+                return self._json({"trabajo": tid, "generados": [os.path.basename(h) for h in hechos]})
+            if self.path == "/api/antiguedad":
+                hasta = plazos.leer_fecha(campos["hasta"]) if campos.get("hasta") else None
+                return self._json({"texto": utilidades.texto_antiguedad(plazos.leer_fecha(campos["desde"]), hasta)})
+            if self.path == "/api/dato":
+                return self._json({"texto": "\n".join(utilidades.controlar_dato(x) for x in
+                                                      (campos.get("valor") or "").split() if x.strip())})
+            if self.path == "/api/calendario":
+                eventos = []
+                for r in rutas:
+                    eventos += utilidades.leer_vencimientos(r)
+                if campos.get("fecha") and campos.get("dias"):
+                    vence, _ = plazos.Calendario().sumar(plazos.leer_fecha(campos["fecha"]), int(campos["dias"]))
+                    eventos.append((vence, campos.get("titulo") or "Vencimiento", f"Plazo de {campos['dias']} días hábiles"))
+                if not eventos:
+                    raise ValueError("Cargá una planilla con columnas fecha y titulo, o un plazo")
+                utilidades.vencimientos_ics(eventos, os.path.join(salida, "vencimientos.ics"))
+                return self._json({"trabajo": tid, "generados": ["vencimientos.ics"], "texto": f"{len(eventos)} vencimientos."})
             if self.path == "/api/pase":
                 return self._json({"texto": pases.armar_pase(campos["clave"], campos.get("datos") or {})})
             self.send_error(404)
@@ -358,6 +393,22 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;paddin
 <label>Pegá el texto</label><textarea id="texto_claro"></textarea><label>o subí el archivo</label><input type="file" id="arch_claro">
 <button class="btn" onclick="claro()">Revisar</button><pre id="res_claro"></pre></section>
 
+<section id="herramientas"><h2>Herramientas</h2>
+<h3>Foliar PDF</h3><p>Une los PDF en el orden elegido y numera cada foja arriba a la derecha.</p>
+<input type="file" id="arch_foliar" multiple accept=".pdf"><label>Empezar en la foja</label><input id="desde_foliar" type="number" value="1">
+<label><input type="checkbox" id="dorso_foliar"> Numerar solo el frente (hojas impresas frente y dorso)</label>
+<button class="btn" onclick="foliar()">Foliar</button><div id="res_foliar"></div>
+<h3>Pasar Word a PDF</h3><p>Usa Microsoft Word o LibreOffice de esta PC.</p><input type="file" id="arch_pdf" multiple accept=".docx">
+<button class="btn" onclick="apdf()">Convertir</button><div id="res_pdf"></div>
+<h3>Separar un PDF</h3><input type="file" id="arch_separar" accept=".pdf"><label>Páginas (por ejemplo 1-3,4,5-9; vacío = una por archivo)</label><input id="rangos_separar">
+<button class="btn" onclick="separar()">Separar</button><div id="res_separar"></div>
+<h3>Antigüedad entre dos fechas</h3><label>Desde (DD/MM/AAAA)</label><input id="desde_ant"><label>Hasta (vacío = hoy)</label><input id="hasta_ant">
+<button class="btn" onclick="antig()">Calcular</button><pre id="res_ant"></pre>
+<h3>Controlar CUIT, CUIL, CBU o DNI</h3><label>Uno o varios, separados por espacio</label><input id="valor_dato">
+<button class="btn" onclick="dato()">Controlar</button><pre id="res_dato"></pre>
+<h3>Vencimientos al calendario</h3><p>Planilla con columnas fecha y titulo, o un plazo. Sale un archivo .ics que se abre con Outlook, Google Calendar o el celular, con aviso dos días antes.</p>
+<input type="file" id="arch_cal" accept=".xlsx,.csv"><label>o fecha de notificación</label><input id="fecha_cal"><label>y días hábiles</label><input id="dias_cal" type="number"><label>Título</label><input id="titulo_cal">
+<button class="btn" onclick="cal()">Armar calendario</button><div id="res_cal"></div></section>
 <section id="tapar"><h2>Tapar datos personales</h2>
 <p>Antes de publicar o compartir: tapa DNI, CUIT, CBU, correos, teléfonos, domicilios y nombres. La tabla privada sirve para volver atrás y no se comparte.</p>
 <label>Archivos</label><input type="file" id="arch_tapar" multiple>
@@ -409,7 +460,7 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;paddin
 <footer>abogadomateocano {{VERSION}} &middot; libre y gratis &middot; creado por el {{AUTOR}} &middot; <a href="https://{{WEB}}" target="_blank" rel="noopener">{{WEB}}</a><br>
 Ayuda a controlar, no reemplaza la lectura de quien firma.</footer>
 <script>
-const SEC={armar:"Armar",planilla:"Desde planilla",revisar:"Revisar contrato",plazos:"Plazos",buscar:"Buscar en el expediente",comparar:"Comparar versiones",limpiar:"Limpiar para enviar",bandeja:"Bandeja",pases:"Pases",claro:"Lenguaje claro",tapar:"Tapar datos",ia:"IA",ayuda:"Ayuda"};let EST={},ULT=null;
+const SEC={armar:"Armar",planilla:"Desde planilla",revisar:"Revisar contrato",plazos:"Plazos",buscar:"Buscar en el expediente",comparar:"Comparar versiones",limpiar:"Limpiar para enviar",bandeja:"Bandeja",pases:"Pases",claro:"Lenguaje claro",tapar:"Tapar datos",herramientas:"Herramientas",ia:"IA",ayuda:"Ayuda"};let EST={},ULT=null;
 const nav=document.getElementById("nav");
 for(const k in SEC){const b=document.createElement("button");b.textContent=SEC[k];b.onclick=()=>ver(k);b.id="b_"+k;nav.appendChild(b)}
 function ver(k){document.querySelectorAll("section").forEach(s=>s.classList.toggle("activo",s.id==k));
@@ -466,6 +517,12 @@ if(error(res_buscar,r))return;res_buscar.innerHTML=r.resultados.length?r.resulta
 async function indiceExp(){res_buscar.innerHTML="Armando el índice...";const r=await post("/api/indice",archivos("arch_buscar"));
 if(error(res_buscar,r))return;res_buscar.innerHTML=`<p>${esc(r.resumen)}</p>`+enlaces(r)+"<table>"+r.filas.map(x=>`<tr><td>${esc(x.archivo)} p. ${x.pagina}</td><td><b>${esc(x.tipo)}</b></td><td>${esc(x.documentos)}</td><td>${esc(x.fechas)}</td><td>${esc(x.montos)}</td></tr>`).join("")+"</table>"}
 async function claro(){const f=archivos("arch_claro");f.set("texto",texto_claro.value);const r=await post("/api/claro",f);res_claro.textContent=r.texto||r.error}
+async function foliar(){const f=archivos("arch_foliar");f.set("desde",desde_foliar.value);f.set("dorso",dorso_foliar.checked?"1":"0");const r=await post("/api/foliar",f);if(!error(res_foliar,r))res_foliar.innerHTML=`<p>${esc(r.texto)}</p>`+enlaces(r)}
+async function apdf(){const r=await post("/api/pdf",archivos("arch_pdf"));if(!error(res_pdf,r))res_pdf.innerHTML=enlaces(r)}
+async function separar(){const f=archivos("arch_separar");f.set("rangos",rangos_separar.value);const r=await post("/api/separar",f);if(!error(res_separar,r))res_separar.innerHTML=enlaces(r)}
+async function antig(){const f=new FormData();f.set("desde",desde_ant.value);f.set("hasta",hasta_ant.value);const r=await post("/api/antiguedad",f);res_ant.textContent=r.texto||r.error}
+async function dato(){const f=new FormData();f.set("valor",valor_dato.value);const r=await post("/api/dato",f);res_dato.textContent=r.texto||r.error}
+async function cal(){const f=archivos("arch_cal");f.set("fecha",fecha_cal.value);f.set("dias",dias_cal.value);f.set("titulo",titulo_cal.value);const r=await post("/api/calendario",f);if(!error(res_cal,r))res_cal.innerHTML=`<p>${esc(r.texto)}</p>`+enlaces(r)}
 async function tapar(){const r=await post("/api/tapar",archivos("arch_tapar"));if(!error(res_tapar,r))res_tapar.innerHTML="<h3>Listos</h3>"+enlaces(r)}
 cargar();
 </script></body></html>

@@ -149,6 +149,25 @@ def main(argv=None):
     tp.add_argument("archivos", nargs="+")
     tp.add_argument("--salida", default="tapados")
     sub.add_parser("diagnostico", help="informe para pedir ayuda, sin datos personales")
+    fo = sub.add_parser("foliar", help="unir PDF y numerar las fojas")
+    fo.add_argument("archivos", nargs="+")
+    fo.add_argument("--desde", type=int, default=1)
+    fo.add_argument("--dorso", action="store_true", help="numerar solo el frente de cada hoja")
+    fo.add_argument("--salida", default="foliado.pdf")
+    se = sub.add_parser("separar", help="separar un PDF por páginas")
+    se.add_argument("archivo")
+    se.add_argument("--paginas", default=None, help="por ejemplo 1-3,4,5-9")
+    se.add_argument("--salida", default="separados")
+    wp = sub.add_parser("pdf", help="pasar Word a PDF (con Word o LibreOffice de la PC)")
+    wp.add_argument("archivos", nargs="+")
+    an = sub.add_parser("antiguedad", help="años, meses y días entre dos fechas")
+    an.add_argument("desde")
+    an.add_argument("hasta", nargs="?")
+    da = sub.add_parser("dato", help="controlar CUIT, CUIL, CBU o DNI")
+    da.add_argument("valores", nargs="+")
+    ca = sub.add_parser("calendario", help="vencimientos de una planilla a un archivo .ics")
+    ca.add_argument("planilla")
+    ca.add_argument("--salida", default="vencimientos.ics")
     op = sub.add_parser("opinion", help="enviar una opinión, idea o error (lo ves antes y lo enviás vos)")
     op.add_argument("texto", nargs="*")
     op.add_argument("--tipo", choices=["opinion", "idea", "error"], default="opinion")
@@ -178,6 +197,27 @@ def main(argv=None):
         print(texto)
         diagnostico.guardar(texto)
         print("\nGuardado en la carpeta actual como diagnostico.txt")
+        return 0
+    if args.comando in ("foliar", "separar", "antiguedad", "dato", "calendario", "pdf"):
+        from . import utilidades
+        if args.comando == "pdf":
+            for a in args.archivos:
+                print("  -", utilidades.word_a_pdf(a))
+        elif args.comando == "foliar":
+            d, a, b = utilidades.foliar(args.archivos, args.salida, args.desde, solo_impares=args.dorso)
+            print(f"Listo: {d} (fojas {a} a {b})")
+        elif args.comando == "separar":
+            for h in utilidades.separar_pdf(args.archivo, args.salida, args.paginas):
+                print("  -", h)
+        elif args.comando == "antiguedad":
+            hasta = plazos.leer_fecha(args.hasta) if args.hasta else None
+            print(utilidades.texto_antiguedad(plazos.leer_fecha(args.desde), hasta))
+        elif args.comando == "dato":
+            for v in args.valores:
+                print(utilidades.controlar_dato(v))
+        else:
+            ev = utilidades.leer_vencimientos(args.planilla)
+            print(f"{len(ev)} vencimientos en", utilidades.vencimientos_ics(ev, args.salida))
         return 0
     if args.comando == "opinion":
         texto = " ".join(args.texto) or input("Escribí tu opinión, idea o el error: ")
