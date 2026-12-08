@@ -276,6 +276,11 @@ def main(argv=None):
     sub.add_parser("servicios", help="soporte, instalación y servicios profesionales del autor")
 
     args = p.parse_args(argv)
+    for flujo in (sys.stdout, sys.stderr):  # en Windows, con la salida a un archivo, un caracter raro no corta el programa
+        try:
+            flujo.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     if args.comando == "mcp":  # por MCP la salida estándar es del protocolo: nada de carteles
         from .mcp_servidor import main as mcp_main
         return mcp_main()

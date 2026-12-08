@@ -174,7 +174,33 @@ def a_markdown(lista=None):
     return "\n".join(partes)
 
 
+def _motivo(e):
+    """Explica la falla en palabras: certificado, rechazo del sitio, sin respuesta."""
+    import ssl
+    import urllib.error
+    if isinstance(e, urllib.error.HTTPError):
+        return f"el sitio respondió {e.code}" + (" (rechaza programas)" if e.code in (401, 403, 429) else "")
+    razon = getattr(e, "reason", e)
+    if isinstance(razon, ssl.SSLError) or "CERTIFICATE" in str(razon).upper():
+        return "certificado del sitio incompleto (el navegador suele abrirlo igual)"
+    if isinstance(e, (ConnectionResetError, ConnectionAbortedError)) or isinstance(razon, (ConnectionResetError, ConnectionAbortedError)):
+        return "el sitio cortó la conexión (suele rechazar programas)"
+    if isinstance(razon, TimeoutError) or "timed out" in str(razon):
+        return "no respondió a tiempo"
+    return type(e).__name__
+
+
+def _certificados_del_sistema():
+    """Si está la librería truststore, usa los certificados de Windows o macOS (como el navegador)."""
+    try:
+        import truststore
+        truststore.inject_into_ssl()
+    except Exception:  # nosec B110 - es opcional
+        pass
+
+
 def _abrir(url, timeout=20):
+    _certificados_del_sistema()
     if not url.startswith(("https://", "http://")):
         raise ValueError("Solo direcciones http o https.")
     req = urllib.request.Request(url, headers={"User-Agent": AGENTE})
@@ -195,7 +221,7 @@ def chequear(lista=None, pausa=1.0, timeout=15, abrir=None):
             codigo, _ = abrir(f["url"])
             resultados.append((f["id"], f["url"], str(codigo)))
         except Exception as e:  # nosec B110 - se informa la falla de cada fuente
-            resultados.append((f["id"], f["url"], f"falla: {type(e).__name__}"))
+            resultados.append((f["id"], f["url"], f"falla: {_motivo(e)}"))
         if pausa and i < len(lista) - 1:
             time.sleep(pausa)
     return resultados

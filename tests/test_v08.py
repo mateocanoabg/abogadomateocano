@@ -255,3 +255,20 @@ class TestRevisionesExternas(unittest.TestCase):
         self.assertIn("currículum", docs["locacion_servicios"])
         self.assertIn("declaración jurada", docs["ayuda_economica"])
         self.assertIn("libre deuda", docs["concesion_espacio"])
+
+
+class TestWindows(unittest.TestCase):
+    """Fallas encontradas al probar en una PC con Windows (08-12-2026)."""
+
+    def test_nombre_con_dos_puntos_no_se_toma_como_unidad(self):
+        from abogadomateocano.bot import _nombre_seguro
+        self.assertEqual(_nombre_seguro("a:b?.pdf"), "a_b_.pdf")
+        self.assertEqual(_nombre_seguro("C:\\\\carpeta\\\\nota.pdf"), "nota.pdf")
+        self.assertEqual(_nombre_seguro("../../secreto.txt"), "secreto.txt")
+
+    def test_motivo_de_falla_en_palabras(self):
+        import ssl
+        import urllib.error
+        self.assertIn("certificado", fuentes._motivo(urllib.error.URLError(ssl.SSLCertVerificationError("CERTIFICATE_VERIFY_FAILED"))))
+        self.assertIn("403", fuentes._motivo(urllib.error.HTTPError("https://x", 403, "Forbidden", {}, None)))
+        self.assertIn("cortó", fuentes._motivo(ConnectionResetError()))

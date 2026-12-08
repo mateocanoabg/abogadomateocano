@@ -7,6 +7,8 @@ num2words>=0.5.13
 openpyxl>=3.1
 reportlab>=4.0
 holidays>=0.50
+# Opcional, para que la búsqueda en fuentes públicas use los certificados de Windows como el navegador:
+truststore>=0.9; python_version >= "3.10"
 # Opcional, para PDF escaneados (además hay que instalar Tesseract en la PC):
 pytesseract>=0.3.10
 # Opcional, para pedírselo a una IA de escritorio (python -m abogadomateocano mcp):

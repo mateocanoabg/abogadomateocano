@@ -86,7 +86,8 @@ def _nombre_cabecera(ruta):
 
 
 def _nombre_seguro(nombre):
-    nombre = os.path.basename(nombre or "archivo")
+    # no os.path.basename: en Windows "a:b.pdf" se lee como unidad de disco y se pierde "a"
+    nombre = re.split(r"[\\/]", nombre or "archivo")[-1]
     nombre = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", nombre).strip(". ") or "archivo"
     if re.match(r"(?i)^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", nombre):
         nombre = "_" + nombre
