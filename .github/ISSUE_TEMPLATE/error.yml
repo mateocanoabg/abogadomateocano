@@ -9,4 +9,4 @@ body:
     validations: {required: true}
   - type: input
     attributes:
-      label: Versión (se ve con  python -m burocracia_cero --version)
+      label: Versión (se ve con  python -m abogadomateocano --version)

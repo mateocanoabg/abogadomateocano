@@ -1,0 +1,49 @@
+# Expresiones que se pueden decir más simple. Cada oficina puede sumar las suyas.
+# frase: lo que se busca (sin distinguir mayúsculas). cambio: sugerencia.
+limites:
+  palabras_por_oracion: 35
+  palabras_por_parrafo: 120
+expresiones:
+  - {frase: "a los fines de", cambio: "para"}
+  - {frase: "a efectos de", cambio: "para"}
+  - {frase: "al solo efecto de", cambio: "para"}
+  - {frase: "en el marco de", cambio: "en / según / dentro de"}
+  - {frase: "en virtud de", cambio: "por / según"}
+  - {frase: "atento a que", cambio: "porque / dado que"}
+  - {frase: "atento a", cambio: "por / considerando"}
+  - {frase: "toda vez que", cambio: "porque / ya que"}
+  - {frase: "habida cuenta de", cambio: "porque / teniendo en cuenta"}
+  - {frase: "de conformidad con", cambio: "según"}
+  - {frase: "conforme lo normado", cambio: "según lo que dice"}
+  - {frase: "con relación a", cambio: "sobre"}
+  - {frase: "en relación con", cambio: "sobre"}
+  - {frase: "en orden a", cambio: "para / sobre"}
+  - {frase: "en tal sentido", cambio: "por eso"}
+  - {frase: "por medio del presente", cambio: "(se puede quitar)"}
+  - {frase: "por la presente", cambio: "(se puede quitar)"}
+  - {frase: "en el día de la fecha", cambio: "hoy"}
+  - {frase: "con antelación", cambio: "antes"}
+  - {frase: "previo a", cambio: "antes de"}
+  - {frase: "a la brevedad", cambio: "un plazo concreto (por ejemplo: en 5 días hábiles)"}
+  - {frase: "dar cumplimiento a", cambio: "cumplir"}
+  - {frase: "efectuar el pago", cambio: "pagar"}
+  - {frase: "realizar la presentación", cambio: "presentar"}
+  - {frase: "proceder a la notificación", cambio: "notificar"}
+  - {frase: "se procede a", cambio: "usar el verbo directo (se notifica, se aprueba)"}
+  - {frase: "tenga a bien", cambio: "por favor"}
+  - {frase: "sírvase", cambio: "por favor"}
+  - {frase: "resulta menester", cambio: "es necesario"}
+  - {frase: "deviene", cambio: "es / resulta"}
+  - {frase: "obrante a fojas", cambio: "que está en la página / en el orden"}
+  - {frase: "obrante a fs.", cambio: "que está en la página / en el orden"}
+  - {frase: "el que suscribe", cambio: "yo / el nombre de quien firma"}
+  - {frase: "y/o", cambio: "o / y (elegir una)"}
+  - {frase: "se adjunta al presente", cambio: "adjunto / se adjunta"}
+  - {frase: "elévense las presentes actuaciones", cambio: "se envía el expediente a"}
+  - {frase: "en el supuesto de que", cambio: "si"}
+  - {frase: "en caso de que", cambio: "si"}
+  - {frase: "con el objeto de", cambio: "para"}
+  - {frase: "con la finalidad de", cambio: "para"}
+  - {frase: "a tenor de lo dispuesto", cambio: "según"}
+  - {frase: "dicho", cambio: "ese / este (si se usa como 'dicho expediente')"}
+  - {frase: "dicha", cambio: "esa / esta (si se usa como 'dicha resolución')"}

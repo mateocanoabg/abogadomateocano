@@ -23,11 +23,11 @@ def _recetas():
 class Ventana(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title(f"Burocracia Cero {__version__}  |  creado por el {AUTOR}")
+        self.title(f"abogadomateocano {__version__}  |  creado por el {AUTOR}")
         self.geometry("900x640")
         cab = tk.Frame(self, bg="#1f3a5f")
         cab.pack(fill="x")
-        tk.Label(cab, text="BUROCRACIA CERO", fg="white", bg="#1f3a5f",
+        tk.Label(cab, text="ABOGADOMATEOCANO", fg="white", bg="#1f3a5f",
                  font=("Segoe UI", 20, "bold")).pack(pady=(10, 0))
         tk.Label(cab, text=f"Creado por el {AUTOR}, abogado  |  {CONTACTO}", fg="#dfe7f1",
                  bg="#1f3a5f", font=("Segoe UI", 11)).pack(pady=(0, 10))

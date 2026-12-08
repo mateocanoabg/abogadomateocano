@@ -1,0 +1,148 @@
+"""Conectar la herramienta con una IA de escritorio (Claude, ChatGPT, otras) por MCP.
+
+MCP es el estándar abierto con el que una IA usa programas de la PC. Con esto,
+el empleado le pide a su IA "armame la adenda con estos datos" o "revisá este
+contrato" y la IA usa abogadomateocano para hacerlo, con los mismos controles.
+
+Instalar:  pip install mcp
+Probar:    python -m abogadomateocano mcp
+Configurar la IA: ver docs/IA_Y_AVISOS.md.
+
+Seguridad: solo lee y escribe dentro de las carpetas permitidas
+(AMC_MCP_CARPETAS en el .env; por defecto, TuUsuario/abogadomateocano).
+No ejecuta comandos, no entra a sistemas y no envía nada a internet.
+"""
+
+import datetime as dt
+import json
+import os
+
+from . import AUTOR, anonimizar, claridad, contratos, extraer, indice, lote, plazos, preguntar, validar
+from .ia import cargar_env
+
+RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+BASE = os.path.join(os.path.expanduser("~"), "abogadomateocano")
+
+
+def carpetas_permitidas():
+    cargar_env()
+    extra = [c.strip() for c in os.environ.get("AMC_MCP_CARPETAS", "").split(";") if c.strip()]
+    return [os.path.realpath(c) for c in [BASE] + extra]
+
+
+def ruta_segura(ruta):
+    real = os.path.realpath(os.path.expanduser(ruta))
+    for c in carpetas_permitidas():
+        if real == c or real.startswith(c + os.sep):
+            return real
+    raise PermissionError(f"Solo puedo usar archivos dentro de: {'; '.join(carpetas_permitidas())}")
+
+
+def _salida(nombre):
+    carpeta = os.path.join(BASE, "salidas", f"{dt.datetime.now():%Y%m%d_%H%M%S}_{nombre}")
+    os.makedirs(carpeta, exist_ok=True)
+    return carpeta
+
+
+def _recetas():
+    salida = {}
+    for carpeta in ("recetas", "recetas_comunidad", "mis_recetas"):
+        for raiz, _, archivos in os.walk(os.path.join(RAIZ, carpeta)):
+            for a in archivos:
+                if a.endswith(".yaml"):
+                    from .recetas import NO_RECETAS, Receta
+                    if a in NO_RECETAS:
+                        continue
+                    try:
+                        salida[os.path.splitext(a)[0]] = (os.path.join(raiz, a), Receta(os.path.join(raiz, a)).nombre)
+                    except Exception:
+                        continue
+    return salida
+
+
+def crear_servidor():
+    try:  # mcp 2.x
+        from mcp.server.mcpserver import MCPServer as Servidor
+    except ImportError:
+        try:  # mcp 1.x
+            from mcp.server.fastmcp import FastMCP as Servidor
+        except ImportError:
+            raise SystemExit("Falta la librería MCP. Instalala con:  pip install mcp")
+    os.makedirs(BASE, exist_ok=True)
+    srv = Servidor("abogadomateocano", instructions=(
+        f"Herramientas libres creadas por el {AUTOR} (abogadomateocano.com) para armar y controlar "
+        "documentos administrativos. Antes de armar, pedí los campos de la receta. Nunca inventes datos: "
+        "si falta uno, preguntalo. Todo resultado lo revisa y firma una persona."))
+
+    @srv.tool()
+    def listar_recetas() -> str:
+        """Tipos de documento que se pueden armar (nota, contrato, adenda, resolución, etc.)."""
+        return "\n".join(f"{k}: {n}" for k, (_, n) in sorted(_recetas().items()))
+
+    @srv.tool()
+    def campos_de_receta(receta: str) -> str:
+        """Datos que hay que cargar para una receta (nombre: pregunta)."""
+        ruta = _recetas()[receta][0]
+        return json.dumps(lote.campos_a_cargar(ruta), ensure_ascii=False, indent=1)
+
+    @srv.tool()
+    def armar_documento(receta: str, datos_json: str, archivos: list[str] | None = None) -> str:
+        """Arma el documento con los datos (JSON campo: valor) y, si hay, los archivos del expediente."""
+        from .armar import armar
+        rutas = [ruta_segura(a) for a in (archivos or [])]
+        res = armar(_recetas()[receta][0], rutas, json.loads(datos_json or "{}"), _salida(receta), preguntar=None)
+        return json.dumps({"documentos": res["generados"], "alertas": res["alertas"], "control": res["informe"]},
+                          ensure_ascii=False, indent=1)
+
+    @srv.tool()
+    def armar_desde_planilla(receta: str, planilla: str) -> str:
+        """Arma un documento por cada fila de una planilla Excel o CSV."""
+        res, resumen = lote.armar_lote(_recetas()[receta][0], ruta_segura(planilla), _salida("lote_" + receta))
+        return f"{len(res)} filas armadas. Resumen: {resumen}"
+
+    @srv.tool()
+    def planilla_vacia(receta: str) -> str:
+        """Crea la planilla Excel vacía con una columna por dato de la receta."""
+        return lote.planilla_vacia(_recetas()[receta][0], os.path.join(_salida("planilla"), f"planilla_{receta}.xlsx"))
+
+    @srv.tool()
+    def revisar_documento(archivo: str, tipo_contrato: str = "") -> str:
+        """Controla un Word o PDF: CUIT, montos en letras, fechas, huecos; si es contrato, cláusulas."""
+        texto = "\n".join(p.texto for p in extraer.leer(ruta_segura(archivo)))
+        partes = [f"! {a}" for a in validar.revisar_texto(texto)]
+        if tipo_contrato:
+            partes.insert(0, contratos.informe(contratos.revisar_contrato(texto, tipo_contrato)))
+        return "\n".join(partes) or "Sin alertas."
+
+    @srv.tool()
+    def calcular_plazo(fecha_notificacion: str, dias_habiles: int) -> str:
+        """Vencimiento de un plazo en días hábiles (DD/MM/AAAA)."""
+        return plazos.informe(plazos.leer_fecha(fecha_notificacion), int(dias_habiles))
+
+    @srv.tool()
+    def preguntar_al_expediente(archivos: list[str], pregunta: str) -> str:
+        """Dónde dice algo en el expediente: fragmentos con archivo y página, sin IA externa."""
+        return preguntar.informe(preguntar.preguntar([ruta_segura(a) for a in archivos], pregunta), pregunta)
+
+    @srv.tool()
+    def indice_del_expediente(archivos: list[str]) -> str:
+        """Qué hay en cada página (tipo de documento, números, fechas, montos). Guarda un .csv."""
+        f = indice.filas([ruta_segura(a) for a in archivos])
+        ruta = indice.guardar_csv(f, os.path.join(_salida("indice"), "indice.csv"))
+        return indice.resumen(f) + f"\nPlanilla: {ruta}"
+
+    @srv.tool()
+    def lenguaje_claro(texto: str) -> str:
+        """Sugerencias para escribir más simple."""
+        return claridad.informe(claridad.revisar(texto))
+
+    @srv.tool()
+    def tapar_datos_personales(texto: str) -> str:
+        """Devuelve el texto con DNI, CUIT, CBU, correos, teléfonos, domicilios y nombres tapados."""
+        return anonimizar.tapar_texto(texto)[0]
+
+    return srv
+
+
+def main():
+    crear_servidor().run()

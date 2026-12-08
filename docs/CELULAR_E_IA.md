@@ -1,0 +1,60 @@
+# Usarlo desde el celular o pedírselo a una IA
+
+## Desde el celular (Telegram)
+
+Cada persona usa su propio bot. Nadie más puede darle órdenes.
+
+1. En Telegram, hablale a @BotFather, escribí `/newbot` y copiá el token.
+2. Hablale a @userinfobot y copiá tu número de chat.
+3. En el `.env`: `AMC_TELEGRAM_TOKEN=...` y `AMC_TELEGRAM_CHAT=...`
+4. En la PC: `python -m abogadomateocano bot` (o el botón del panel, si lo dejás corriendo).
+
+Desde el teléfono:
+
+| Escribís | Hace |
+|---|---|
+| `/plazo 04/12/2026 10` | Vencimiento de 10 días hábiles |
+| `/recetas` | Qué documentos se pueden armar |
+| `/planilla adenda` | Te manda la planilla vacía de la adenda |
+| (enviás la planilla completa) | Te devuelve un Word por fila |
+| (enviás un Word o PDF) | Lo revisa: CUIT, montos, fechas, huecos |
+| `/tipo locacion_servicios` y después el archivo | Lo revisa como contrato |
+| `/claro <texto>` | Sugerencias de lenguaje claro |
+| `/tapar <texto>` | Tapa datos personales |
+| `/bandeja` | Resumen de la bitácora |
+| `/pase` | Textos de pase |
+
+Cuidados que ya trae:
+
+- Solo responde a tu número de chat. Los demás mensajes se ignoran sin contestar.
+- No abre puertos en la PC: es la PC la que consulta a Telegram.
+- No ejecuta comandos ni entra a ningún sistema. Solo hace lo de la tabla.
+- Los archivos que mandás quedan en `TuUsuario/abogadomateocano/celular`.
+- Si perdés el teléfono, revocá el token en @BotFather (`/revoke`).
+
+## Pedírselo a una IA de escritorio (MCP)
+
+MCP es el estándar abierto con el que una IA (Claude, ChatGPT de escritorio y otras) usa programas de tu PC. Con esto le decís a tu IA, por ejemplo, "armame la adenda N° 2 del contrato de sonido, cambia la cláusula de precio" y la IA usa esta herramienta, con sus controles.
+
+1. `pip install mcp`
+2. En la configuración de tu IA de escritorio, sumá un servidor MCP con este comando:
+
+```json
+{
+  "mcpServers": {
+    "abogadomateocano": {
+      "command": "python",
+      "args": ["-m", "abogadomateocano", "mcp"],
+      "cwd": "C:\\ruta\\donde\\descomprimiste\\abogadomateocano"
+    }
+  }
+}
+```
+
+3. Reiniciá la IA. Vas a ver herramientas como `armar_documento`, `armar_desde_planilla`, `revisar_documento`, `calcular_plazo`, `preguntar_al_expediente`, `indice_del_expediente`, `lenguaje_claro` y `tapar_datos_personales`.
+
+Cuidados que ya trae:
+
+- Solo lee y escribe dentro de `TuUsuario/abogadomateocano` (o las carpetas que agregues en `AMC_MCP_CARPETAS`, separadas por `;`).
+- No ejecuta comandos, no entra a sistemas y no envía nada a internet. Lo que la IA mande a su propio servidor depende de la IA que elijas: para expedientes con datos, usá una IA local.
+- Todo documento lo revisa y firma una persona.

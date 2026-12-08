@@ -1,10 +1,10 @@
 """Panel web local: la app para usar todo desde el navegador.
 
-python -m burocracia_cero panel     abre http://127.0.0.1:8765/
+python -m abogadomateocano panel     abre http://127.0.0.1:8765/
 
 Solo atiende pedidos de la propia PC (127.0.0.1). Los pedidos que hacen algo son
 POST con un encabezado propio, así una página de otro sitio no puede mandarlos.
-Los archivos subidos y los documentos armados quedan en TuUsuario/BurocraciaCero/trabajos.
+Los archivos subidos y los documentos armados quedan en TuUsuario/abogadomateocano/trabajos.
 Solo librería estándar. Basado en el panel local del Hub Jurídico del mismo autor.
 """
 
@@ -20,11 +20,12 @@ from email.policy import default as politica
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote
 
-from . import AUTOR, CONTACTO, __version__, armar, bitacora, contratos, documentos, extraer, ia, pases, validar
+from . import AUTOR, CONTACTO, WEB, __version__, armar, bitacora, contratos, documentos, extraer, ia, pases, validar
+from . import anonimizar, claridad, indice, lote, plazos, preguntar
 from .recetas import NO_RECETAS, Receta
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-TRABAJOS = os.path.join(os.path.expanduser("~"), "BurocraciaCero", "trabajos")
+TRABAJOS = os.path.join(os.path.expanduser("~"), "abogadomateocano", "trabajos")
 HOSTS_OK = {"127.0.0.1", "localhost", "[::1]"}
 MAX_SUBIDA = 80 * 1024 * 1024
 MAX_PARTES = 40
@@ -72,7 +73,7 @@ def _nuevo_trabajo():
 
 
 class Manejador(BaseHTTPRequestHandler):
-    server_version = "BurocraciaCero"
+    server_version = "abogadomateocano"
 
     def log_message(self, *a):
         pass
@@ -123,7 +124,7 @@ class Manejador(BaseHTTPRequestHandler):
             return self.send_error(403)
         if self.path == "/":
             cuerpo = PAGINA.replace("{{TOKEN}}", TOKEN).replace("{{VERSION}}", __version__).replace("{{AUTOR}}", AUTOR) \
-                .replace("{{CONTACTO}}", CONTACTO).encode("utf-8")
+                .replace("{{CONTACTO}}", CONTACTO).replace("{{WEB}}", WEB).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Security-Policy", "default-src 'self' 'unsafe-inline'")
@@ -218,6 +219,43 @@ class Manejador(BaseHTTPRequestHandler):
                 res = bitacora.registrar_bandeja(campos.get("texto", ""))
                 res["informe"] = bitacora.informe(dias_alerta=int(campos.get("dias") or 5))
                 return self._json(res)
+            salida = os.path.join(carpeta, "salida")
+            os.makedirs(salida, exist_ok=True)
+            if self.path == "/api/planilla_vacia":
+                rid = os.path.splitext(os.path.basename(campos["receta"]))[0]
+                ruta = lote.planilla_vacia(_ruta_receta(campos["receta"]), os.path.join(salida, f"planilla_{rid}.xlsx"))
+                return self._json({"trabajo": tid, "generados": [os.path.basename(ruta)]})
+            if self.path == "/api/lote":
+                if len(rutas) != 1:
+                    raise ValueError("Subí una sola planilla (.xlsx o .csv)")
+                res, resumen = lote.armar_lote(_ruta_receta(campos["receta"]), rutas[0], os.path.join(carpeta, "lote"),
+                                               campos.get("autor", ""))
+                import zipfile
+                zip_ruta = os.path.join(salida, "documentos.zip")
+                with zipfile.ZipFile(zip_ruta, "w", zipfile.ZIP_DEFLATED) as z:
+                    for raiz, _, arch in os.walk(os.path.join(carpeta, "lote")):
+                        for a in arch:
+                            z.write(os.path.join(raiz, a), os.path.relpath(os.path.join(raiz, a), os.path.join(carpeta, "lote")))
+                return self._json({"trabajo": tid, "generados": ["documentos.zip"],
+                                   "filas": [{"fila": r["fila"], "documentos": r["documentos"], "alertas": r["alertas"]} for r in res]})
+            if self.path == "/api/plazo":
+                return self._json({"texto": plazos.informe(plazos.leer_fecha(campos["fecha"]), int(campos["dias"]))})
+            if self.path == "/api/preguntar":
+                return self._json({"resultados": preguntar.preguntar(rutas, campos.get("pregunta", ""), 6)})
+            if self.path == "/api/indice":
+                filas = indice.filas(rutas)
+                indice.guardar_csv(filas, os.path.join(salida, "indice_expediente.csv"))
+                return self._json({"trabajo": tid, "resumen": indice.resumen(filas), "filas": filas[:400],
+                                   "generados": ["indice_expediente.csv"]})
+            if self.path == "/api/claro":
+                texto = campos.get("texto") or "\n".join(p.texto for p in extraer.leer_varios(rutas))
+                return self._json({"texto": claridad.informe(claridad.revisar(texto))})
+            if self.path == "/api/tapar":
+                listos = []
+                for ruta in rutas:
+                    d, t, _ = anonimizar.anonimizar_archivo(ruta, salida)
+                    listos += [os.path.basename(d), os.path.basename(t)]
+                return self._json({"trabajo": tid, "generados": listos})
             if self.path == "/api/pase":
                 return self._json({"texto": pases.armar_pase(campos["clave"], campos.get("datos") or {})})
             self.send_error(404)
@@ -229,7 +267,7 @@ def servir(puerto=8765, abrir=True):
     os.makedirs(TRABAJOS, exist_ok=True)
     srv = ThreadingHTTPServer(("127.0.0.1", puerto), Manejador)
     url = f"http://127.0.0.1:{puerto}/"
-    print(f"Burocracia Cero, creado por el {AUTOR}. Panel en {url}  (cerrá esta ventana para apagarlo)")
+    print(f"abogadomateocano, creado por el {AUTOR}. Panel en {url}  (cerrá esta ventana para apagarlo)")
     if abrir:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:
@@ -249,7 +287,7 @@ def main(argv=None):
 
 PAGINA = r"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Burocracia Cero</title>
+<title>abogadomateocano</title>
 <style>
 :root{--azul:#1f3a5f;--claro:#eef3f8;--rojo:#b3261e;--verde:#1e7b34}
 *{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f6f7f9;color:#1d1d1f;font-size:18px}
@@ -265,9 +303,9 @@ textarea{min-height:140px;font-family:Consolas,monospace}
 .btn{background:var(--azul);color:#fff;border:0;padding:14px 26px;border-radius:10px;font-size:19px;cursor:pointer;margin-top:16px}
 .alerta{color:var(--rojo)}.ok{color:var(--verde)}pre{white-space:pre-wrap;background:#f3f4f6;padding:12px;border-radius:8px}
 table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;padding:6px;vertical-align:top}td input{padding:6px}
-.origen{font-size:12px;color:#666}footer{text-align:center;color:#666;font-size:13px;margin:24px}
+.origen{font-size:12px;color:#666}@media(max-width:600px){body{font-size:16px}nav button{padding:9px 10px;font-size:15px}header h1{font-size:24px}}footer{text-align:center;color:#666;font-size:13px;margin:24px}
 </style></head><body>
-<header><h1>BUROCRACIA CERO</h1><p>Creado por el {{AUTOR}} &middot; {{CONTACTO}}</p></header>
+<header><h1>ABOGADOMATEOCANO</h1><p>Creado por el {{AUTOR}} &middot; {{CONTACTO}}</p></header>
 <nav id="nav"></nav>
 <main>
 <section id="armar"><h2>Armar documentos</h2>
@@ -275,6 +313,35 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;paddin
 <label>2. Archivos del expediente (PDF, Word o fotos)</label><input type="file" id="arch_armar" multiple>
 <button class="btn" onclick="armarDocs()">3. Armar</button>
 <div id="res_armar"></div></section>
+
+<section id="planilla"><h2>Muchos documentos desde una planilla</h2>
+<p>Notas, contratos, adendas o resoluciones: una fila de Excel = un documento.</p>
+<label>1. Qué querés armar</label><select id="receta_lote"></select>
+<button class="btn" onclick="planillaVacia()">2. Bajar la planilla vacía</button>
+<label>3. Completala (una fila por documento) y subila</label><input type="file" id="arch_lote">
+<button class="btn" onclick="armarLote()">4. Armar todos</button><div id="res_lote"></div></section>
+
+<section id="plazos"><h2>Calcular un plazo</h2>
+<label>Fecha de notificación (DD/MM/AAAA)</label><input id="fecha_plazo">
+<label>Días hábiles</label><input id="dias_plazo" type="number" value="10">
+<button class="btn" onclick="plazo()">Calcular</button><pre id="res_plazo"></pre></section>
+
+<section id="buscar"><h2>Buscar en el expediente</h2>
+<p>Sin IA y sin internet: te dice en qué archivo y página está lo que buscás.</p>
+<label>Archivos del expediente</label><input type="file" id="arch_buscar" multiple>
+<label>¿Qué buscás?</label><input id="pregunta" placeholder="por ejemplo: póliza de caución">
+<button class="btn" onclick="buscar()">Buscar</button> <button class="btn" onclick="indiceExp()">Índice de todo el expediente</button>
+<div id="res_buscar"></div></section>
+
+<section id="claro"><h2>Lenguaje claro</h2>
+<p>Para notas y resoluciones que lee la gente: marca lo que se puede decir más simple.</p>
+<label>Pegá el texto</label><textarea id="texto_claro"></textarea><label>o subí el archivo</label><input type="file" id="arch_claro">
+<button class="btn" onclick="claro()">Revisar</button><pre id="res_claro"></pre></section>
+
+<section id="tapar"><h2>Tapar datos personales</h2>
+<p>Antes de publicar o compartir: tapa DNI, CUIT, CBU, correos, teléfonos, domicilios y nombres. La tabla privada sirve para volver atrás y no se comparte.</p>
+<label>Archivos</label><input type="file" id="arch_tapar" multiple>
+<button class="btn" onclick="tapar()">Tapar</button><div id="res_tapar"></div></section>
 
 <section id="revisar"><h2>Revisar un contrato o documento</h2>
 <label>Tipo de contrato (dejalo vacío si no es un contrato)</label><select id="tipo"></select>
@@ -294,7 +361,7 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;paddin
 
 <section id="bandeja"><h2>Bitácora de bandeja</h2>
 <p>En el Escritorio Único: Ctrl+A y Ctrl+C sobre tus tareas. Pegalo acá:</p>
-<textarea id="pegado"></textarea><label>Marcar como demorado desde (días)</label><input id="dias" type="number" value="5">
+<textarea id="pegado"></textarea><label>Marcar para mirar desde (días)</label><input id="dias" type="number" value="5">
 <button class="btn" onclick="bandeja()">Registrar</button><div id="res_bandeja"></div></section>
 
 <section id="pases"><h2>Textos de pase</h2><select id="pase"></select>
@@ -308,16 +375,21 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;paddin
 <p><b>Revisar contrato:</b> elegís el tipo de contrato y subís el archivo. Te dice qué falta, qué es peligroso y qué papeles pedir.</p>
 <p><b>Comparar:</b> subís dos versiones y ves qué cambió, en rojo y verde.</p>
 <p><b>Limpiar:</b> deja el archivo sin datos ocultos antes de enviarlo.</p>
-<p><b>Bandeja:</b> copiás tu bandeja del GDE y la pegás. Te avisa qué expedientes están demorados.</p>
+<p><b>Bandeja:</b> copiás tu bandeja del GDE y la pegás. Te muestra cuántos días lleva cada expediente.</p>
 <p><b>Pases:</b> elegís el pase y se copia solo. Lo pegás en el GDE con Ctrl+V.</p>
+<p><b>Planilla:</b> bajás la planilla de lo que querés armar, la completás con una fila por documento y la subís. Te devuelve todos los Word juntos.</p>
+<p><b>Plazos:</b> fecha de notificación y días hábiles. Saltea fines de semana y feriados nacionales; los asuetos locales se cargan en recetas/feriados_extra.yaml.</p>
+<p><b>Buscar:</b> te dice en qué página del expediente está lo que buscás, o arma el índice de todo.</p>
+<p><b>Lenguaje claro y Tapar datos:</b> para publicar o responder a la gente con textos simples y sin datos personales.</p>
+<p><b>Celular:</b> con un bot propio de Telegram podés usar varias funciones desde el teléfono (ver docs/CELULAR_E_IA.md).</p>
 <p><b>IA:</b> opcional. Se configura una sola vez en el archivo .env (ver la guía en la carpeta docs).</p>
 <p>Todo queda en tu computadora. El programa no entra al GDE ni pide claves.</p>
 <p>¿Ideas o problemas? Escribí a {{CONTACTO}} o dejalo en GitHub, pestaña Issues.</p></section>
 </main>
-<footer>Burocracia Cero {{VERSION}} &middot; libre y gratis para todo el Estado argentino &middot; creado por el {{AUTOR}}<br>
+<footer>abogadomateocano {{VERSION}} &middot; libre y gratis &middot; creado por el {{AUTOR}} &middot; <a href="https://{{WEB}}" target="_blank" rel="noopener">{{WEB}}</a><br>
 Ayuda a controlar, no reemplaza la lectura de quien firma.</footer>
 <script>
-const SEC={armar:"Armar",revisar:"Revisar contrato",comparar:"Comparar versiones",limpiar:"Limpiar para enviar",bandeja:"Bandeja",pases:"Pases",ia:"IA",ayuda:"Ayuda"};let EST={},ULT=null;
+const SEC={armar:"Armar",planilla:"Desde planilla",revisar:"Revisar contrato",plazos:"Plazos",buscar:"Buscar en el expediente",comparar:"Comparar versiones",limpiar:"Limpiar para enviar",bandeja:"Bandeja",pases:"Pases",claro:"Lenguaje claro",tapar:"Tapar datos",ia:"IA",ayuda:"Ayuda"};let EST={},ULT=null;
 const nav=document.getElementById("nav");
 for(const k in SEC){const b=document.createElement("button");b.textContent=SEC[k];b.onclick=()=>ver(k);b.id="b_"+k;nav.appendChild(b)}
 function ver(k){document.querySelectorAll("section").forEach(s=>s.classList.toggle("activo",s.id==k));
@@ -329,7 +401,7 @@ function opciones(sel,obj,vacio){sel.innerHTML=(vacio?'<option value="">(no es c
 Object.entries(obj).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join("")}
 async function cargar(){EST=await (await fetch("/api/estado")).json();
 const rs={};EST.recetas.forEach(r=>rs[r.id]=r.nombre);opciones(receta,rs);receta.onchange=()=>{desc.textContent=(EST.recetas.find(r=>r.id==receta.value)||{}).descripcion||""};receta.onchange();
-opciones(tipo,EST.contratos,true);opciones(pase,EST.pases);
+opciones(receta_lote,rs);opciones(tipo,EST.contratos,true);opciones(pase,EST.pases);
 estado_ia.innerHTML=EST.ia.activa?`IA configurada: <b>${esc(EST.ia.proveedor)}</b> (${esc(EST.ia.modelo)}). ${EST.ia.anonimiza&&EST.ia.proveedor!="local"?"Se tapan CUIT, DNI, CBU y correos antes de enviar.":""}`:
 "No hay IA configurada. Copiá .env.ejemplo como .env y elegí el proveedor (puede ser una IA local gratis)."}
 function archivos(id){const f=new FormData();for(const a of document.getElementById(id).files)f.append("archivos",a);return f}
@@ -352,7 +424,7 @@ return h+`<p><b>Otros controles (${x.alertas.length}):</b></p>`+x.alertas.map(a=
 async function bandeja(){const f=new FormData();f.set("texto",pegado.value);f.set("dias",dias.value);const r=await post("/api/bandeja",f);
 if(r.error){res_bandeja.innerHTML=`<p class="alerta">${esc(r.error)}</p>`;return}pegado.value="";
 res_bandeja.innerHTML=`<p>En bandeja: ${r.en_bandeja.length}. Entraron: ${r.entraron.length}. Salieron: ${r.salieron.length}.</p><table>`+
-r.informe.map(x=>`<tr><td class="${x.demorado?"alerta":""}">${x.demorado?"DEMORADO ":""}${esc(x.expediente)}</td><td>${x.dias} días (desde ${esc(x.desde)})</td></tr>`).join("")+"</table>"}
+r.informe.map(x=>`<tr><td class="${x.demorado?"alerta":""}">${x.demorado?"PARA MIRAR ":""}${esc(x.expediente)}</td><td>${x.dias} días (desde ${esc(x.desde)})</td></tr>`).join("")+"</table>"}
 async function pase(){const f=new FormData();f.set("clave",pase.value);const r=await post("/api/pase",f);res_pase.textContent=r.texto||r.error;
 if(r.texto)navigator.clipboard?.writeText(r.texto)}
 async function comparar(){res_comparar.innerHTML="Comparando...";const r=await post("/api/comparar",archivos("arch_comparar"));
@@ -363,6 +435,18 @@ async function limpiar(){const f=archivos("arch_limpiar");f.set("autor",autor_li
 if(r.error){res_limpiar.innerHTML=`<p class="alerta">${esc(r.error)}</p>`;return}
 res_limpiar.innerHTML="<h3>Listos</h3>"+r.generados.map(g=>`<p><a href="/descargar/${r.trabajo}/${encodeURIComponent(g)}">${esc(g)}</a></p>`).join("")}
 async function resumir(){res_ia.textContent="Leyendo...";const r=await post("/api/resumir",archivos("arch_ia"));res_ia.textContent=r.resumen||r.error}
+function enlaces(r){return r.generados.map(g=>`<p><a href="/descargar/${r.trabajo}/${encodeURIComponent(g)}">${esc(g)}</a></p>`).join("")}
+function error(div,r){if(r.error){div.innerHTML=`<p class="alerta">${esc(r.error)}</p>`;return true}return false}
+async function planillaVacia(){const f=new FormData();f.set("receta",receta_lote.value);const r=await post("/api/planilla_vacia",f);if(!error(res_lote,r))res_lote.innerHTML=enlaces(r)}
+async function armarLote(){const f=archivos("arch_lote");f.set("receta",receta_lote.value);res_lote.innerHTML="Armando...";const r=await post("/api/lote",f);
+if(error(res_lote,r))return;res_lote.innerHTML=`<h3>${r.filas.length} filas</h3>`+enlaces(r)+"<table>"+r.filas.map(x=>`<tr><td>Fila ${x.fila}</td><td>${esc(x.documentos.join(", "))}</td><td class="${x.alertas.length?"alerta":"ok"}">${x.alertas.length} alertas<div class="origen">${esc(x.alertas.slice(0,5).join(" | "))}</div></td></tr>`).join("")+"</table>"}
+async function plazo(){const f=new FormData();f.set("fecha",fecha_plazo.value);f.set("dias",dias_plazo.value);const r=await post("/api/plazo",f);res_plazo.textContent=r.texto||r.error}
+async function buscar(){const f=archivos("arch_buscar");f.set("pregunta",pregunta.value);res_buscar.innerHTML="Buscando...";const r=await post("/api/preguntar",f);
+if(error(res_buscar,r))return;res_buscar.innerHTML=r.resultados.length?r.resultados.map(x=>`<h3>${esc(x.origen)}</h3><pre>${esc(x.texto)}</pre>`).join(""):"<p>No encontré nada parecido.</p>"}
+async function indiceExp(){res_buscar.innerHTML="Armando el índice...";const r=await post("/api/indice",archivos("arch_buscar"));
+if(error(res_buscar,r))return;res_buscar.innerHTML=`<p>${esc(r.resumen)}</p>`+enlaces(r)+"<table>"+r.filas.map(x=>`<tr><td>${esc(x.archivo)} p. ${x.pagina}</td><td><b>${esc(x.tipo)}</b></td><td>${esc(x.documentos)}</td><td>${esc(x.fechas)}</td><td>${esc(x.montos)}</td></tr>`).join("")+"</table>"}
+async function claro(){const f=archivos("arch_claro");f.set("texto",texto_claro.value);const r=await post("/api/claro",f);res_claro.textContent=r.texto||r.error}
+async function tapar(){const r=await post("/api/tapar",archivos("arch_tapar"));if(!error(res_tapar,r))res_tapar.innerHTML="<h3>Listos</h3>"+enlaces(r)}
 cargar();
 </script></body></html>
 """

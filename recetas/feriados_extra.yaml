@@ -1,0 +1,10 @@
+# Días inhábiles propios de tu oficina, además de sábados, domingos y feriados nacionales.
+# Cargá acá asuetos, feriados provinciales o municipales y días no laborables.
+# Formato: fecha AAAA-MM-DD y motivo. Ejemplo (borrá el # para usarlo):
+#
+# dias:
+#   - fecha: 2026-12-24
+#     motivo: Asueto administrativo (decreto provincial de ejemplo)
+#
+# Sumá una línea por día. Si tu provincia tiene feriados fijos propios, cargalos cada año.
+dias: []

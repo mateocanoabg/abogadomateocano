@@ -1,0 +1,165 @@
+"""Pruebas de plazos, búsqueda, tapado, lenguaje claro, índice, planillas, MCP y bot."""
+
+import datetime as dt
+import os
+import sys
+import tempfile
+import unittest
+
+RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, RAIZ)
+
+from abogadomateocano import anonimizar, claridad, indice, lote, plazos, preguntar  # noqa: E402
+from abogadomateocano.extraer import Pagina  # noqa: E402
+
+EJ = os.path.join(RAIZ, "ejemplos")
+
+
+class TestPlazos(unittest.TestCase):
+    def setUp(self):
+        # tabla propia: el resultado no depende de la versión de la librería holidays
+        self._orig = plazos.feriados_nacionales
+        plazos.feriados_nacionales = plazos._tabla_propia
+
+    def tearDown(self):
+        plazos.feriados_nacionales = self._orig
+
+    def test_pascua(self):
+        self.assertEqual(plazos.pascua(2026), dt.date(2026, 4, 5))
+        self.assertEqual(plazos.pascua(2027), dt.date(2027, 3, 28))
+
+    def test_saltea_fin_de_semana_y_feriado(self):
+        cal = plazos.Calendario(ruta_extra="no_existe.yaml")
+        # viernes 4/12/2026 + 3 hábiles: lun 7, (mar 8 feriado), mié 9, jue 10
+        vence, salteados = cal.sumar(dt.date(2026, 12, 4), 3)
+        self.assertEqual(vence, dt.date(2026, 12, 10))
+        self.assertIn(dt.date(2026, 12, 8), [f for f, _ in salteados])
+
+    def test_dia_extra_de_la_oficina(self):
+        cal = plazos.Calendario(extra={dt.date(2026, 12, 7): "Asueto"}, ruta_extra="no_existe.yaml")
+        vence, _ = cal.sumar(dt.date(2026, 12, 4), 1)
+        self.assertEqual(vence, dt.date(2026, 12, 9))
+
+    def test_tabla_propia_sin_libreria(self):
+        t = plazos._tabla_propia(2026)
+        self.assertIn(dt.date(2026, 4, 3), t)  # Viernes Santo
+        self.assertIn(dt.date(2026, 2, 16), t)  # Carnaval
+
+    def test_informe(self):
+        txt = plazos.informe(dt.date(2026, 12, 4), 3, plazos.Calendario(ruta_extra="x"), hoy=dt.date(2026, 12, 1))
+        self.assertIn("VENCE: jueves 10/12/2026", txt)
+
+
+class TestPreguntar(unittest.TestCase):
+    def test_encuentra_la_pagina(self):
+        pags = [Pagina("exp.pdf", 1, "Nota de pedido del área de compras."),
+                Pagina("exp.pdf", 2, "La póliza de seguro de caución fue entregada por la aseguradora."),
+                Pagina("exp.pdf", 3, "Dictamen jurídico sin observaciones.")]
+        r = preguntar.Indice(pags).buscar("¿dónde está la póliza de caución?")
+        self.assertEqual(r[0]["origen"], "exp.pdf, pág. 2")
+
+    def test_sin_resultados(self):
+        self.assertEqual(preguntar.Indice([Pagina("a", 1, "hola")]).buscar("caución"), [])
+
+
+class TestAnonimizar(unittest.TestCase):
+    def test_tapa_datos(self):
+        texto = ("El Sr. Juan Carlos Pérez, DNI 12.345.678, CUIT 20-12345678-6, con domicilio en calle Falsa 123, "
+                 "correo juan@ejemplo.com, teléfono 383 4123456. Luego Juan Carlos Pérez firmó.")
+        tapado, tabla = anonimizar.tapar_texto(texto)
+        for dato in ("Juan Carlos Pérez", "12.345.678", "20-12345678-6", "Falsa 123", "juan@ejemplo.com", "4123456"):
+            self.assertNotIn(dato, tapado)
+        self.assertEqual(tapado.count("[PERSONA_1]"), 2)
+        self.assertIn("[PERSONA_1]", tabla)
+
+    def test_no_tapa_organismos(self):
+        tapado, _ = anonimizar.tapar_texto("MINISTERIO DE ECONOMÍA, CUIT 30-71234567-1")
+        self.assertIn("MINISTERIO", tapado)
+
+    def test_archivo(self):
+        with tempfile.TemporaryDirectory() as d:
+            fuente = os.path.join(d, "a.txt")
+            with open(fuente, "w", encoding="utf-8") as f:
+                f.write("La Sra. Ana María Gómez, DNI 23.456.789, solicita.")
+            docx_, tabla, n = anonimizar.anonimizar_archivo(fuente, d)
+            self.assertTrue(os.path.exists(docx_) and os.path.exists(tabla))
+            self.assertGreaterEqual(n, 2)
+
+
+class TestClaridad(unittest.TestCase):
+    def test_marca_expresiones(self):
+        r = claridad.revisar("A los fines de dar cumplimiento a lo solicitado, se notifica al mismo.")
+        tipos = [o[0] for o in r["observaciones"]]
+        self.assertIn("Expresión", tipos)
+        self.assertIn("Pronombre", tipos)
+
+    def test_indice(self):
+        texto = "El trámite es simple. Usted presenta la nota. Nosotros la leemos y le contestamos. " * 5
+        self.assertGreater(claridad.lecturabilidad(texto), 60)
+
+
+class TestIndice(unittest.TestCase):
+    def test_tipo(self):
+        self.assertEqual(indice.tipo_pagina("ADENDA N° 1 al contrato"), "Adenda")
+        self.assertEqual(indice.tipo_pagina("DICTAMEN N° 5"), "Dictamen")
+
+    def test_filas(self):
+        f = indice.filas([os.path.join(EJ, "expediente_ficticio.txt")], usar_ocr=False)
+        self.assertTrue(f and f[0]["archivo"] == "expediente_ficticio.txt")
+
+
+class TestLote(unittest.TestCase):
+    def test_planilla_y_lote(self):
+        receta = os.path.join(RAIZ, "recetas", "nota.yaml")
+        with tempfile.TemporaryDirectory() as d:
+            planilla = lote.planilla_vacia(receta, os.path.join(d, "p.xlsx"))
+            from openpyxl import load_workbook
+            wb = load_workbook(planilla)
+            ws = wb.active
+            ws.append(["Dirección de Compras", "Director", "EX-2026-00001234- -PRV-EJEMPLO", "remitir el expediente", "", "Catamarca"])
+            ws.append(["Área de Personal", "Jefa", "Licencias", "informar las licencias", "", "Catamarca"])
+            wb.save(planilla)
+            res, resumen = lote.armar_lote(receta, planilla, os.path.join(d, "salida"))
+            self.assertEqual(len(res), 2)
+            self.assertTrue(all(r["documentos"] for r in res))
+            self.assertTrue(os.path.exists(resumen))
+
+    def test_csv(self):
+        receta = os.path.join(RAIZ, "recetas", "nota.yaml")
+        with tempfile.TemporaryDirectory() as d:
+            ruta = os.path.join(d, "p.csv")
+            with open(ruta, "w", encoding="utf-8") as f:
+                f.write("destinatario;referencia;motivo;lugar\nMesa de Entradas;Tema;pedir datos;Catamarca\n")
+            res, _ = lote.armar_lote(receta, ruta, os.path.join(d, "s"))
+            self.assertEqual(len(res), 1)
+
+
+class TestMcpYBot(unittest.TestCase):
+    def test_ruta_segura(self):
+        from abogadomateocano import mcp_servidor
+        with self.assertRaises(PermissionError):
+            mcp_servidor.ruta_segura("/etc/passwd")
+
+    def test_recetas_nuevas(self):
+        from abogadomateocano import mcp_servidor
+        r = mcp_servidor._recetas()
+        self.assertIn("adenda", r)
+        self.assertIn("inicio_expediente", r)
+
+    def test_servidor_se_arma(self):
+        import importlib.util
+        if importlib.util.find_spec("mcp") is None:
+            self.skipTest("mcp no instalado")
+        from abogadomateocano import mcp_servidor
+        self.assertIsNotNone(mcp_servidor.crear_servidor())
+
+    def test_bot_responde_sin_red(self):
+        from abogadomateocano.bot import Bot
+        b = Bot(token="x", chat="1")
+        self.assertIn("VENCE", b.responder("/plazo 04/12/2026 3"))
+        self.assertIn("[CORREO_1]", b.responder("/tapar escribime a a@b.com"))
+        self.assertIn("No entendí", b.responder("rm -rf /"))
+
+
+if __name__ == "__main__":
+    unittest.main()

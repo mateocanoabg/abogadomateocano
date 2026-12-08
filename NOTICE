@@ -1,7 +1,11 @@
-Burocracia Cero
-Copyright 2026 Dr. Mateo Cano (Mateo Daniel Caro Cano), abogado,
-San Fernando del Valle de Catamarca, Argentina. abogadomateocano@gmail.com
+abogadomateocano
+Copyright 2026 Dr. Mateo Cano, abogado, San Fernando del Valle de Catamarca, Argentina.
+https://abogadomateocano.com - abogadomateocano@gmail.com
 
 Este producto fue creado por el Dr. Mateo Cano.
 Quien use, modifique o redistribuya este software (en todo o en parte)
 debe conservar este aviso de autoría, según la Licencia Apache 2.0.
+
+Usa, si están instaladas, estas librerías libres de terceros, cada una con su licencia:
+holidays (MIT), python-docx (MIT), docxtpl (LGPL-2.1), pypdf (BSD), pdfplumber (MIT),
+openpyxl (MIT), PyYAML (MIT), num2words (LGPL-2.1), mcp (MIT), pytesseract (Apache-2.0).

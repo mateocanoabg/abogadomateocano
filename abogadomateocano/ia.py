@@ -5,13 +5,13 @@ programa funciona igual, sin IA. Proveedores:
 
   ninguno      sin IA (por defecto)
   local        Ollama o LM Studio en tu PC: nada sale de la computadora
-  openai       OpenAI o cualquier servicio compatible (BC_IA_URL)
+  openai       OpenAI o cualquier servicio compatible (AMC_IA_URL)
   openrouter   muchos modelos con una sola clave, varios gratis
   anthropic    Claude
   gemini       Google Gemini
 
 Si la IA es de afuera de tu PC, antes de enviar se tapan CUIT, DNI, CBU,
-correos y números de expediente (BC_IA_ANONIMIZAR=si, por defecto).
+correos, teléfonos, domicilios, nombres y números de expediente (AMC_IA_ANONIMIZAR=si, por defecto).
 """
 
 import json
@@ -20,7 +20,6 @@ import re
 import urllib.error
 import urllib.request
 
-from . import patrones
 
 DEFAULTS = {
     "local": {"url": "http://localhost:11434/v1/chat/completions", "modelo": "llama3.2"},
@@ -38,7 +37,7 @@ SISTEMA = ("Sos asistente de una oficina pública argentina. Respondés en caste
 
 def cargar_env(ruta=".env"):
     """Lee un .env simple (CLAVE=valor) sin pisar variables ya definidas."""
-    candidatos = [ruta, os.path.join(os.path.expanduser("~"), "BurocraciaCero", ".env")]
+    candidatos = [ruta, os.path.join(os.path.expanduser("~"), "abogadomateocano", ".env")]
     for c in candidatos:
         if c and os.path.exists(c):
             with open(c, encoding="utf-8") as f:
@@ -54,15 +53,15 @@ def cargar_env(ruta=".env"):
 
 def config():
     cargar_env()
-    prov = os.environ.get("BC_IA_PROVEEDOR", "ninguno").lower().strip()
+    prov = os.environ.get("AMC_IA_PROVEEDOR", "ninguno").lower().strip()
     base = DEFAULTS.get(prov, {})
     return {
         "proveedor": prov,
-        "clave": os.environ.get("BC_IA_CLAVE", ""),
-        "modelo": os.environ.get("BC_IA_MODELO") or base.get("modelo", ""),
-        "url": os.environ.get("BC_IA_URL") or base.get("url", ""),
-        "anonimizar": os.environ.get("BC_IA_ANONIMIZAR", "si").lower() not in ("no", "0", "false"),
-        "max_caracteres": int(os.environ.get("BC_IA_MAX_CARACTERES", "60000")),
+        "clave": os.environ.get("AMC_IA_CLAVE", ""),
+        "modelo": os.environ.get("AMC_IA_MODELO") or base.get("modelo", ""),
+        "url": os.environ.get("AMC_IA_URL") or base.get("url", ""),
+        "anonimizar": os.environ.get("AMC_IA_ANONIMIZAR", "si").lower() not in ("no", "0", "false"),
+        "max_caracteres": int(os.environ.get("AMC_IA_MAX_CARACTERES", "60000")),
     }
 
 
@@ -71,25 +70,9 @@ def activa():
 
 
 def anonimizar(texto):
-    """Tapa datos identificatorios antes de enviarlos afuera. Devuelve (texto, tabla)."""
-    tabla = {}
-    contador = {}
-
-    def tapar(tipo, valor):
-        if valor in tabla:
-            return tabla[valor]
-        contador[tipo] = contador.get(tipo, 0) + 1
-        marca = f"[{tipo}_{contador[tipo]}]"
-        tabla[valor] = marca
-        return marca
-
-    for tipo, nombre in (("EXPEDIENTE", "documento_gde"), ("CUIT", "cuit"), ("CBU", "cbu"),
-                         ("CORREO", "email")):
-        for m in sorted(set(patrones.PATRONES[nombre].findall(texto)), key=len, reverse=True):
-            valor = m if isinstance(m, str) else m[0]
-            texto = texto.replace(valor, tapar(tipo, valor))
-    texto = re.sub(r"\b\d{1,2}\.\d{3}\.\d{3}\b", lambda m: tapar("DNI", m.group(0)), texto)
-    return texto, {v: k for k, v in tabla.items()}
+    """Tapa datos identificatorios antes de enviarlos afuera. Devuelve (texto, tabla marca->dato)."""
+    from .anonimizar import tapar_texto
+    return tapar_texto(texto)
 
 
 def restaurar(texto, tabla):
@@ -99,16 +82,18 @@ def restaurar(texto, tabla):
 
 
 def _post(url, cuerpo, cabeceras, timeout=120):
+    if not url.lower().startswith(("https://", "http://")):
+        raise RuntimeError("La dirección de la IA tiene que empezar con https:// o http://")
     req = urllib.request.Request(url, data=json.dumps(cuerpo).encode("utf-8"),
                                  headers={"Content-Type": "application/json", **cabeceras})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # nosec B310
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         detalle = e.read().decode("utf-8", errors="ignore")[:300]
         raise RuntimeError(f"La IA respondió con error {e.code}: {detalle}") from None
     except urllib.error.URLError as e:
-        raise RuntimeError(f"No se pudo conectar con la IA ({e.reason}). Revisá BC_IA_URL.") from None
+        raise RuntimeError(f"No se pudo conectar con la IA ({e.reason}). Revisá AMC_IA_URL.") from None
 
 
 def preguntar(prompt, sistema=SISTEMA, conf=None):

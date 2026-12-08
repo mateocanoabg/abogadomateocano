@@ -14,7 +14,7 @@ import yaml
 from . import patrones, textos, validar
 
 # Archivos de configuración que están en recetas/ pero no son recetas
-NO_RECETAS = {"pases.yaml", "contratos.yaml", "citas.yaml"}
+NO_RECETAS = {"pases.yaml", "contratos.yaml", "citas.yaml", "feriados_extra.yaml", "lenguaje_claro.yaml"}
 
 CALCULOS = {
     "hoy": lambda v, c: _dt.date.today().strftime("%d/%m/%Y"),

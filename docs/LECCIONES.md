@@ -1,6 +1,6 @@
 # Lecciones de expedientes reales
 
-Resumen de los errores que más se repiten en contratos y expedientes de organismos públicos, sacados de la experiencia del autor como asesor jurídico de un organismo provincial. Sin datos de nadie: solo lo que sirve para no repetirlos. Muchos de estos controles ya los hace el programa (marcados con ✔).
+Resumen de los errores que más se repiten en contratos y expedientes de organismos públicos, sacados de la experiencia profesional del autor. Sin datos de nadie: solo lo que sirve para no repetirlos. Muchos de estos controles ya los hace el programa (marcados con ✔).
 
 ## Datos y forma
 - ✔ Campos en blanco: fecha, monto, horario, domicilio, espacio, CUIT.

@@ -1,12 +1,14 @@
 cff-version: 1.2.0
-message: "Si usás Burocracia Cero en tu organismo, en un trabajo o en una publicación, citalo así."
-title: "Burocracia Cero: herramienta libre para armar actos administrativos y controlar expedientes"
+message: "Si usás abogadomateocano en tu organismo, en un trabajo o en una publicación, citalo así."
+title: "abogadomateocano: herramientas libres para armar y controlar documentos administrativos"
 authors:
   - family-names: "Cano"
     given-names: "Mateo"
     affiliation: "Abogado, San Fernando del Valle de Catamarca, Argentina"
     email: "abogadomateocano@gmail.com"
-version: "0.3.0"
+version: "0.4.0"
+url: "https://abogadomateocano.com"
+repository-code: "https://github.com/mateocanoabg/abogadomateocano"
 date-released: "2026-12-08"
 license: Apache-2.0
-keywords: [GDE, administración pública, Argentina, burocracia, expedientes, dictámenes, contratos]
+keywords: [GDE, administración pública, Argentina, gestión pública, expedientes, dictámenes, contratos]

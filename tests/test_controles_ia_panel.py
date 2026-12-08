@@ -13,7 +13,7 @@ from unittest import mock
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, RAIZ)
 
-from burocracia_cero import avisos, ia, panel, validar  # noqa: E402
+from abogadomateocano import avisos, ia, panel, validar  # noqa: E402
 
 CBU_FICTICIO = "0110000612345678901233"
 
@@ -68,7 +68,7 @@ class TestIA(unittest.TestCase):
         self.assertEqual(ia.restaurar(tapado, tabla), t)
 
     def test_sin_ia_configurada(self):
-        with mock.patch.dict(os.environ, {"BC_IA_PROVEEDOR": "ninguno"}):
+        with mock.patch.dict(os.environ, {"AMC_IA_PROVEEDOR": "ninguno"}):
             self.assertFalse(ia.activa())
 
     def test_extraer_campos_compatible_openai(self):
@@ -100,7 +100,7 @@ class TestAvisos(unittest.TestCase):
     def test_texto(self):
         filas = [{"expediente": "EX-1", "dias": 9, "demorado": True},
                  {"expediente": "EX-2", "dias": 1, "demorado": False}]
-        self.assertIn("1 demorados de 2", avisos.texto_demorados(filas))
+        self.assertIn("1 para mirar de 2", avisos.texto_demorados(filas))
 
 
 class TestPanel(unittest.TestCase):
@@ -185,7 +185,7 @@ class TestDocumentos(unittest.TestCase):
 
         import docx
 
-        from burocracia_cero import documentos
+        from abogadomateocano import documentos
         with tempfile.TemporaryDirectory() as tmp:
             a, b = os.path.join(tmp, "a.docx"), os.path.join(tmp, "b.docx")
             for ruta, precio in ((a, "$ 100,00"), (b, "$ 900,00")):

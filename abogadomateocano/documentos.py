@@ -1,6 +1,6 @@
 """Comparar dos versiones de un documento y limpiarlo antes de enviarlo.
 
-Comparar sirve para detectar el "doble contrato": dos versiones del mismo
+Comparar muestra qué cambió entre dos versiones del mismo documento.
 contrato en el expediente con cláusulas distintas.
 Limpiar borra autor, comentarios de propiedades y datos ocultos del archivo.
 """
@@ -59,7 +59,7 @@ def informe_html(ruta_a, ruta_b, cambios):
         f"<h1>Comparación de versiones</h1><p>{len(cambios)} diferencias entre "
         f"<b>{html.escape(os.path.basename(ruta_a))}</b> y <b>{html.escape(os.path.basename(ruta_b))}</b>.</p>"
         "<table><tr><th>Qué</th><th>Versión 1</th><th>Versión 2</th></tr>" + "".join(filas) +
-        "</table><p>Burocracia Cero, creado por el Dr. Mateo Cano.</p></html>"
+        "</table><p>abogadomateocano, creado por el Dr. Mateo Cano.</p></html>"
     )
 
 
@@ -100,7 +100,8 @@ def _quitar_partes_docx(ruta):
     import zipfile
     fuera = ("word/comments.xml", "word/commentsExtended.xml", "word/commentsIds.xml",
              "word/people.xml", "docProps/custom.xml")
-    tmp = tempfile.mktemp(suffix=".docx")
+    fd, tmp = tempfile.mkstemp(suffix=".docx")
+    os.close(fd)
     with zipfile.ZipFile(ruta) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
             if item.filename in fuera:

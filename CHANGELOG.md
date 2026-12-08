@@ -1,9 +1,22 @@
 # Cambios
 
+## 0.4.0 (diciembre de 2026)
+
+- Nuevo nombre: abogadomateocano (abogadomateocano.com). Textos más neutrales.
+- Muchos documentos desde una planilla Excel o CSV: una fila = un documento. Planilla vacía por receta.
+- Plantillas nuevas: adenda e inicio de expediente.
+- Plazos en días hábiles con feriados nacionales (librería libre holidays) y asuetos propios de la oficina.
+- Buscar en el expediente con página, sin IA ni internet, e índice de todo el expediente en planilla.
+- Lenguaje claro: oraciones largas, expresiones con forma más simple e índice de lectura.
+- Tapar datos personales (DNI, CUIT, CBU, correos, teléfonos, domicilios y nombres) con tabla privada para volver atrás. La IA externa usa el mismo tapado.
+- Uso desde el celular con un bot propio de Telegram que solo responde a su dueño.
+- Conexión con IA de escritorio por MCP, limitada a carpetas permitidas.
+- Controles de seguridad automáticos (bandit, pip-audit, Dependabot). Plantillas con autor Dr. Mateo Cano.
+
 ## 0.3.0 (diciembre de 2026)
 
 - Más fácil: el instalador de Windows instala Python si falta y crea un acceso directo en el Escritorio. Letra y botones más grandes. Pestaña de Ayuda.
-- Comparar dos versiones de un documento (rojo y verde), para detectar el doble contrato.
+- Comparar dos versiones de un documento (rojo y verde), para ver qué cambió entre versiones.
 - Limpiar Word y PDF antes de enviar (autor, comentarios, datos ocultos).
 - 20 alertas nuevas de cláusulas riesgosas para el Estado, cotejadas entre cuatro fuentes: indemnidad a favor del contratista, renuncia a prerrogativas, mínimos garantizados, aprobación tácita, lucro cesante, cesión libre, preferencia, datos de compradores, uso del escudo oficial y más.
 - Panel más seguro: clave por sesión en cada pedido, control de Origin y Sec-Fetch-Site, límite de archivos y descargas encerradas en su carpeta.
@@ -14,7 +27,7 @@
 - App en el navegador (`panel`): armar, revisar contratos, bandeja, pases e IA en pestañas. Solo atiende en la propia PC.
 - IA opcional a elección: local (Ollama, LM Studio), OpenRouter, OpenAI, Anthropic, Gemini o servidor propio, configurada en `.env`. Tapa CUIT, DNI, CBU, correos y expedientes antes de enviar afuera.
 - Campos de receta con `ia:` para completar lo que la búsqueda no encuentra.
-- Avisos por Telegram de expedientes demorados.
+- Avisos por Telegram con el resumen de la bandeja.
 - Controles nuevos: día de la semana contra fecha, horarios después de medianoche, CBU, una parte con varios nombres, figuras jurídicas mezcladas, remisiones a cláusulas inexistentes, anexos citados, párrafos repetidos, años distintos, cuotas que no suman el total, citas nacionales en organismos locales y nombres desactualizados.
 - Control de contratos ampliado: concesión de espacios, contratación directa, legítimo abono, rescisión, ticketing y patrocinio; alertas de título ejecutivo, mora automática, moneda extranjera, confidencialidad, pago en especie y seguros mal armados.
 - Guía de lecciones de expedientes reales (docs/LECCIONES.md).

@@ -1,4 +1,4 @@
-# Cómo enseñarle a Burocracia Cero el trabajo de tu oficina
+# Cómo enseñarle a abogadomateocano el trabajo de tu oficina
 
 No hace falta programar. Hay dos caminos.
 
@@ -9,7 +9,7 @@ No hace falta programar. Hay dos caminos.
 3. Corré:
 
 ```
-python -m burocracia_cero ensenar copia.docx --cambia "NOMBRE QUE CAMBIA=interesado" --cambia "20-00000000-0=cuit" --cambia "$ 10.000,00=monto" --nombre "Mi documento"
+python -m abogadomateocano ensenar copia.docx --cambia "NOMBRE QUE CAMBIA=interesado" --cambia "20-00000000-0=cuit" --cambia "$ 10.000,00=monto" --nombre "Mi documento"
 ```
 
 4. Se crean dos archivos en `mis_recetas/`: la plantilla (.docx) con los campos `{{ interesado }}`, `{{ cuit }}`, `{{ monto }}`, y la receta (.yaml) con un esqueleto. Abrí la receta y completá dónde se busca cada dato.

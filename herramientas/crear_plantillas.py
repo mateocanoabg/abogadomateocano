@@ -27,8 +27,9 @@ def nuevo():
         s.top_margin = Cm(2.5)
         s.bottom_margin = Cm(2.5)
     cp = d.core_properties
-    cp.author = ""
-    cp.last_modified_by = ""
+    cp.author = "Dr. Mateo Cano"
+    cp.last_modified_by = "Dr. Mateo Cano"
+    cp.comments = "Plantilla libre de abogadomateocano (abogadomateocano.com)"
     return d
 
 
@@ -183,8 +184,44 @@ def acta_recepcion():
     guardar(d, "acta_recepcion.docx")
 
 
+def adenda():
+    d = nuevo()
+    p(d, "ADENDA N° {{ numero_adenda }} AL {{ contrato_original }}", negrita=True, centro=True)
+    p(d, "En la ciudad de {{ lugar }}, a los {{ fecha }}, entre {{ organismo }}, representado en este acto por "
+         "{{ autoridad }}, en su carácter de {{ cargo_autoridad }}, conforme {{ norma_competencia }}, y "
+         "{{ interesado }}, CUIT {{ cuit }}, acuerdan celebrar la presente adenda, sujeta a lo siguiente:")
+    p(d, "ANTECEDENTES. Las partes firmaron el {{ contrato_original }} el {{ fecha_contrato_original }}, "
+         "tramitado por el expediente {{ expediente }}. {{ motivo }}.")
+    p(d, "PRIMERA. MODIFICACIÓN. Se modifica la cláusula {{ clausula_modificada }}, que queda redactada así: "
+         "\"{{ texto_nuevo }}\".")
+    p(d, "SEGUNDA. MONTO. {{ efecto_monto }}")
+    p(d, "TERCERA. PLAZO. {{ efecto_plazo }}")
+    p(d, "CUARTA. VIGENCIA DEL RESTO. Todas las demás cláusulas del contrato original siguen vigentes en cuanto "
+         "no se opongan a la presente.")
+    p(d, "QUINTA. VIGENCIA DE LA ADENDA. Esta adenda rige desde {{ vigencia }}.")
+    p(d, "En prueba de conformidad se firman dos (2) ejemplares de un mismo tenor y a un solo efecto.")
+    guardar(d, "adenda.docx")
+
+
+def inicio_expediente():
+    d = nuevo()
+    p(d, "{{ lugar }}, {{ fecha }}", derecha=True)
+    p(d, "A {{ destinatario }}", negrita=True)
+    p(d, "S / D", negrita=True)
+    p(d, "Ref.: Solicitud de inicio de expediente - {{ tema }}")
+    p(d, "Me dirijo a usted a fin de solicitar el inicio del trámite correspondiente a {{ tema }}.")
+    p(d, "Solicitante: {{ solicitante }}, CUIT/CUIL {{ cuit }}.")
+    p(d, "Área que impulsa: {{ area }}.")
+    p(d, "Motivo y necesidad: {{ motivo }}.")
+    p(d, "Monto estimado: {{ monto_letras }} ({{ monto_formateado }}).")
+    p(d, "Documentación que se acompaña:", negrita=True)
+    p(d, "{{ documentacion }}")
+    p(d, "Sin otro particular, la saludo atentamente.")
+    guardar(d, "inicio_expediente.docx")
+
+
 if __name__ == "__main__":
     for f in (proyecto_resolucion, dictamen_juridico, providencia_pase, nota,
-              contrato_locacion_servicios, acta_recepcion):
+              contrato_locacion_servicios, acta_recepcion, adenda, inicio_expediente):
         f()
         print("ok", f.__name__)

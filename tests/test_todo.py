@@ -9,8 +9,8 @@ import unittest
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, RAIZ)
 
-from burocracia_cero.recetas import NO_RECETAS  # noqa: E402
-from burocracia_cero import armar, bitacora, contratos, ensenar, pases, patrones, textos, validar  # noqa: E402
+from abogadomateocano.recetas import NO_RECETAS  # noqa: E402
+from abogadomateocano import armar, bitacora, contratos, ensenar, pases, patrones, textos, validar  # noqa: E402
 
 EJ = os.path.join(RAIZ, "ejemplos")
 

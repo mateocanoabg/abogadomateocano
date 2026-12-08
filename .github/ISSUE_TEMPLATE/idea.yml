@@ -9,7 +9,7 @@ body:
     validations: {required: true}
   - type: textarea
     attributes:
-      label: ¿Qué te gustaría que haga Burocracia Cero?
+      label: ¿Qué te gustaría que haga abogadomateocano?
   - type: input
     attributes:
       label: Provincia, municipio u organismo (opcional)

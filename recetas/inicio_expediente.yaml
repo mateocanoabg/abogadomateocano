@@ -1,0 +1,18 @@
+nombre: Nota de inicio de expediente
+descripcion: Pedido para iniciar un trámite con motivo, monto estimado y documentación que se acompaña.
+documentos:
+  - plantilla: ../plantillas/inicio_expediente.docx
+    salida: "Inicio {tema}.docx"
+campos:
+  destinatario: {pregunta: A quién va dirigida (cargo o área), obligatorio: true}
+  tema: {pregunta: Tema del trámite, obligatorio: true}
+  solicitante: {pregunta: Solicitante o proveedor, obligatorio: true}
+  cuit: {pregunta: CUIT o CUIL, buscar: cuit, control: cuit, tildes: false}
+  area: {pregunta: Área que impulsa, obligatorio: true}
+  motivo: {pregunta: Motivo y necesidad, obligatorio: true}
+  monto: {pregunta: Monto estimado, buscar: monto, control: monto, tildes: false}
+  monto_letras: {calcular: "en_letras:monto"}
+  monto_formateado: {calcular: "monto_formateado:monto"}
+  documentacion: {pregunta: Documentación que se acompaña, fijo: "Presupuesto, constancia de inscripción y nota del área."}
+  lugar: {pregunta: Ciudad, obligatorio: true}
+  fecha: {calcular: hoy_largo}

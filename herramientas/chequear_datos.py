@@ -11,7 +11,7 @@ import sys
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, RAIZ)
 
-from burocracia_cero import validar  # noqa: E402
+from abogadomateocano import validar  # noqa: E402
 
 PERMITIDOS_CUIT = {"30712345671", "20123456786", "20000000000", "27999999994"}
 EXPEDIENTE_FICTICIO = re.compile(r"-(EJEMPLO|XXX|ABCD|PRUEBA)\b")

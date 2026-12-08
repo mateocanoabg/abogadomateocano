@@ -1,10 +1,10 @@
-"""Uso por consola: python -m burocracia_cero <comando> ...
+"""Uso por consola: python -m abogadomateocano <comando> ...
 
 Comandos:
   armar      arma los documentos de una receta con los PDF del expediente
   revisar    controla un Word o PDF ya escrito (propio o ajeno)
   contrato   controla un contrato: cláusulas que faltan y cláusulas peligrosas
-  bandeja    registra la bandeja pegada y muestra lo demorado
+  bandeja    registra la bandeja pegada y muestra lo que lleva más días
   correos    lee avisos del GDE desde tu correo (solo lectura)
   pase       arma un texto de pase para copiar
   ensenar    convierte un Word viejo en plantilla y crea su receta
@@ -13,6 +13,14 @@ Comandos:
   limpiar    saca autor, comentarios y datos ocultos de un Word o PDF
   ia         prueba la IA configurada o resume un expediente
   ventana    abre la ventana simple (sin navegador)
+  lote       arma un documento por cada fila de una planilla (Excel o CSV)
+  plazo      calcula el vencimiento de un plazo en días hábiles
+  preguntar  busca en el expediente dónde dice algo (con página), sin IA
+  indice     arma el índice del expediente: qué hay en cada página
+  claro      sugerencias de lenguaje claro para un documento
+  tapar      tapa datos personales antes de publicar o compartir
+  bot        usar la herramienta desde el celular por Telegram
+  mcp        conectar la herramienta con una IA de escritorio (MCP)
 """
 
 import argparse
@@ -21,12 +29,13 @@ import os
 import sys
 
 from . import FIRMA, __version__, armar as _armar, avisos, documentos, bitacora, contratos, ensenar, extraer, ia, pases, validar
+from . import anonimizar, claridad, indice, lote, plazos, preguntar
 
 BANNER = f"""
   ==========================================================
-    BUROCRACIA CERO {__version__}
+    ABOGADOMATEOCANO {__version__}
     Creado por el Dr. Mateo Cano, abogado (Catamarca)
-    Libre y gratis para todo el Estado argentino
+    Libre y gratis - abogadomateocano.com
   ==========================================================
 """
 
@@ -58,7 +67,7 @@ def _ruta_pases():
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="burocracia_cero", description=BANNER,
+    p = argparse.ArgumentParser(prog="abogadomateocano", description=BANNER,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--version", action="version", version=FIRMA)
     sub = p.add_subparsers(dest="comando")
@@ -81,10 +90,10 @@ def main(argv=None):
 
     b = sub.add_parser("bandeja", help="registrar la bandeja pegada (o desde un .txt)")
     b.add_argument("--archivo", help="txt con la bandeja copiada; sin esto, se lee lo que pegues")
-    b.add_argument("--dias", type=int, default=5, help="días para marcar como demorado")
+    b.add_argument("--dias", type=int, default=5, help="días desde los que se marca para mirar")
     b.add_argument("--csv", help="exportar el historial a este .csv")
     b.add_argument("--db", help="ruta de la bitácora (por defecto en tu carpeta de usuario)")
-    b.add_argument("--avisar", action="store_true", help="enviar los demorados por Telegram")
+    b.add_argument("--avisar", action="store_true", help="enviar el resumen por Telegram")
 
     c = sub.add_parser("correos", help="leer avisos del GDE de tu correo (solo lectura)")
     c.add_argument("--servidor", required=True)
@@ -118,7 +127,34 @@ def main(argv=None):
     i = sub.add_parser("ia", help="probar la IA o resumir un expediente")
     i.add_argument("archivos", nargs="*", help="sin archivos, solo prueba la conexión")
 
+    lo = sub.add_parser("lote", help="un documento por fila de una planilla")
+    lo.add_argument("receta")
+    lo.add_argument("planilla", nargs="?", help=".xlsx o .csv con una columna por dato")
+    lo.add_argument("--vacia", help="crear la planilla vacía de la receta en este archivo (.xlsx o .csv)")
+    lo.add_argument("--salida", default="salida_lote")
+    lo.add_argument("--autor", default="")
+    pl = sub.add_parser("plazo", help="vencimiento en días hábiles")
+    pl.add_argument("fecha", help="fecha de notificación DD/MM/AAAA")
+    pl.add_argument("dias", type=int)
+    pr = sub.add_parser("preguntar", help="dónde dice algo en el expediente")
+    pr.add_argument("pregunta")
+    pr.add_argument("archivos", nargs="+")
+    pr.add_argument("-n", type=int, default=5)
+    ix = sub.add_parser("indice", help="índice del expediente")
+    ix.add_argument("archivos", nargs="+")
+    ix.add_argument("--csv", default="indice_expediente.csv")
+    cl = sub.add_parser("claro", help="lenguaje claro")
+    cl.add_argument("archivos", nargs="+")
+    tp = sub.add_parser("tapar", help="tapar datos personales")
+    tp.add_argument("archivos", nargs="+")
+    tp.add_argument("--salida", default="tapados")
+    sub.add_parser("bot", help="usar desde el celular por Telegram")
+    sub.add_parser("mcp", help="servidor MCP para una IA de escritorio")
+
     args = p.parse_args(argv)
+    if args.comando == "mcp":  # por MCP la salida estándar es del protocolo: nada de carteles
+        from .mcp_servidor import main as mcp_main
+        return mcp_main()
     print(BANNER)
 
     if args.comando == "armar":
@@ -162,13 +198,13 @@ def main(argv=None):
               f"Salieron: {len(res['salieron'])}.")
         filas = bitacora.informe(args.db, args.dias)
         for f in filas:
-            marca = "DEMORADO " if f["demorado"] else ""
+            marca = "PARA MIRAR " if f["demorado"] else ""
             print(f"  {marca}{f['expediente']}: {f['dias']} días (desde {f['desde']})")
         if args.avisar:
             avisos.enviar(avisos.texto_demorados(filas))
             print("Aviso enviado por Telegram.")
     elif args.comando == "correos":
-        clave = os.environ.get("BC_CLAVE_CORREO")
+        clave = os.environ.get("AMC_CLAVE_CORREO")
         if not clave:
             import getpass
             clave = getpass.getpass("Contraseña de aplicación del correo: ")
@@ -216,6 +252,39 @@ def main(argv=None):
             print(ia.preguntar("Respondé solo: funcionando"))
         else:
             print(ia.resumir_expediente("\n".join(p.texto for p in extraer.leer_varios(args.archivos))))
+    elif args.comando == "lote":
+        if args.vacia:
+            print("Planilla vacía:", lote.planilla_vacia(args.receta, args.vacia))
+            print("Completá una fila por documento (la segunda fila es ayuda: podés borrarla).")
+            return 0
+        if not args.planilla:
+            print("Falta la planilla. Para crearla: lote <receta> --vacia planilla.xlsx")
+            return 1
+        res, resumen = lote.armar_lote(args.receta, args.planilla, args.salida, args.autor)
+        for r in res:
+            print(f"  fila {r['fila']}: {', '.join(r['documentos']) or 'sin documentos'} ({len(r['alertas'])} alertas)")
+        print("Resumen:", resumen)
+    elif args.comando == "plazo":
+        print(plazos.informe(plazos.leer_fecha(args.fecha), args.dias))
+    elif args.comando == "preguntar":
+        print(preguntar.informe(preguntar.preguntar(args.archivos, args.pregunta, args.n), args.pregunta))
+    elif args.comando == "indice":
+        filas = indice.filas(args.archivos)
+        print(indice.resumen(filas))
+        print("Planilla:", indice.guardar_csv(filas, args.csv))
+    elif args.comando == "claro":
+        for ruta in args.archivos:
+            print(f"== {os.path.basename(ruta)}")
+            print(claridad.informe(claridad.revisar("\n".join(pg.texto for pg in extraer.leer(ruta)))))
+    elif args.comando == "tapar":
+        for ruta in args.archivos:
+            destino, tabla, n = anonimizar.anonimizar_archivo(ruta, args.salida)
+            print(f"{os.path.basename(ruta)}: {n} datos tapados. Archivo: {destino}")
+            print(f"  Tabla privada (NO compartir): {tabla}")
+        print("Revisá el resultado antes de publicar: es una ayuda, no una garantía.")
+    elif args.comando == "bot":
+        from .bot import main as bot_main
+        return bot_main()
     elif args.comando == "ventana":
         from .ventana import abrir
         abrir()

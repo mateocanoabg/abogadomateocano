@@ -1,0 +1,24 @@
+nombre: Adenda a un contrato
+descripcion: Modifica una cláusula, el monto o el plazo de un contrato ya firmado. El resto sigue igual.
+documentos:
+  - plantilla: ../plantillas/adenda.docx
+    salida: "Adenda {numero_adenda} {interesado}.docx"
+campos:
+  numero_adenda: {pregunta: Número de adenda (1, 2...), obligatorio: true}
+  contrato_original: {pregunta: Contrato que se modifica (por ejemplo "Contrato de locación de servicios"), obligatorio: true}
+  fecha_contrato_original: {pregunta: Fecha del contrato original, control: fecha, obligatorio: true}
+  expediente: {pregunta: Expediente, buscar: expediente_gde, control: expediente, tildes: false}
+  organismo: {pregunta: Organismo, obligatorio: true}
+  autoridad: {pregunta: Nombre de quien firma por el organismo, obligatorio: true}
+  cargo_autoridad: {pregunta: Cargo de quien firma, obligatorio: true}
+  norma_competencia: {pregunta: Norma que lo faculta a firmar, obligatorio: true}
+  interesado: {pregunta: Contraparte (nombre o razón social), obligatorio: true}
+  cuit: {pregunta: CUIT de la contraparte, buscar: cuit, control: cuit, obligatorio: true, tildes: false}
+  motivo: {pregunta: Por qué se modifica, obligatorio: true}
+  clausula_modificada: {pregunta: Cláusula que cambia (número y título), obligatorio: true}
+  texto_nuevo: {pregunta: Texto nuevo de esa cláusula, obligatorio: true}
+  efecto_monto: {pregunta: Qué pasa con el monto, fijo: "El monto del contrato no se modifica."}
+  efecto_plazo: {pregunta: Qué pasa con el plazo, fijo: "El plazo del contrato no se modifica."}
+  vigencia: {pregunta: Desde cuándo rige, fijo: "su firma"}
+  lugar: {pregunta: Ciudad, obligatorio: true}
+  fecha: {calcular: hoy_largo}

@@ -21,7 +21,7 @@ import sqlite3
 
 from . import patrones
 
-RUTA_POR_DEFECTO = os.path.join(os.path.expanduser("~"), "BurocraciaCero", "bitacora.db")
+RUTA_POR_DEFECTO = os.path.join(os.path.expanduser("~"), "abogadomateocano", "bitacora.db")
 
 
 def _conectar(ruta=None):
