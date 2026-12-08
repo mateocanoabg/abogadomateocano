@@ -42,13 +42,12 @@ pre{white-space:pre-wrap;background:#f1f7f9;padding:10px 12px;border-radius:12px
 </style></head><body>
 <header><div class="av">AM</div><div class="tit"><b>Asistente abogadomateocano</b><span id="estado"><i class="punto"></i><em id="estado_t" style="font-style:normal">Preparando el programa…</em></span></div><a class="pc" href="https://github.com/mateocanoabg/abogadomateocano">Versión de PC</a></header>
 <div id="msgs">
-<div class="m nota">Gratis. Lo que escribís o adjuntás se procesa en tu navegador y no se envía a ningún servidor.</div>
+<div class="m nota">Gratis. Lo que escribís o adjuntás no sale de tu equipo. Ayuda a controlar, no reemplaza la lectura de quien firma.</div>
 <div class="m bot"><p><b>Hola.</b> Escribime o hablame lo que necesitás, o adjuntá un Word. Mirá un ejemplo:</p></div>
 <div class="m yo">¿Cuándo vence un plazo de 10 días hábiles si me notificaron el 04/12/2026?</div>
 <div class="m bot">{{PLAZO}}<p style="margin-top:8px">Probá con tus datos: escribí abajo, adjuntá un Word o tocá el micrófono.</p></div>
 </div>
 <div id="sug"></div>
-<div id="info">Ayuda a controlar, no reemplaza la lectura de quien firma.</div>
 <div id="barra">
 <button class="ib" id="clip" aria-label="Adjuntar un Word o texto" title="Adjuntar"><svg viewBox="0 0 24 24"><path d="M21 12l-8.5 8.5a5.5 5.5 0 01-8-8L13 4a3.7 3.7 0 015.2 5.2L9.7 17.7a1.8 1.8 0 01-2.6-2.6L15 7"/></svg></button>
 <input type="file" id="arch" accept=".docx,.txt,.pdf" hidden>
@@ -58,6 +57,7 @@ pre{white-space:pre-wrap;background:#f1f7f9;padding:10px 12px;border-radius:12px
 </div>
 <script>
 const $=i=>document.getElementById(i);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm=t=>t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 /* ---------- motor (Python en el navegador) ---------- */
@@ -88,10 +88,11 @@ function burbuja(cls,html){const d=document.createElement("div");d.className="m 
 const bot=h=>burbuja("bot",h), yo=h=>burbuja("yo",h);
 function irPC(txt){return `<p>${esc(txt)}</p><a class="irpc" href="https://github.com/mateocanoabg/abogadomateocano">Descargar la versión de PC (gratis)</a>`}
 function sugerir(l){const s=$("sug");s.innerHTML="";l.forEach(([t,f])=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;s.appendChild(b)})}
-const SUG0=()=>sugerir([["Contar un plazo",()=>poner("Cuántos días me quedan si me notificaron el ")],["Controlar un CUIT o CBU",()=>poner("Controlá el CUIT ")],["Revisar un Word",()=>$("arch").click()],["Tapar datos personales",()=>poner("Tapá los datos de este texto: ")],["¿Qué más hace?",()=>procesar("qué más hace")]]);
-function poner(t){$("t").value=t;crecer();$("t").focus()}
+const SUG0=()=>sugerir([["Contar un plazo",()=>{yo("Contar un plazo");pend={i:"plazo",f:null,d:null};pedirPlazo()}],["Revisar un Word",()=>$("arch").click()],["Controlar un CUIT",()=>{yo("Controlar un CUIT");bot("<p>Escribí o dictá el número.</p>");$("t").focus()}],["Más",()=>{yo("¿Qué más hace?");ayuda()}]]);
+function poner(t){$("t").value=t;crecer();botones();$("t").focus()}
 function crecer(){const t=$("t");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,130)+"px"}
-$("t").addEventListener("input",crecer);
+function botones(){const v=$("t").value.trim().length>0;$("env").style.display=(v||!SR)?"flex":"none";$("mic").style.display=(v||!SR)?"none":"flex"}
+$("t").addEventListener("input",()=>{crecer();botones()});
 $("t").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();enviar()}});
 $("env").onclick=enviar;$("clip").onclick=()=>$("arch").click();
 let adjunto=null,pend=null,ultimoTexto="";
@@ -102,7 +103,7 @@ $("arch").addEventListener("change",async e=>{const f=e.target.files[0];e.target
  let txt;if(/\.docx$/i.test(f.name)){py.globals.set("_b",new Uint8Array(await f.arrayBuffer()));txt=py.runPython("glue.docx_texto(_b.to_py())")}else txt=await f.text();
  esp();ultimoTexto=txt.slice(0,200000);adjunto=f.name;revisarTexto(ultimoTexto);});
 function escribiendo(){const d=bot('<div class="escribe"><i></i><i></i><i></i></div>');return()=>d.remove()}
-async function enviar(){const t=$("t").value.trim();if(!t)return;$("t").value="";crecer();yo(esc(t).replace(/\n/g,"<br>"));await procesar(t)}
+async function enviar(){const t=$("t").value.trim();if(!t)return;$("t").value="";crecer();botones();yo(esc(t).replace(/\n/g,"<br>"));await procesar(t)}
 /* ---------- entender lo que piden ---------- */
 const MES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
 const p2=n=>String(n).padStart(2,"0");
@@ -135,10 +136,12 @@ async function procesar(t){
  if(/(revisa|revisar|controla|controlar|errores|chequea|mira|verifica)/.test(a)&&t.length<60){if(ultimoTexto)return revisarTexto(ultimoTexto);
   return bot("<p>Adjuntá un Word con el clip o pegá el texto y lo reviso.</p>")}
  bot("<p>No te entendí del todo. Probá, por ejemplo:</p><p>• \"Plazo de 10 días hábiles desde el 04/12/2026\"<br>• \"Controlá el CUIT 30-71234567-2\"<br>• Adjuntá un Word para revisarlo</p>");SUG0()}
-function pedirPlazo(){if(!pend.f)return bot("<p>¿Qué fecha te notificaron? (por ejemplo 04/12/2026)</p>");return bot("<p>¿De cuántos días hábiles es el plazo?</p>")}
+function fHoy(off){const d=new Date(Date.now()-off*864e5);return `${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`}
+function pedirPlazo(){if(!pend.f){sugerir([["Hoy",()=>{yo("Hoy");procesar(fHoy(0))}],["Ayer",()=>{yo("Ayer");procesar(fHoy(1))}]]);return bot("<p>¿Qué día te notificaron? Tocá una opción o escribí la fecha.</p>")}
+ sugerir([3,5,10,15,30].map(n=>[n+" días",()=>{yo(n+" días");procesar(String(n))}]));return bot("<p>¿De cuántos días hábiles es el plazo?</p>")}
 async function usar(f){const e=escribiendo();try{await motor();const r=await f();e();return r}catch(x){e();bot("<p>No pude hacerlo en este navegador. La versión de PC sí.</p>");throw x}}
 async function plazo(f,d){const r=await usar(()=>J(glue.plazo(f,d)));if(r.error)return bot(`<p class="a">${esc(r.error)}</p>`);bot(vPlazo(r.texto));
- sugerir([["Otro plazo",()=>poner("Plazo de 10 días hábiles desde el ")],["Controlar un CUIT",()=>poner("Controlá el CUIT ")],["Revisar un Word",()=>$("arch").click()]])}
+ SUG0()}
 async function dato(n){const r=await usar(()=>J(glue.dato(n.join(" "))));bot(vDato(r.lineas));SUG0()}
 async function revisarTexto(txt,tipo=""){const r=await usar(()=>J(glue.revisar(txt,tipo)));bot(vRev(r));
  sugerir([["Revisar cláusulas de contrato",()=>{yo("Revisar cláusulas de contrato");revisarTexto(txt,"general")}],["Tapar los datos personales",()=>{yo("Tapar los datos personales");tapar(txt)}]])}
@@ -146,13 +149,12 @@ async function tapar(txt){const r=await usar(()=>J(glue.tapar(txt)));const d=bot
  d.querySelector(".copiar").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(r.texto);e.target.textContent="Copiado"};SUG0()}
 function ayuda(){bot("<p>Acá puedo:</p><p>• Contar plazos con feriados<br>• Controlar CUIT, CUIL, CBU y DNI<br>• Revisar un Word o un texto (CUIT mal, huecos, fechas imposibles)<br>• Tapar datos personales</p>"+irPC("Para armar documentos desde un expediente, auditar, buscar en PDF y más, usá la versión de PC."));SUG0()}
 /* ---------- voz ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,avisoVoz=false;
-if(!SR)$("mic").style.display="none";
+let rec=null,avisoVoz=false;
 $("mic").onclick=()=>{if(rec){rec.stop();return}
  if(!avisoVoz){avisoVoz=true;burbuja("nota","El dictado lo procesa tu navegador (en Chrome, con el servicio de voz de Google). No dictes datos de clientes.")}
  rec=new SR();rec.lang="es-AR";rec.interimResults=true;rec.continuous=false;let fin="";
  rec.onstart=()=>$("mic").classList.add("grab");
  rec.onresult=e=>{let s="";for(const r of e.results)s+=r[0].transcript;fin=s;$("t").value=s;crecer()};
  rec.onerror=()=>{};rec.onend=()=>{$("mic").classList.remove("grab");rec=null;if(fin.trim())setTimeout(enviar,300)};rec.start()};
-SUG0();
+SUG0();botones();
 </script></body></html>
