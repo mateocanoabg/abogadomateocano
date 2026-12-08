@@ -122,6 +122,8 @@ def _sin_tildes(t):
 
 # ------------------------------------------------------------------ 1. vencimientos
 
+PLANILLA_EJEMPLO = 'contraparte,tipo,inicio,fin,renovacion,preaviso,responsable,monto\nProveedor Ficticio SA,Suministro,01/01/2025,31/12/2026,si,60,Compras,1200000\nInmobiliaria Modelo,Alquiler oficina,01/03/2024,28/02/2027,no,,Administración,850000\nSeguros Ejemplo,Póliza flota,15/01/2026,15/01/2027,si,30,Gerencia,3400000\nCliente Demo SRL,Servicios,01/06/2025,15/12/2026,no,,Comercial,5000000\nHabilitación municipal,Habilitación,01/01/2020,10/12/2026,no,,Legales,0\n'
+
 ORDEN_ESTADO = ("Vencido", "Aviso vencido", "Crítico", "Alerta", "Vigente", "Sin datos")
 
 

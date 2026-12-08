@@ -363,6 +363,22 @@ class Manejador(BaseHTTPRequestHandler):
                     raise ValueError("Cargá una planilla con columnas fecha y titulo, o un plazo")
                 utilidades.vencimientos_ics(eventos, os.path.join(salida, "vencimientos.ics"))
                 return self._json({"trabajo": tid, "generados": ["vencimientos.ics"], "texto": f"{len(eventos)} vencimientos."})
+            if self.path == "/api/vencimientos":
+                import datetime as _dt
+                from . import causas, empresa
+                if campos.get("ejemplo") == "1":
+                    destino = os.path.join(salida, "vencimientos_ejemplo.csv")
+                    with open(destino, "w", encoding="utf-8-sig", newline="") as f:
+                        f.write(empresa.PLANILLA_EJEMPLO)
+                    return self._json({"trabajo": tid, "generados": ["vencimientos_ejemplo.csv"]})
+                if not rutas:
+                    raise ValueError("Subí una planilla (.csv o .xlsx) con una fila por contrato")
+                filas = empresa.leer_varias(rutas, causas.leer_planilla) if len(rutas) > 1 else causas.leer_planilla(rutas[0])
+                hoy = plazos.leer_fecha(campos["hoy"]) if campos.get("hoy") else _dt.date.today()
+                res = empresa.vencimientos(filas, hoy=hoy)
+                empresa.guardar_vencimientos_csv(res, os.path.join(salida, "vencimientos_semaforo.csv"))
+                return self._json({"trabajo": tid, "generados": ["vencimientos_semaforo.csv"],
+                                   "texto": empresa.informe_vencimientos(res)})
             if self.path == "/api/norma":
                 from . import legislar
                 accion = campos.get("accion", "")
@@ -618,6 +634,11 @@ a{color:var(--azul);font-weight:700;text-decoration:underline}
 <label>Fundamentos (ley u ordenanza)</label><textarea id="p_fundamentos"></textarea>
 <button class="btn" onclick="proyecto()">Armar el proyecto</button><div id="res_proy"></div></section>
 
+<section id="empresas"><h2>Empresas: qué vence y cuándo avisar</h2>
+<p>Subí una planilla con una fila por contrato, alquiler, póliza o habilitación (columnas como contraparte, tipo, inicio, fin, renovacion, preaviso, responsable, monto). Te marca qué venció, qué es crítico y hasta qué día hay que avisar que no se renueva.</p>
+<label>Planilla (.csv o .xlsx)</label><input type="file" id="arch_venc" multiple accept=".csv,.xlsx">
+<button class="btn" onclick="vencimientos()">Armar semáforo</button> <button class="btn" onclick="plantillaVenc()">Bajar planilla de ejemplo</button>
+<div id="res_venc"></div></section>
 <section id="auditar"><h2>Auditar un expediente</h2>
 <p>Subí TODOS los archivos del expediente. Cruza los datos entre documentos: CUIT casi iguales, montos con ceros de más, montos totales distintos, fechas del año anterior, la ley anual de otro año, el mismo artículo con dos incisos, llamado mezclado con adjudicación, personería sin acreditar, constancias fiscales viejas y documentos que el trámite exige y no aparecen. Son indicios a verificar, con archivo y página.</p>
 <label>Tipo de trámite (opcional)</label><select id="tramite"></select><label>Año del trámite (vacío = el más frecuente)</label><input id="anio_aud" type="number">
@@ -661,7 +682,7 @@ a{color:var(--azul);font-weight:700;text-decoration:underline}
 <footer>abogadomateocano {{VERSION}} &middot; libre y gratis &middot; creado por el {{AUTOR}} &middot; <a href="https://{{WEB}}" target="_blank" rel="noopener">{{WEB}}</a><br>
 Ayuda a controlar, no reemplaza la lectura de quien firma.</footer>
 <script>
-const SEC={armar:"Armar",planilla:"Desde planilla",revisar:"Revisar contrato",plazos:"Plazos",buscar:"Buscar en el expediente",comparar:"Comparar versiones",limpiar:"Limpiar para enviar",bandeja:"Bandeja",pases:"Pases",claro:"Lenguaje claro",tapar:"Tapar datos",herramientas:"Herramientas",norma:"Leyes y decretos",auditar:"Auditar expediente",juicios:"Juicios",ia:"IA",ayuda:"Ayuda"};let EST={},ULT=null;
+const SEC={armar:"Armar",planilla:"Desde planilla",revisar:"Revisar contrato",plazos:"Plazos",buscar:"Buscar en el expediente",comparar:"Comparar versiones",limpiar:"Limpiar para enviar",bandeja:"Bandeja",pases:"Pases",claro:"Lenguaje claro",tapar:"Tapar datos",herramientas:"Herramientas",norma:"Leyes y decretos",auditar:"Auditar expediente",juicios:"Juicios",empresas:"Empresas",ia:"IA",ayuda:"Ayuda"};let EST={},ULT=null;
 const PRINC=["armar","revisar","plazos","buscar","limpiar","tapar"];
 const mas=document.getElementById("mas");
 for(const k in SEC){if(PRINC.includes(k))continue;const b=document.createElement("button");b.textContent=SEC[k];b.onclick=()=>ver(k);mas.appendChild(b)}
@@ -712,6 +733,8 @@ res_limpiar.innerHTML="<h3>Listos</h3>"+r.generados.map(g=>`<p><a href="/descarg
 async function resumir(){res_ia.textContent="Leyendo...";const r=await post("/api/resumir",archivos("arch_ia"));res_ia.textContent=r.resumen||r.error}
 function enlaces(r){return r.generados.map(g=>`<p><a href="/descargar/${r.trabajo}/${encodeURIComponent(g)}?t={{TOKEN}}">${esc(g)}</a></p>`).join("")}
 function error(div,r){if(r.error){div.innerHTML=`<p class="alerta">${esc(r.error)}</p>`;return true}return false}
+async function vencimientos(){const f=archivos("arch_venc");const r=await post("/api/vencimientos",f);if(!error(res_venc,r))res_venc.innerHTML=`<pre>${esc(r.texto)}</pre>`+enlaces(r)}
+async function plantillaVenc(){const f=new FormData();f.set("ejemplo","1");const r=await post("/api/vencimientos",f);if(!error(res_venc,r))res_venc.innerHTML=`<p>Planilla con datos ficticios. Cambiá las filas por las tuyas.</p>`+enlaces(r)}
 async function planillaVacia(){const f=new FormData();f.set("receta",receta_lote.value);const r=await post("/api/planilla_vacia",f);if(!error(res_lote,r))res_lote.innerHTML=enlaces(r)}
 async function armarLote(){const f=archivos("arch_lote");f.set("receta",receta_lote.value);res_lote.innerHTML="Armando...";const r=await post("/api/lote",f);
 if(error(res_lote,r))return;res_lote.innerHTML=`<h3>${r.filas.length} filas</h3>`+enlaces(r)+"<table>"+r.filas.map(x=>`<tr><td>Fila ${x.fila}</td><td>${esc(x.documentos.join(", "))}</td><td class="${x.alertas.length?"alerta":"ok"}">${x.alertas.length} alertas<div class="origen">${esc(x.alertas.slice(0,5).join(" | "))}</div></td></tr>`).join("")+"</table>"}

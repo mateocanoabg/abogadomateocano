@@ -1,6 +1,11 @@
 # Cambios
 
 
+## 0.11.1 (diciembre de 2026)
+- El panel y el chat incorporan el semáforo de vencimientos de empresas: sección "Empresas" en el panel (subir una planilla .csv o .xlsx, ver el informe y bajar el semáforo en .csv, con planilla de ejemplo de datos ficticios) y en el chat de la página de prueba (planilla .csv o ejemplo; se calcula en el navegador, no sube nada).
+- Planilla de ejemplo en ejemplos/vencimientos_ficticio.csv.
+
+
 ## 0.11.0 (diciembre de 2026)
 - Para empresas (pymes, medianas y grandes), docs/EMPRESAS.md: semáforo de vencimientos con fecha límite para avisar la no renovación (contratos, alquileres, pólizas, NDA, habilitaciones, documentación del personal; una o varias planillas, por unidad o sucursal), obligaciones recurrentes corridas a día hábil, ajuste de alquiler con el índice que cargue el usuario, control de poderes y facultades de firma, intereses por tramos con tasas propias, juicios y reclamos de la empresa, checklist de contrato contra la política de la empresa con nivel de firma, calendario societario con los plazos del estatuto, actas y libros, cobranzas por antigüedad con orden de cobro, intimaciones enviadas y recibidas, legajos de proveedores y contratistas (habilitado o bloqueado), matriz de aprobaciones y punto de pedido de stock. Quince comandos y cuatro herramientas MCP.
 - Ranking de precedentes dentro de una carpeta de fallos (comando precedentes, docs/PRECEDENTES.md): red de citas con peso por antigüedad, citas recibidas, fallos posteriores para controlar y citados que faltan. Idea inspirada en el análisis de redes de citas de JurisRank (I. A. Lerer); código propio, sin su servicio ni sus datos.

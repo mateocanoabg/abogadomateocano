@@ -50,7 +50,7 @@ pre{white-space:pre-wrap;background:#f1f7f9;padding:10px 12px;border-radius:12px
 <div id="sug"></div>
 <div id="barra">
 <button class="ib" id="clip" aria-label="Adjuntar un Word o texto" title="Adjuntar"><svg viewBox="0 0 24 24"><path d="M21 12l-8.5 8.5a5.5 5.5 0 01-8-8L13 4a3.7 3.7 0 015.2 5.2L9.7 17.7a1.8 1.8 0 01-2.6-2.6L15 7"/></svg></button>
-<input type="file" id="arch" accept=".docx,.txt,.pdf" hidden>
+<input type="file" id="arch" accept=".docx,.txt,.pdf,.csv" hidden>
 <textarea id="t" rows="1" placeholder="Escribí o hablá…" enterkeyhint="send"></textarea>
 <button class="ib" id="mic" aria-label="Hablar" title="Hablar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
 <button class="ib env" id="env" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg></button>
@@ -101,6 +101,7 @@ $("env").onclick=enviar;$("clip").onclick=()=>$("arch").click();
 let adjunto=null,pend=null,ultimoTexto="";
 $("arch").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  yo(`<span class="arch">${esc(f.name)}</span>`);
+ if(/\.csv$/i.test(f.name)&&!PC){const t0=await f.text();return vencimientos(t0)}
  if(!PC&&/\.pdf$/i.test(f.name)){bot(irPC("Los PDF los leo en la versión de PC (trabaja con expedientes completos, sin que nada salga de tu computadora). Acá probá con un Word (.docx) o pegá el texto."));return}
  const esp=escribiendo();try{await motor()}catch(_){esp();bot("<p>No pude preparar el programa en este navegador. Probá con otro.</p>");return}
  let txt;if(PC){const fd=new FormData();fd.set("accion","leer");fd.append("archivos",f);try{const r=await (await fetch("/api/chat",{method:"POST",headers:{"X-BC":TOKEN},body:fd})).json();if(r.error){esp();bot(`<p class="a">${esc(r.error)}</p>`);return}txt=r.texto}catch(_){esp();bot("<p>No pude leer el archivo.</p>");return}}
@@ -135,6 +136,8 @@ function comandoRegistro(a){
  if(/(ver|mostr\w*|dame) (el )?registro/.test(a)){const l=logLista();return bot(l.length?`<p>Lo que no entendí (${l.length}):</p><pre>${esc(l.join("\n"))}</pre>`:"<p>No hay nada guardado. Para activarlo decime <b>activar registro</b>.</p>")}
  return null}
 const INT=[
+ {id:"vencimientos",nombre:"Semáforo de vencimientos de contratos",pal:[[/semaforo|polizas?|renovacion automatica|contratos que vencen|vencimientos de (mis |los )?contratos|que (se )?vence en mis contratos/,5]],
+  run:()=>{if(PC)return bot(irPC("El semáforo de vencimientos está en la sección Empresas del panel.","empresas"));sugerir([["Probar con una planilla de ejemplo",()=>{yo("Probar con una planilla de ejemplo");vencimientos(EJ_VENC)}],["Adjuntar mi planilla (.csv)",()=>$("arch").click()]]);return bot("<p>Armo un semáforo con lo que vence: contratos, alquileres, pólizas, habilitaciones. Te marco la fecha límite para avisar que no renovás.</p><p>Necesito una planilla .csv con columnas como <b>contraparte, tipo, inicio, fin, renovacion, preaviso, responsable, monto</b>. Se procesa en tu navegador, no se sube a ningún lado.</p>")}},
  {id:"conectar",nombre:"Conectar mi IA",pal:[[/conect|\bmcp\b/,3],[/claude|chatgpt|\bgpt\b|grok|gemini|mi ia|otra ia/,2]],
   run:()=>bot("<p>Se conecta con tu IA de escritorio (Claude, Cursor y otras que aceptan MCP): ella usa el programa y vos le pedís en palabras.</p><p>En la PC corré <b>python -m abogadomateocano conectar</b> y te da la configuración lista.</p><p>ChatGPT, Grok y las apps del celular piden un servidor en internet: acá no se ofrece a propósito, por seguridad. Con ellas, usá este chat.</p>")},
  {id:"ayuda",nombre:"Qué puedo hacer",pal:[[/que (mas )?(haces|hace|podes|sabes|puedo)/,3],[/ayuda|opciones|funciones|para que sirve/,3]],run:()=>ayuda()},
@@ -152,7 +155,7 @@ const INT=[
   run:()=>ultimoTexto?revisarTexto(ultimoTexto):bot("<p>Adjuntá un Word con el clip o pegá el texto y lo reviso.</p>")},
 ];
 function puntuar(t){const a=norm(t);return INT.map(it=>{let s=0,neg=false;for(const [re,p] of it.pal){if(re.test(a)){if(NEG(re).test(a))neg=true;else s+=p}}
-  if(s&&BLOQ.test(a)&&!["plazo","dato"].includes(it.id))s-=5;if(s&&it.extra)s+=it.extra(t);return {it,s,neg}}).sort((x,y)=>y.s-x.s)}
+  if(s&&BLOQ.test(a)&&!["plazo","dato","vencimientos"].includes(it.id))s-=5;if(s&&it.extra)s+=it.extra(t);return {it,s,neg}}).sort((x,y)=>y.s-x.s)}
 async function procesar(t){
  const a=norm(t);
  if(pend&&pend.i=="plazo"){const f=fechasEn(t)[0],d=diasEn(t)||(/^\s*\d{1,3}\s*$/.test(t)?t.trim():null);if(f)pend.f=f;if(d)pend.d=d;
@@ -180,9 +183,13 @@ async function plazo(f,d){const r=await usar(async()=>J(await glue.plazo(f,d)));
 async function dato(n){const r=await usar(async()=>J(await glue.dato(n.join(" "))));bot(vDato(r.lineas));SUG0()}
 async function revisarTexto(txt,tipo=""){const r=await usar(async()=>J(await glue.revisar(txt,tipo)));bot(vRev(r));
  sugerir([["Revisar cláusulas de contrato",()=>{yo("Revisar cláusulas de contrato");revisarTexto(txt,"general")}],["Tapar los datos personales",()=>{yo("Tapar los datos personales");tapar(txt)}]])}
+const EJ_VENC="contraparte,tipo,inicio,fin,renovacion,preaviso,responsable,monto\nProveedor Ficticio SA,Suministro,01/01/2025,31/12/2026,si,60,Compras,1200000\nInmobiliaria Modelo,Alquiler oficina,01/03/2024,28/02/2027,no,,Administración,850000\nSeguros Ejemplo,Póliza flota,15/01/2026,15/01/2027,si,30,Gerencia,3400000\nCliente Demo SRL,Servicios,01/06/2025,15/12/2026,no,,Comercial,5000000\nHabilitación municipal,Habilitación,01/01/2020,10/12/2026,no,,Legales,0\n";
+async function vencimientos(txt){const r=await usar(async()=>J(await glue.vencimientos(txt,"")));if(r.error)return bot(`<p class="a">${esc(r.error)}</p>`);
+ bot(`<p>Datos ficticios o tuyos, se calcula acá mismo:</p><pre>${esc(r.texto)}</pre><button class="copiar">Copiar informe</button>`);
+ const d=msgs.lastElementChild;d.querySelector(".copiar").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(r.texto);e.target.textContent="Copiado"};SUG0()}
 async function tapar(txt){const r=await usar(async()=>J(await glue.tapar(txt)));const d=bot(`<p>Listo. Datos tapados:</p><pre>${esc(r.texto)}</pre><button class="copiar">Copiar texto</button>`);
  d.querySelector(".copiar").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(r.texto);e.target.textContent="Copiado"};SUG0()}
-function ayuda(){bot("<p>Acá puedo:</p><p>• Contar plazos con feriados<br>• Controlar CUIT, CUIL, CBU y DNI<br>• Revisar un Word o un texto (CUIT mal, huecos, fechas imposibles)<br>• Tapar datos personales</p>"+irPC(PC?"Para armar documentos, auditar y más, abrí el panel.":"Para armar documentos desde un expediente, auditar, buscar en PDF y más, usá la versión de PC."));SUG0()}
+function ayuda(){bot("<p>Acá puedo:</p><p>• Contar plazos con feriados<br>• Controlar CUIT, CUIL, CBU y DNI<br>• Revisar un Word o un texto (CUIT mal, huecos, fechas imposibles)<br>• Tapar datos personales<br>• Semáforo de vencimientos de contratos y pólizas (planilla .csv)</p>"+irPC(PC?"Para armar documentos, auditar y más, abrí el panel.":"Para armar documentos desde un expediente, auditar, buscar en PDF y más, usá la versión de PC."));SUG0()}
 /* ---------- voz ---------- */
 let rec=null,avisoVoz=false;
 $("mic").onclick=()=>{if(rec){rec.stop();return}
