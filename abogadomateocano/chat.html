@@ -127,6 +127,8 @@ async function procesar(t){
   if(pend.f&&pend.d){const x=pend;pend=null;return plazo(x.f,x.d)}
   if(!pend.f&&!pend.d&&!/plazo|vence|dias/.test(a)){pend=null}else return pedirPlazo()}
  if(/\b(hola|buenas|buen dia|buenos dias|hey)\b/.test(a)&&t.length<30){return bot("<p>Hola. Decime qué necesitás o tocá una opción de abajo.</p>")}
+ if(/(conectar|conecto|mcp|claude|chatgpt|gpt|grok|gemini|mi ia|otra ia)/.test(a)&&!/(plazo|vence|cuit|cbu|dni)/.test(a))
+  return bot("<p>Se conecta con tu IA de escritorio (Claude, Cursor y otras que aceptan MCP): ella usa el programa y vos le pedís en palabras.</p><p>En la PC corré <b>python -m abogadomateocano conectar</b> y te da la configuración lista.</p><p>ChatGPT, Grok y las apps del celular piden un servidor en internet: acá no se ofrece a propósito, por seguridad. Con ellas, usá este chat.</p>");
  if(/(que (mas )?(haces|hace|podes|sabes|puedo)|ayuda|opciones|funciones|para que sirve)/.test(a))return ayuda();
  if(/(armar|redactar|proyecto de resolucion|dictamen|auditar|auditoria|expediente|foliar|folio|separar|unir pdf|comparar|limpiar|metadatos|planilla|telegram|bot\b|word a pdf)/.test(a)&&!/(plazo|vence|cuit|cbu|dni)/.test(a))
   return bot(irPC(PC?"Eso se hace en el panel. Tocá el botón.":"Eso lo hace la versión de PC: arma documentos desde el expediente, audita, busca en PDF, folia, compara y limpia datos ocultos. Todo en tu computadora.",

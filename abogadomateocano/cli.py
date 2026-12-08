@@ -21,6 +21,7 @@ Comandos:
   tapar      tapa datos personales antes de publicar o compartir
   bot        usar la herramienta desde el celular por Telegram
   mcp        conectar la herramienta con una IA de escritorio (MCP)
+  conectar   muestra o escribe la configuración para tu IA (Claude, Cursor y otras)
   norma      leyes, decretos y ordenanzas: texto ordenado, cuadro comparativo, control y proyecto
   auditar    cruza los datos de todos los documentos de un expediente
   parte      parte del día: qué vence, qué está vencido y qué está quieto, desde una planilla
@@ -222,6 +223,8 @@ def main(argv=None):
     ap.add_argument("--quien", default="titular")
     sub.add_parser("bot", help="usar desde el celular por Telegram")
     sub.add_parser("mcp", help="servidor MCP para una IA de escritorio")
+    cn = sub.add_parser("conectar", help="configuración para conectar tu IA por MCP")
+    cn.add_argument("--escribir", choices=["claude", "cursor"], default="", help="sumarla al archivo de esa IA (guarda una copia)")
     no = sub.add_parser("norma", help="técnica legislativa: ordenar, comparar, controlar, proyecto, lista")
     no.add_argument("accion", choices=["ordenar", "comparar", "controlar", "proyecto", "lista"])
     no.add_argument("archivos", nargs="*", help="ordenar/comparar: vigente y modificatoria; controlar: el proyecto")
@@ -288,6 +291,14 @@ def main(argv=None):
     from . import opinion as _opinion
     _opinion.contar(args.comando)
 
+    if args.comando == "conectar":
+        from . import conectar
+        try:
+            print(conectar.correr(args.escribir))
+        except ValueError as e:
+            print(e)
+            return 1
+        return 0
     if args.comando == "diagnostico":
         from . import diagnostico
         texto = diagnostico.correr()

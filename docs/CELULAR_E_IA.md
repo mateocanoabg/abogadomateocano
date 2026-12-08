@@ -36,6 +36,12 @@ Cuidados que ya trae:
 
 MCP es el estándar abierto con el que una IA (Claude, ChatGPT de escritorio y otras) usa programas de tu PC. Con esto le decís a tu IA, por ejemplo, "armame la adenda N° 2 del contrato de sonido, cambia la cláusula de precio" y la IA usa esta herramienta, con sus controles.
 
+Más fácil: `pip install mcp` y después `python -m abogadomateocano conectar` (muestra la configuración lista) o `python -m abogadomateocano conectar --escribir claude` (la suma al archivo de Claude de escritorio, con copia de lo anterior; también sirve `cursor`). Claude Code: `claude mcp add abogadomateocano -- python -m abogadomateocano mcp`.
+
+ChatGPT, Grok y las apps del celular piden un servidor MCP en internet (con https). No se ofrece a propósito: el programa trabaja con archivos de tu PC y no se expone. Con esas IA usá el chat del panel o el bot de Telegram.
+
+A mano:
+
 1. `pip install mcp`
 2. En la configuración de tu IA de escritorio, sumá un servidor MCP con este comando:
 
