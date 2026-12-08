@@ -148,6 +148,7 @@ def main(argv=None):
     tp = sub.add_parser("tapar", help="tapar datos personales")
     tp.add_argument("archivos", nargs="+")
     tp.add_argument("--salida", default="tapados")
+    sub.add_parser("diagnostico", help="informe para pedir ayuda, sin datos personales")
     sub.add_parser("bot", help="usar desde el celular por Telegram")
     sub.add_parser("mcp", help="servidor MCP para una IA de escritorio")
 
@@ -157,6 +158,13 @@ def main(argv=None):
         return mcp_main()
     print(BANNER)
 
+    if args.comando == "diagnostico":
+        from . import diagnostico
+        texto = diagnostico.correr()
+        print(texto)
+        diagnostico.guardar(texto)
+        print("\nGuardado en la carpeta actual como diagnostico.txt")
+        return 0
     if args.comando == "armar":
         res = _armar.armar(args.receta, args.archivos, _leer_datos(args.datos), args.salida,
                            preguntar=_preguntar, autor=args.autor, usar_ocr=not args.sin_ocr)

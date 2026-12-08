@@ -33,6 +33,7 @@ Buena parte del trabajo con expedientes es pasar datos de un papel a otro: del P
 | **Textos de pase** | Pases frecuentes listos para copiar y pegar. |
 | **Enseñarle un documento nuevo** | Le das un Word viejo, le decís qué partes cambian y lo convierte en plantilla. Sin programar. |
 | **Desde el celular** | Con un bot propio de Telegram: plazos, revisar un archivo, armar desde una planilla. Solo te responde a vos. Ver [docs/CELULAR_E_IA.md](docs/CELULAR_E_IA.md). |
+| **Ayuda y mejoras** | Comando `diagnostico` para pedir ayuda sin datos personales, y cómo mejorar el programa con tu IA y devolver la mejora. Ver [docs/MANTENIMIENTO.md](docs/MANTENIMIENTO.md). |
 | **Pedírselo a una IA** | Se conecta por MCP con la IA de escritorio que uses: "armame la adenda con estos datos" y la IA usa el programa, con sus controles. |
 | **IA a elección (opcional)** | Una local y gratis en tu PC, o la de tu preferencia con tu clave. Antes de enviar afuera tapa los datos personales. Ver [docs/IA_Y_AVISOS.md](docs/IA_Y_AVISOS.md). |
 | **Lecciones de expedientes** | Los errores que más se repiten en contratos, convertidos en controles. Ver [docs/LECCIONES.md](docs/LECCIONES.md). |

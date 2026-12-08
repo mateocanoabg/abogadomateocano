@@ -7,6 +7,11 @@ body:
       label: ¿Qué hiciste y qué pasó?
       description: Copiá el mensaje de error si hubo. No pegues datos reales del expediente.
     validations: {required: true}
+  - type: textarea
+    attributes:
+      label: Informe de diagnóstico
+      description: "Escribí  python -m abogadomateocano diagnostico  y pegá acá el resultado. No lleva datos personales."
+    validations: {required: false}
   - type: input
     attributes:
       label: Versión (se ve con  python -m abogadomateocano --version)

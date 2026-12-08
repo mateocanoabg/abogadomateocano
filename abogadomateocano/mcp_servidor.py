@@ -141,6 +141,13 @@ def crear_servidor():
         """Devuelve el texto con DNI, CUIT, CBU, correos, teléfonos, domicilios y nombres tapados."""
         return anonimizar.tapar_texto(texto)[0]
 
+    @srv.tool()
+    def diagnostico() -> str:
+        """Informe de estado del programa (versión, librerías, pruebas con datos inventados), sin datos personales.
+        Sirve para pegarlo al pedir ayuda."""
+        from . import diagnostico as d
+        return d.correr()
+
     return srv
 
 

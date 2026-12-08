@@ -161,5 +161,25 @@ class TestMcpYBot(unittest.TestCase):
         self.assertIn("No entendí", b.responder("rm -rf /"))
 
 
+class TestDiagnostico(unittest.TestCase):
+    def test_informe_completo_y_sin_datos_personales(self):
+        from abogadomateocano import diagnostico
+        t = diagnostico.correr()
+        self.assertIn("PRUEBAS CON DATOS INVENTADOS", t)
+        self.assertNotIn(os.path.expanduser("~"), t)
+        self.assertNotIn(RAIZ, t)
+
+    def test_limpiar_saca_rutas(self):
+        from abogadomateocano import diagnostico
+        self.assertNotIn("Usuario", diagnostico.limpiar(r"falló C:\Users\Usuario\Desktop\x.docx"))
+        self.assertNotIn("/home/ana", diagnostico.limpiar("falló /home/ana/doc.pdf"))
+
+    def test_guardar(self):
+        from abogadomateocano import diagnostico
+        with tempfile.TemporaryDirectory() as d:
+            r = diagnostico.guardar("hola", d)
+            self.assertTrue(os.path.exists(r))
+
+
 if __name__ == "__main__":
     unittest.main()

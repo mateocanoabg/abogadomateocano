@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.4.1 (diciembre de 2026)
+
+- Comando "diagnostico" (y herramienta para la IA de escritorio): informe corto con versión, librerías y pruebas con datos inventados. No incluye documentos, datos personales ni rutas de la PC. Sirve para pedir ayuda.
+- Guía de mantenimiento: cómo mejorar el programa con tu IA, cómo devolver mejoras y cómo pedir ayuda.
+- Plantillas de ayuda de GitHub actualizadas para pegar el diagnóstico.
+
 ## 0.4.0 (diciembre de 2026)
 
 - Nuevo nombre: abogadomateocano (abogadomateocano.com). Textos más neutrales.
