@@ -418,25 +418,65 @@ PAGINA = r"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>abogadomateocano</title>
 <style>
-:root{--azul:#1f3a5f;--claro:#eef3f8;--rojo:#b3261e;--verde:#1e7b34}
-*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f6f7f9;color:#1d1d1f;font-size:18px}
-header{background:var(--azul);color:#fff;text-align:center;padding:22px 10px}
-header h1{margin:0;font-size:34px;letter-spacing:2px}header p{margin:6px 0 0;font-size:17px;opacity:.9}
-nav{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;background:#fff;padding:8px;border-bottom:1px solid #ddd}
-nav button{border:0;background:var(--claro);padding:12px 18px;border-radius:8px;cursor:pointer;font-size:17px}
-nav button.activo{background:var(--azul);color:#fff}
-main{max-width:980px;margin:18px auto;padding:0 12px}section{display:none;background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 3px #0001}
-section.activo{display:block}label{display:block;font-weight:600;margin:12px 0 4px}
-select,input,textarea{width:100%;padding:11px;border:1px solid #ccd;border-radius:8px;font-size:17px}
+:root{--azul:#0e4a57;--azul2:#176e80;--naranja:#b4531a;--claro:#d9ecf1;--durazno:#fbe3cf;--rojo:#b3261e;--verde:#1e7b34}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--claro);color:#12303a;font-size:18px;line-height:1.45}
+header{background:var(--azul);color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.marca{font-weight:900;font-size:26px;letter-spacing:1px;cursor:pointer}.marca span{color:#f4b48a}
+header p{margin:0;font-size:15px;opacity:.85}
+main{max-width:1020px;margin:22px auto;padding:0 14px}
+section{display:none;background:#fff;border-radius:22px;padding:26px;box-shadow:0 2px 8px #0e4a5722}section.activo{display:block}
+section#inicio{background:transparent;box-shadow:none;padding:0}
+h2{margin:6px 0 20px;font-size:34px;font-weight:900;text-transform:uppercase;line-height:1.1;color:var(--azul)}
+h2::after{content:"";display:block;width:84px;height:9px;border-radius:6px;background:var(--naranja);margin-top:12px}
+h3{color:var(--azul);margin:26px 0 8px;font-size:21px}
+.volver{border:0;background:var(--claro);color:var(--azul);font-weight:700;font-size:16px;padding:9px 16px;border-radius:999px;cursor:pointer;margin-bottom:14px}
+.hero{background:var(--azul);color:#fff;border-radius:26px;padding:34px 32px;margin-bottom:22px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-90px;top:-110px;width:330px;height:330px;border:9px solid var(--azul2);border-radius:50%}
+.pill{display:inline-block;background:var(--naranja);color:#fff;font-weight:800;font-size:15px;letter-spacing:.5px;padding:9px 16px;border-radius:12px;text-transform:uppercase}
+.hero h1{margin:16px 0 8px;font-size:48px;line-height:1.03;font-weight:900;text-transform:uppercase;max-width:700px;position:relative}
+.hero p{margin:0;font-size:21px;opacity:.95;position:relative}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tarjeta{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;background:#fff;border:0;border-radius:22px;padding:20px;text-align:left;cursor:pointer;font-family:inherit;color:#12303a;box-shadow:0 2px 8px #0e4a5722;transition:transform .12s}
+.tarjeta:hover{transform:translateY(-3px);box-shadow:0 8px 18px #0e4a5733}
+.ico{width:64px;height:64px;border-radius:16px;background:var(--azul);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.ico svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tarjeta b{display:block;font-size:22px;font-weight:900;text-transform:uppercase;color:var(--azul);line-height:1.1}
+.tarjeta span{display:block;margin-top:8px;font-size:17px}
+.tarjeta em{display:inline-block;margin-top:12px;background:var(--claro);color:var(--azul);font-style:normal;font-weight:800;font-size:14px;padding:5px 11px;border-radius:8px}
+.mas-t{margin:30px 0 10px;font-size:15px;letter-spacing:1px;color:var(--azul);text-transform:uppercase;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips button{border:0;background:#fff;color:var(--azul);font-weight:700;padding:11px 18px;border-radius:999px;cursor:pointer;font-size:16px;font-family:inherit;box-shadow:0 1px 4px #0e4a5722}
+.chips button:hover{background:var(--azul);color:#fff}
+.seguro{margin:26px 0 0;background:#fff;border-left:7px solid var(--azul2);border-radius:16px;padding:14px 18px;font-size:16px;color:var(--azul);font-weight:600}
+label{display:block;font-weight:800;margin:18px 0 6px;color:var(--azul)}
+select,input,textarea{width:100%;padding:13px;border:2px solid #c9dde3;border-radius:14px;font-size:17px;font-family:inherit;background:#fff}
+select:focus,input:focus,textarea:focus{outline:0;border-color:var(--azul2)}
+input[type=checkbox]{width:auto}input[type=file]{background:#f3f9fb;border-style:dashed}
 textarea{min-height:140px;font-family:Consolas,monospace}
-.btn{background:var(--azul);color:#fff;border:0;padding:14px 26px;border-radius:10px;font-size:19px;cursor:pointer;margin-top:16px}
-.alerta{color:var(--rojo)}.ok{color:var(--verde)}pre{white-space:pre-wrap;background:#f3f4f6;padding:12px;border-radius:8px}
-table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;padding:6px;vertical-align:top}td input{padding:6px}
-.origen{font-size:12px;color:#666}@media(max-width:600px){body{font-size:16px}nav button{padding:9px 10px;font-size:15px}header h1{font-size:24px}}footer{text-align:center;color:#666;font-size:13px;margin:24px}
+.btn{background:var(--azul);color:#fff;border:0;padding:16px 30px;border-radius:14px;font-size:19px;font-weight:800;cursor:pointer;margin-top:18px;font-family:inherit}
+.btn:hover{background:var(--azul2)}
+.alerta{color:var(--rojo)}.ok{color:var(--verde)}
+p.alerta{background:#fdeceb;border-left:7px solid var(--rojo);padding:11px 15px;border-radius:12px;margin:8px 0}
+p.ok{background:#e9f6ec;border-left:7px solid var(--verde);padding:11px 15px;border-radius:12px}
+pre{white-space:pre-wrap;background:#f1f7f9;padding:14px 16px;border-radius:14px;font-size:17px;font-family:inherit;line-height:1.6;color:#12303a}
+.banner{border-radius:16px;padding:16px 20px;font-size:21px;font-weight:800;margin:20px 0 10px}
+.banner.mal{background:#fdecea;color:#8a1c14;border-left:8px solid var(--rojo)}.banner.bien{background:#e1f3e6;color:#145a25;border-left:8px solid var(--verde)}
+.banner b{font-size:30px}
+.gran{background:var(--azul);color:#fff;border-radius:18px;padding:20px 24px;margin:20px 0 12px}
+.gran span{display:inline-block;background:var(--claro);color:var(--azul);font-weight:800;padding:5px 12px;border-radius:9px;font-size:15px}
+.gran b{display:block;font-size:40px;font-weight:900;text-transform:uppercase;margin-top:8px;line-height:1.1}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #e3eef1;padding:8px;vertical-align:top}td input{padding:8px}
+a{color:var(--azul);font-weight:700;text-decoration:underline}
+.origen{font-size:13px;color:#5b7780}footer{text-align:center;color:#46646d;font-size:14px;margin:28px 12px}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:36px}}
+@media(max-width:520px){body{font-size:16px}.grid{grid-template-columns:1fr}.hero h1{font-size:31px}h2{font-size:27px}.marca{font-size:20px}section{padding:18px}}
 </style></head><body>
-<header><h1>ABOGADOMATEOCANO</h1><p>Creado por el {{AUTOR}} &middot; {{CONTACTO}}</p></header>
-<nav id="nav"></nav>
+<header><div class="marca" onclick="ver('inicio')">ABOGADO<span>MATEO</span>CANO</div><p>Creado por el {{AUTOR}} &middot; {{CONTACTO}}</p></header>
 <main>
+<section id="inicio"><div class="hero"><span class="pill">Gratis y en tu PC</span><h1>Armá y revisá documentos sin errores.</h1><p>Elegí una opción. Se hace en un minuto.</p></div>
+<div class="grid"><button class="tarjeta" onclick="ver('armar')"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></div><b>Armar documentos</b><span>Subí el expediente y salen los Word.</span><em>1 minuto</em></button><button class="tarjeta" onclick="ver('revisar')"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div><b>Revisar un contrato</b><span>Marca lo que falta y lo peligroso.</span><em>Antes de firmar</em></button><button class="tarjeta" onclick="ver('plazos')"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></div><b>Contar un plazo</b><span>Con fines de semana y feriados.</span><em>Sin errores de cuenta</em></button><button class="tarjeta" onclick="ver('buscar')"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/><circle cx="18" cy="12" r="2"/></svg></div><b>Buscar en el expediente</b><span>En qué archivo y en qué página.</span><em>Sin internet</em></button><button class="tarjeta" onclick="ver('limpiar')"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 19l9-9M14 4l6 6-4 4-6-6z"/></svg></div><b>Limpiar antes de enviar</b><span>Sin autor ni datos ocultos.</span><em>Más prolijo</em></button><button class="tarjeta" onclick="ver('tapar')"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><b>Tapar datos personales</b><span>DNI, CUIT, CBU, correos y nombres.</span><em>Para compartir</em></button></div>
+<div class="mas-t">Más herramientas</div><div class="chips" id="mas"></div>
+<p class="seguro">Tus archivos no salen de tu computadora. El programa no entra al GDE ni pide claves.</p></section>
 <section id="armar"><h2>Armar documentos</h2>
 <label>1. Qué querés armar</label><select id="receta"></select><p id="desc" class="origen"></p>
 <label>2. Archivos del expediente (PDF, Word o fotos)</label><input type="file" id="arch_armar" multiple>
@@ -453,7 +493,7 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;paddin
 <section id="plazos"><h2>Calcular un plazo</h2>
 <label>Fecha de notificación (DD/MM/AAAA)</label><input id="fecha_plazo">
 <label>Días hábiles</label><input id="dias_plazo" type="number" value="10">
-<button class="btn" onclick="plazo()">Calcular</button><pre id="res_plazo"></pre></section>
+<button class="btn" onclick="plazo()">Calcular</button><div id="res_plazo"></div></section>
 
 <section id="buscar"><h2>Buscar en el expediente</h2>
 <p>Sin IA y sin internet: te dice en qué archivo y página está lo que buscás.</p>
@@ -571,11 +611,14 @@ table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;paddin
 Ayuda a controlar, no reemplaza la lectura de quien firma.</footer>
 <script>
 const SEC={armar:"Armar",planilla:"Desde planilla",revisar:"Revisar contrato",plazos:"Plazos",buscar:"Buscar en el expediente",comparar:"Comparar versiones",limpiar:"Limpiar para enviar",bandeja:"Bandeja",pases:"Pases",claro:"Lenguaje claro",tapar:"Tapar datos",herramientas:"Herramientas",norma:"Leyes y decretos",auditar:"Auditar expediente",juicios:"Juicios",ia:"IA",ayuda:"Ayuda"};let EST={},ULT=null;
-const nav=document.getElementById("nav");
-for(const k in SEC){const b=document.createElement("button");b.textContent=SEC[k];b.onclick=()=>ver(k);b.id="b_"+k;nav.appendChild(b)}
-function ver(k){document.querySelectorAll("section").forEach(s=>s.classList.toggle("activo",s.id==k));
-document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("activo",b.id=="b_"+k))}
-ver("armar");
+const PRINC=["armar","revisar","plazos","buscar","limpiar","tapar"];
+const mas=document.getElementById("mas");
+for(const k in SEC){if(PRINC.includes(k))continue;const b=document.createElement("button");b.textContent=SEC[k];b.onclick=()=>ver(k);mas.appendChild(b)}
+document.querySelectorAll("section").forEach(sec=>{if(sec.id=="inicio")return;const v=document.createElement("button");v.className="volver";v.textContent="\u2190 Inicio";v.onclick=()=>ver("inicio");sec.prepend(v)});
+function ver(k){document.querySelectorAll("section").forEach(x=>x.classList.toggle("activo",x.id==k));window.scrollTo(0,0)}
+ver("inicio");
+function vistaTexto(t){const L=t.split("\n"),a=[],n=[];L.forEach(l=>{(/^(No se eligió provincia|Controlá asuetos|tu jurisdicción)/.test(l.trim())?n:a).push(l)});return `<pre>${esc(a.join("\n"))}</pre>`+(n.length?`<p class="origen">${esc(n.join(" "))}</p>`:"")}
+function banner(n,txt){return n?`<div class="banner mal"><b>${n}</b> ${txt}</div>`:`<div class="banner bien">No encontré observaciones. Igual leelo antes de firmar.</div>`}
 function esc(t){return String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 async function post(url,datos){const r=await fetch(url,{method:"POST",headers:{"X-BC":"{{TOKEN}}"},body:datos});return r.json()}
 function opciones(sel,obj,vacio){sel.innerHTML=(vacio?`<option value="">${vacio===true?"(no es contrato)":vacio}</option>`:"")+
@@ -589,7 +632,7 @@ function archivos(id){const f=new FormData();for(const a of document.getElementB
 async function armarDocs(datos){const f=datos?ULT.form:archivos("arch_armar");f.set("receta",receta.value);f.set("datos",JSON.stringify(datos||{}));
 if(!datos)ULT={form:f};res_armar.innerHTML="Armando...";const r=await post("/api/armar",f);
 if(r.error){res_armar.innerHTML=`<p class="alerta">${esc(r.error)}</p>`;return}
-let h=`<h3>Documentos listos</h3>`+r.generados.map(g=>`<p><a href="/descargar/${r.trabajo}/${encodeURIComponent(g)}?t={{TOKEN}}">${esc(g)}</a></p>`).join("");
+let h=banner(r.alertas.length,"cosas para mirar antes de firmar")+`<h3>Documentos listos</h3>`+r.generados.map(g=>`<p><a href="/descargar/${r.trabajo}/${encodeURIComponent(g)}?t={{TOKEN}}">${esc(g)}</a></p>`).join("");
 h+=`<h3 class="${r.alertas.length?"alerta":"ok"}">Alertas: ${r.alertas.length}</h3>`+r.alertas.map(a=>`<p class="alerta">! ${esc(a)}</p>`).join("");
 h+=`<h3>Datos usados (corregí y volvé a armar)</h3><table>`+Object.entries(r.valores).map(([k,v])=>
 `<tr><td>${esc(k)}<div class="origen">${esc(r.origen[k]||"")}</div></td><td><input data-k="${esc(k)}" value="${esc(v)}"></td></tr>`).join("")+`</table>
@@ -597,7 +640,7 @@ h+=`<h3>Datos usados (corregí y volvé a armar)</h3><table>`+Object.entries(r.v
 function rearmar(){const d={};document.querySelectorAll("#res_armar input").forEach(i=>d[i.dataset.k]=i.value);armarDocs(d)}
 async function revisar(){const f=archivos("arch_revisar");f.set("tipo",tipo.value);res_revisar.innerHTML="Revisando...";const r=await post("/api/revisar",f);
 if(r.error){res_revisar.innerHTML=`<p class="alerta">${esc(r.error)}</p>`;return}
-res_revisar.innerHTML=r.resultados.map(x=>{let h=`<h3>${esc(x.archivo)}</h3>`;if(x.contrato){const c=x.contrato;
+res_revisar.innerHTML=banner(r.resultados.reduce((n,x)=>n+x.alertas.length+(x.contrato?x.contrato.faltan.length+x.contrato.alertas_rojas.length:0),0),"cosas para mirar antes de firmar")+r.resultados.map(x=>{let h=`<h3>${esc(x.archivo)}</h3>`;if(x.contrato){const c=x.contrato;
 h+=`<p><b>Faltan (${c.faltan.length}):</b></p>`+c.faltan.map(a=>`<p class="alerta">! ${esc(a)}</p>`).join("")+
 `<p><b>Preocupan (${c.alertas_rojas.length}):</b></p>`+c.alertas_rojas.map(a=>`<p class="alerta">! ${esc(a)}</p>`).join("")+
 `<p><b>Documentos a pedir:</b></p>`+c.documentos.map(a=>`<p>[ ] ${esc(a)}</p>`).join("")}
@@ -621,7 +664,7 @@ function error(div,r){if(r.error){div.innerHTML=`<p class="alerta">${esc(r.error
 async function planillaVacia(){const f=new FormData();f.set("receta",receta_lote.value);const r=await post("/api/planilla_vacia",f);if(!error(res_lote,r))res_lote.innerHTML=enlaces(r)}
 async function armarLote(){const f=archivos("arch_lote");f.set("receta",receta_lote.value);res_lote.innerHTML="Armando...";const r=await post("/api/lote",f);
 if(error(res_lote,r))return;res_lote.innerHTML=`<h3>${r.filas.length} filas</h3>`+enlaces(r)+"<table>"+r.filas.map(x=>`<tr><td>Fila ${x.fila}</td><td>${esc(x.documentos.join(", "))}</td><td class="${x.alertas.length?"alerta":"ok"}">${x.alertas.length} alertas<div class="origen">${esc(x.alertas.slice(0,5).join(" | "))}</div></td></tr>`).join("")+"</table>"}
-async function plazo(){const f=new FormData();f.set("fecha",fecha_plazo.value);f.set("dias",dias_plazo.value);const r=await post("/api/plazo",f);res_plazo.textContent=r.texto||r.error}
+async function plazo(){const f=new FormData();f.set("fecha",fecha_plazo.value);f.set("dias",dias_plazo.value);const r=await post("/api/plazo",f);const t=r.texto||r.error;const m=/VENCE\s*:?\s*(.+)/.exec(t);res_plazo.innerHTML=(m?`<div class="gran"><span>VENCE</span><b>${esc(m[1])}</b></div>`:"")+vistaTexto(t)}
 async function buscar(){const f=archivos("arch_buscar");f.set("pregunta",pregunta.value);res_buscar.innerHTML="Buscando...";const r=await post("/api/preguntar",f);
 if(error(res_buscar,r))return;res_buscar.innerHTML=r.resultados.length?r.resultados.map(x=>`<h3>${esc(x.origen)}</h3><pre>${esc(x.texto)}</pre>`).join(""):"<p>No encontré nada parecido.</p>"}
 async function indiceExp(){res_buscar.innerHTML="Armando el índice...";const r=await post("/api/indice",archivos("arch_buscar"));

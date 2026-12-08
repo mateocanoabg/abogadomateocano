@@ -320,7 +320,7 @@ def control_salida(ruta, autor_esperado="", estilo_estricto=False):
         H_.append(("alta", f"El texto menciona '{m}': parece un rastro de una herramienta de IA."))
     huecos = sorted(set(re.findall(r"\[COMPLETAR[^\]]*\]|\{\{[^}]*\}\}|X{4,}|_{6,}", texto)))
     for h in huecos[:8]:
-        H_.append(("alta", f"Queda un hueco sin completar: {h[:50]}"))
+        H_.append(("alta", "Queda un hueco sin completar: " + (h if len(h) <= 120 else h[:117] + "...")))
     for m in PENDIENTE.finditer(texto):
         if m.group(0).startswith("[") or m.group(0).isupper():
             H_.append(("alta", f"Quedó una marca de pendiente: {m.group(0)}. Resolvela o sacala."))

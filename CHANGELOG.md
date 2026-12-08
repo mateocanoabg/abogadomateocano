@@ -1,5 +1,13 @@
 # Cambios
 
+
+## Sin publicar (08-12-2026)
+- Panel con interfaz nueva: pantalla de inicio con 6 tarjetas grandes, más herramientas abajo, botón Inicio en cada sección, colores sobrios (verde azulado; rojo solo para errores, verde para lo correcto) y letra normal en los resultados.
+- El vencimiento del plazo aparece grande arriba; las notas técnicas, en letra chica.
+- Resumen al revisar o armar: "N cosas para mirar antes de firmar".
+- Los huecos [COMPLETAR ...] se muestran completos (antes se cortaban a 40 caracteres).
+- Versión para probar en el navegador (herramientas/web_probar): chat con voz y adjuntos, sin servidor.
+
 ## 0.8.0 (diciembre de 2026)
 
 - Catálogo de fuentes públicas (recetas/fuentes_publicas.yaml y docs/FUENTES_PUBLICAS.md): 207 fuentes oficiales y abiertas. Boletines oficiales de las 24 jurisdicciones (17 con dirección verificada el 08-12-2026, 7 por completar), normativa, jurisprudencia de todos los poderes judiciales, 54 repositorios y revistas con OAI-PMH, bibliotecas y libros gratis y legales, datos abiertos, registros públicos de consulta puntual, compras públicas, fuentes del exterior y programas libres que reemplazan Office y Adobe. Cada fuente dice su licencia, si se puede automatizar y cuándo se verificó. Nada de sitios de piratería.

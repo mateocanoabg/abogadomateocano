@@ -89,7 +89,7 @@ def revisar_texto(texto):
 
     # Huecos sin completar
     for marca in re.findall(r"\{\{[^}]*\}\}|\[COMPLETAR[^\]]*\]|X{4,}|_{6,}|\.{8,}", texto):
-        alertas.append(f"Queda un hueco sin completar: {marca[:40]}")
+        alertas.append("Queda un hueco sin completar: " + (marca if len(marca) <= 120 else marca[:117] + "..."))
 
     # Monto en letras contra monto en números: "pesos ... ($ 1.500,00)"
     for m in re.finditer(r"(?i)pesos\s+([a-záéíóúñ\s]+?)(?:\s+con\s+\d{1,2}/100)?\s*\(\s*\$\s*([\d.,]+)\s*\)", texto):

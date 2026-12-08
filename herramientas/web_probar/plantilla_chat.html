@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Probá abogadomateocano sin instalar nada</title>
+<meta name="description" content="Escribile o hablale: cuenta plazos, controla CUIT, revisa un Word y tapa datos personales. Gratis y en tu navegador, sin enviar nada a ningún servidor.">
+<style>
+:root{--azul:#0e4a57;--azul2:#176e80;--claro:#d9ecf1;--naranja:#b4531a;--rojo:#b3261e;--verde:#1e7b34}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--claro);color:#12303a;font-size:17px;line-height:1.45;display:flex;flex-direction:column}
+header{background:var(--azul);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.av{width:42px;height:42px;border-radius:50%;background:var(--azul2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex:0 0 auto}
+.tit{flex:1;min-width:0}.tit b{display:block;font-size:17px;font-weight:800}.tit span{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.9}
+.punto{width:9px;height:9px;border-radius:50%;background:#e0a35c}.listo .punto{background:#5fd07a}
+header a.pc{color:#fff;font-weight:800;font-size:14px;text-decoration:none;background:var(--azul2);padding:9px 13px;border-radius:999px;white-space:nowrap}
+#msgs{flex:1 1 auto;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.m{max-width:88%;padding:11px 14px;border-radius:18px;word-wrap:break-word;overflow-wrap:anywhere}
+.m.bot{background:#fff;align-self:flex-start;border-bottom-left-radius:6px;box-shadow:0 1px 3px #0e4a5726}
+.m.yo{background:var(--azul);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.m.nota{align-self:center;background:#fff9;font-size:13px;color:#46646d;text-align:center;max-width:94%}
+.m p{margin:0 0 6px}.m p:last-child{margin:0}
+.arch{display:inline-block;background:#ffffff26;border-radius:10px;padding:4px 10px;font-size:14px;margin-bottom:6px}
+.gran{background:var(--azul);color:#fff;border-radius:14px;padding:13px 16px;margin:6px 0}
+.gran span{display:inline-block;background:var(--claro);color:var(--azul);font-weight:800;padding:3px 10px;border-radius:8px;font-size:12px}
+.gran b{display:block;font-size:26px;font-weight:900;text-transform:uppercase;margin-top:5px;line-height:1.1}
+.banner{border-radius:12px;padding:10px 14px;font-weight:800;margin:6px 0}
+.banner.mal{background:#fdecea;color:#8a1c14;border-left:7px solid var(--rojo)}.banner.bien{background:#e1f3e6;color:#145a25;border-left:7px solid var(--verde)}.banner b{font-size:22px}
+p.a{background:#fdeceb;border-left:5px solid var(--rojo);padding:8px 12px;border-radius:10px;margin:6px 0;color:var(--rojo);font-size:15.5px}
+p.v{background:#e9f6ec;border-left:5px solid var(--verde);padding:8px 12px;border-radius:10px;margin:6px 0;color:var(--verde);font-size:15.5px}
+pre{white-space:pre-wrap;background:#f1f7f9;padding:10px 12px;border-radius:12px;font-size:15.5px;font-family:inherit;line-height:1.55;margin:6px 0 0}
+.copiar{margin-top:8px;border:0;background:var(--claro);color:var(--azul);font-weight:800;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.irpc{display:block;margin-top:8px;text-align:center;background:var(--azul);color:#fff;text-decoration:none;font-weight:800;padding:12px;border-radius:12px}
+.escribe{display:flex;gap:5px;padding:4px 2px}.escribe i{width:8px;height:8px;border-radius:50%;background:#9db8c0;animation:b 1s infinite}.escribe i:nth-child(2){animation-delay:.15s}.escribe i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+#sug{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:6px 12px 8px;scrollbar-width:none}#sug::-webkit-scrollbar{display:none}
+#sug button{flex:0 0 auto;border:2px solid var(--azul2);background:#fff;color:var(--azul);font-weight:700;border-radius:999px;padding:9px 15px;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap}
+#barra{flex:0 0 auto;background:#fff;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:8px;border-top:1px solid #c9dde3}
+#barra textarea{flex:1;border:2px solid #c9dde3;border-radius:22px;padding:11px 15px;font-size:17px;font-family:inherit;resize:none;max-height:130px;min-height:46px;line-height:1.3}
+#barra textarea:focus{outline:0;border-color:var(--azul2)}
+.ib{flex:0 0 46px;width:46px;height:46px;border-radius:50%;border:0;background:var(--claro);color:var(--azul);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ib svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ib.env{background:var(--azul);color:#fff}.ib.grab{background:var(--rojo);color:#fff}
+#info{flex:0 0 auto;text-align:center;font-size:12px;color:#46646d;padding:4px 10px 0}
+</style></head><body>
+<header><div class="av">AM</div><div class="tit"><b>Asistente abogadomateocano</b><span id="estado"><i class="punto"></i><em id="estado_t" style="font-style:normal">Preparando el programa…</em></span></div><a class="pc" href="https://github.com/mateocanoabg/abogadomateocano">Versión de PC</a></header>
+<div id="msgs">
+<div class="m nota">Gratis. Lo que escribís o adjuntás se procesa en tu navegador y no se envía a ningún servidor.</div>
+<div class="m bot"><p><b>Hola.</b> Escribime o hablame lo que necesitás, o adjuntá un Word. Mirá un ejemplo:</p></div>
+<div class="m yo">¿Cuándo vence un plazo de 10 días hábiles si me notificaron el 04/12/2026?</div>
+<div class="m bot">{{PLAZO}}<p style="margin-top:8px">Probá con tus datos: escribí abajo, adjuntá un Word o tocá el micrófono.</p></div>
+</div>
+<div id="sug"></div>
+<div id="info">Ayuda a controlar, no reemplaza la lectura de quien firma.</div>
+<div id="barra">
+<button class="ib" id="clip" aria-label="Adjuntar un Word o texto" title="Adjuntar"><svg viewBox="0 0 24 24"><path d="M21 12l-8.5 8.5a5.5 5.5 0 01-8-8L13 4a3.7 3.7 0 015.2 5.2L9.7 17.7a1.8 1.8 0 01-2.6-2.6L15 7"/></svg></button>
+<input type="file" id="arch" accept=".docx,.txt,.pdf" hidden>
+<textarea id="t" rows="1" placeholder="Escribí o hablá…" enterkeyhint="send"></textarea>
+<button class="ib" id="mic" aria-label="Hablar" title="Hablar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+<button class="ib env" id="env" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg></button>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=t=>t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+/* ---------- motor (Python en el navegador) ---------- */
+let py=null,glue=null,cargando=null;
+function estado(t,ok){$("estado_t").textContent=t;$("estado").parentElement.classList.toggle("listo",!!ok)}
+function motor(){if(cargando)return cargando;
+ cargando=(async()=>{
+  await new Promise((ok,mal)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";s.onload=ok;s.onerror=mal;document.head.appendChild(s)});
+  py=await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"});
+  py.unpackArchive(await (await fetch("py/paquete.zip")).arrayBuffer(),"zip",{extractDir:"/home/pyodide"});
+  py.runPython("import sys,os\nsys.path.insert(0,'/home/pyodide')\nos.chdir('/home/pyodide')\nimport glue");
+  glue=py.pyimport("glue");estado("Listo",true);return true})()
+ .catch(e=>{estado("No pude preparar el programa");throw e});return cargando}
+const lento=()=>{const c=navigator.connection;return c&&(c.saveData||/2g|3g/.test(c.effectiveType||""))};
+if(!lento())setTimeout(motor,500);else estado("Se activa cuando escribas");
+const J=s=>JSON.parse(s);
+/* ---------- vistas ---------- */
+function vPlazo(t){const m=/VENCE\s*:?\s*(.+)/.exec(t);const a=t.split("\n").filter(l=>!/^(No se eligió provincia|Controlá asuetos|tu jurisdicción)/.test(l.trim()));
+ return(m?`<div class="gran"><span>VENCE</span><b>${esc(m[1])}</b></div>`:"")+`<pre>${esc(a.join("\n"))}</pre>`}
+function vRev(r){const c=r.contrato;const n=r.alertas.length+(c?c.faltan.length+c.alertas_rojas.length:0);
+ let h=n?`<div class="banner mal"><b>${n}</b> cosas para mirar antes de firmar</div>`:`<div class="banner bien">No encontré observaciones. Igual leelo antes de firmar.</div>`;
+ h+=r.alertas.map(a=>`<p class="a">${esc(a)}</p>`).join("");
+ if(c)h+=c.faltan.map(a=>`<p class="a">Falta: ${esc(a)}</p>`).join("")+c.alertas_rojas.map(a=>`<p class="a">Preocupa: ${esc(a)}</p>`).join("");return h}
+const vDato=l=>l.map(x=>`<p class="${/NO v/i.test(x)?"a":"v"}">${esc(x)}</p>`).join("");
+/* ---------- chat ---------- */
+const msgs=$("msgs");
+function burbuja(cls,html){const d=document.createElement("div");d.className="m "+cls;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+const bot=h=>burbuja("bot",h), yo=h=>burbuja("yo",h);
+function irPC(txt){return `<p>${esc(txt)}</p><a class="irpc" href="https://github.com/mateocanoabg/abogadomateocano">Descargar la versión de PC (gratis)</a>`}
+function sugerir(l){const s=$("sug");s.innerHTML="";l.forEach(([t,f])=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;s.appendChild(b)})}
+const SUG0=()=>sugerir([["Contar un plazo",()=>poner("Cuántos días me quedan si me notificaron el ")],["Controlar un CUIT o CBU",()=>poner("Controlá el CUIT ")],["Revisar un Word",()=>$("arch").click()],["Tapar datos personales",()=>poner("Tapá los datos de este texto: ")],["¿Qué más hace?",()=>procesar("qué más hace")]]);
+function poner(t){$("t").value=t;crecer();$("t").focus()}
+function crecer(){const t=$("t");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,130)+"px"}
+$("t").addEventListener("input",crecer);
+$("t").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();enviar()}});
+$("env").onclick=enviar;$("clip").onclick=()=>$("arch").click();
+let adjunto=null,pend=null,ultimoTexto="";
+$("arch").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ yo(`<span class="arch">${esc(f.name)}</span>`);
+ if(/\.pdf$/i.test(f.name)){bot(irPC("Los PDF los leo en la versión de PC (trabaja con expedientes completos, sin que nada salga de tu computadora). Acá probá con un Word (.docx) o pegá el texto."));return}
+ const esp=escribiendo();try{await motor()}catch(_){esp();bot("<p>No pude preparar el programa en este navegador. Probá con otro.</p>");return}
+ let txt;if(/\.docx$/i.test(f.name)){py.globals.set("_b",new Uint8Array(await f.arrayBuffer()));txt=py.runPython("glue.docx_texto(_b.to_py())")}else txt=await f.text();
+ esp();ultimoTexto=txt.slice(0,200000);adjunto=f.name;revisarTexto(ultimoTexto);});
+function escribiendo(){const d=bot('<div class="escribe"><i></i><i></i><i></i></div>');return()=>d.remove()}
+async function enviar(){const t=$("t").value.trim();if(!t)return;$("t").value="";crecer();yo(esc(t).replace(/\n/g,"<br>"));await procesar(t)}
+/* ---------- entender lo que piden ---------- */
+const MES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+const p2=n=>String(n).padStart(2,"0");
+function fechasEn(t){const o=[],a=norm(t);let m;const hoy=new Date(),Y=hoy.getFullYear();
+ const r1=/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/g;while((m=r1.exec(a)))o.push(`${p2(m[1])}/${p2(m[2])}/${m[3].length==2?"20"+m[3]:m[3]}`);
+ const r2=/(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?: (?:de|del) (\d{4}))?/g;
+ while((m=r2.exec(a)))o.push(`${p2(m[1])}/${p2(MES[m[2]])}/${m[3]||Y}`);
+ if(!o.length&&/\bhoy\b/.test(a))o.push(`${p2(hoy.getDate())}/${p2(hoy.getMonth()+1)}/${Y}`);
+ if(!o.length&&/\bayer\b/.test(a)){const y=new Date(hoy-864e5);o.push(`${p2(y.getDate())}/${p2(y.getMonth()+1)}/${y.getFullYear()}`)}
+ return o}
+function diasEn(t){let a=norm(t).replace(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/g," ").replace(/(\d{1,2}) de [a-z]+( de \d{4})?/g," ");
+ let m=/(\d{1,3})\s*(?:dias|d\b|habiles)/.exec(a)||/(?:plazo de|por)\s*(\d{1,3})\b/.exec(a);return m?m[1]:null}
+function numerosEn(t){return (t.match(/\d[\d.\-]{6,}\d/g)||[]).filter(x=>x.replace(/\D/g,"").length>=7)}
+async function procesar(t){
+ const a=norm(t);
+ if(pend&&pend.i=="plazo"){const f=fechasEn(t)[0],d=diasEn(t)||(/^\s*\d{1,3}\s*$/.test(t)?t.trim():null);if(f)pend.f=f;if(d)pend.d=d;
+  if(pend.f&&pend.d){const x=pend;pend=null;return plazo(x.f,x.d)}
+  if(!pend.f&&!pend.d&&!/plazo|vence|dias/.test(a)){pend=null}else return pedirPlazo()}
+ if(/\b(hola|buenas|buen dia|buenos dias|hey)\b/.test(a)&&t.length<30){return bot("<p>Hola. Decime qué necesitás o tocá una opción de abajo.</p>")}
+ if(/(que (mas )?(haces|hace|podes|sabes|puedo)|ayuda|opciones|funciones|para que sirve)/.test(a))return ayuda();
+ if(/(armar|redactar|proyecto de resolucion|dictamen|auditar|auditoria|expediente|foliar|folio|separar|unir pdf|comparar|limpiar|metadatos|planilla|telegram|bot\b|word a pdf)/.test(a)&&!/(plazo|vence|cuit|cbu|dni)/.test(a))
+  return bot(irPC("Eso lo hace la versión de PC: arma documentos desde el expediente, audita, busca en PDF, folia, compara y limpia datos ocultos. Todo en tu computadora."));
+ if(/(tapa|tapar|anonimiz|oculta|censura|datos personales)/.test(a)){const x=t.replace(/^.*?(tap[aá]r?|anonimiz\w*|ocult\w*|censur\w*)[^:]*:?/i,"").trim()||ultimoTexto;
+  if(x.length<12)return bot("<p>Pegá el texto que querés tapar (o adjuntá un Word) y lo hago.</p>");return tapar(x)}
+ if(/(plazo|vence|vencimiento|dias habiles|cuanto (me )?queda|notific)/.test(a)||(fechasEn(t).length&&diasEn(t))){pend={i:"plazo",f:fechasEn(t)[0]||null,d:diasEn(t)};
+  if(pend.f&&pend.d){const x=pend;pend=null;return plazo(x.f,x.d)}return pedirPlazo()}
+ if(t.length>=120){ultimoTexto=t;sugerir([["Revisarlo",()=>{yo("Revisarlo");revisarTexto(t)}],["Tapar los datos personales",()=>{yo("Tapar los datos personales");tapar(t)}]]);return bot("<p>Recibí el texto. ¿Qué querés que haga? Tocá una opción de abajo.</p>")}
+ const nums=numerosEn(t);
+ if(nums.length&&(/(cuit|cuil|cbu|dni|controla|valida|verifica|es valido|esta bien)/.test(a)||t.replace(/[\d.\-\s]/g,"").length<8))return dato(nums);
+ if(/(revisa|revisar|controla|controlar|errores|chequea|mira|verifica)/.test(a)&&t.length<60){if(ultimoTexto)return revisarTexto(ultimoTexto);
+  return bot("<p>Adjuntá un Word con el clip o pegá el texto y lo reviso.</p>")}
+ bot("<p>No te entendí del todo. Probá, por ejemplo:</p><p>• \"Plazo de 10 días hábiles desde el 04/12/2026\"<br>• \"Controlá el CUIT 30-71234567-2\"<br>• Adjuntá un Word para revisarlo</p>");SUG0()}
+function pedirPlazo(){if(!pend.f)return bot("<p>¿Qué fecha te notificaron? (por ejemplo 04/12/2026)</p>");return bot("<p>¿De cuántos días hábiles es el plazo?</p>")}
+async function usar(f){const e=escribiendo();try{await motor();const r=await f();e();return r}catch(x){e();bot("<p>No pude hacerlo en este navegador. La versión de PC sí.</p>");throw x}}
+async function plazo(f,d){const r=await usar(()=>J(glue.plazo(f,d)));if(r.error)return bot(`<p class="a">${esc(r.error)}</p>`);bot(vPlazo(r.texto));
+ sugerir([["Otro plazo",()=>poner("Plazo de 10 días hábiles desde el ")],["Controlar un CUIT",()=>poner("Controlá el CUIT ")],["Revisar un Word",()=>$("arch").click()]])}
+async function dato(n){const r=await usar(()=>J(glue.dato(n.join(" "))));bot(vDato(r.lineas));SUG0()}
+async function revisarTexto(txt,tipo=""){const r=await usar(()=>J(glue.revisar(txt,tipo)));bot(vRev(r));
+ sugerir([["Revisar cláusulas de contrato",()=>{yo("Revisar cláusulas de contrato");revisarTexto(txt,"general")}],["Tapar los datos personales",()=>{yo("Tapar los datos personales");tapar(txt)}]])}
+async function tapar(txt){const r=await usar(()=>J(glue.tapar(txt)));const d=bot(`<p>Listo. Datos tapados:</p><pre>${esc(r.texto)}</pre><button class="copiar">Copiar texto</button>`);
+ d.querySelector(".copiar").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(r.texto);e.target.textContent="Copiado"};SUG0()}
+function ayuda(){bot("<p>Acá puedo:</p><p>• Contar plazos con feriados<br>• Controlar CUIT, CUIL, CBU y DNI<br>• Revisar un Word o un texto (CUIT mal, huecos, fechas imposibles)<br>• Tapar datos personales</p>"+irPC("Para armar documentos desde un expediente, auditar, buscar en PDF y más, usá la versión de PC."));SUG0()}
+/* ---------- voz ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,avisoVoz=false;
+if(!SR)$("mic").style.display="none";
+$("mic").onclick=()=>{if(rec){rec.stop();return}
+ if(!avisoVoz){avisoVoz=true;burbuja("nota","El dictado lo procesa tu navegador (en Chrome, con el servicio de voz de Google). No dictes datos de clientes.")}
+ rec=new SR();rec.lang="es-AR";rec.interimResults=true;rec.continuous=false;let fin="";
+ rec.onstart=()=>$("mic").classList.add("grab");
+ rec.onresult=e=>{let s="";for(const r of e.results)s+=r[0].transcript;fin=s;$("t").value=s;crecer()};
+ rec.onerror=()=>{};rec.onend=()=>{$("mic").classList.remove("grab");rec=null;if(fin.trim())setTimeout(enviar,300)};rec.start()};
+SUG0();
+</script></body></html>
