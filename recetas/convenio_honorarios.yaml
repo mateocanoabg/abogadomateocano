@@ -1,0 +1,18 @@
+nombre: Convenio de honorarios
+descripcion: Convenio por escrito entre un profesional y su cliente (encargo, alcance, honorarios, gastos e información). Controlá los mínimos y topes de la ley arancelaria de tu provincia.
+documentos:
+  - plantilla: ../plantillas/convenio_honorarios.docx
+    salida: "Convenio de honorarios {cliente}.docx"
+campos:
+  cliente: {pregunta: Cliente (nombre, DNI o CUIT y domicilio), obligatorio: true}
+  profesional: {pregunta: Profesional (nombre y domicilio), obligatorio: true}
+  matricula: {pregunta: Matrícula (por ejemplo M.P. N° ...), obligatorio: true}
+  encargo: {pregunta: Qué se encarga (completa "EL CLIENTE encomienda a EL PROFESIONAL ..."), obligatorio: true}
+  alcance: {pregunta: Qué incluye, obligatorio: true}
+  honorarios: {pregunta: Honorarios (monto fijo, porcentaje o abono mensual), obligatorio: true}
+  forma_pago: {pregunta: Cómo y cuándo se pagan, obligatorio: true}
+  gastos: {pregunta: Qué gastos paga el cliente (tasas, sellados, envíos, peritos)}
+  frecuencia_informe: {pregunta: Cada cuánto se informa (por ejemplo una vez por mes y ante cada novedad)}
+  ley_arancelaria: {pregunta: Ley arancelaria aplicable (número y provincia), obligatorio: true}
+  lugar: {pregunta: Ciudad}
+  fecha: {calcular: hoy_largo}

@@ -1,0 +1,21 @@
+nombre: Convenio privado
+descripcion: Convenio entre dos partes con cláusulas básicas, listo para certificar firmas ante escribano. Cada cláusula se escribe a medida.
+documentos:
+  - plantilla: ../plantillas/convenio_privado.docx
+    salida: "Convenio {denominacion_1} y {denominacion_2}.docx"
+campos:
+  parte_1: {pregunta: Primera parte (nombre, DNI o CUIT y domicilio), obligatorio: true}
+  denominacion_1: {pregunta: Cómo se la llama en el convenio (por ejemplo LA CEDENTE), obligatorio: true}
+  parte_2: {pregunta: Segunda parte (nombre, DNI o CUIT y domicilio), obligatorio: true}
+  denominacion_2: {pregunta: Cómo se la llama en el convenio (por ejemplo LA CESIONARIA), obligatorio: true}
+  antecedentes: {pregunta: Antecedentes (de dónde viene el acuerdo), obligatorio: true}
+  objeto: {pregunta: Objeto (qué se acuerda), obligatorio: true}
+  contraprestacion: {pregunta: Precio o contraprestación y forma de pago, obligatorio: true}
+  obligaciones: {pregunta: Qué hace cada parte, obligatorio: true}
+  plazo: {pregunta: Plazo o vigencia, obligatorio: true}
+  incumplimiento: {pregunta: Qué pasa si una parte no cumple, obligatorio: true}
+  gastos: {pregunta: Quién paga gastos, impuestos y la certificación de firmas, obligatorio: true}
+  jurisdiccion: {pregunta: Tribunales competentes (por ejemplo los tribunales ordinarios de la ciudad de ...), obligatorio: true}
+  ejemplares: {pregunta: Cantidad de ejemplares (en letras)}
+  lugar: {pregunta: Ciudad}
+  fecha: {calcular: hoy_largo}

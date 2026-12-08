@@ -125,5 +125,25 @@ class TestServicios(unittest.TestCase):
             self.assertNotIn(palabra, doc.lower())
 
 
+class TestParaQuien(unittest.TestCase):
+    def test_comandos_y_recetas_existen(self):
+        import re
+        import yaml
+        with open(os.path.join(RAIZ, "docs", "PARA_QUIEN.md"), encoding="utf-8") as fh:
+            doc = fh.read()
+        with open(os.path.join(RAIZ, "abogadomateocano", "cli.py"), encoding="utf-8") as fh:
+            comandos = set(re.findall(r'add_parser\("([a-z-]+)"', fh.read()))
+        usados = {c.split()[0] for c in re.findall(r"`([a-z-]+(?: --[a-z_]+)?(?: [a-z_]+)?)`", doc)}
+        self.assertTrue(usados and usados <= comandos, usados - comandos)
+        nombres = set()
+        for a in os.listdir(os.path.join(RAIZ, "recetas")):
+            with open(os.path.join(RAIZ, "recetas", a), encoding="utf-8") as fh:
+                d = yaml.safe_load(fh)
+            if isinstance(d, dict) and "nombre" in d and "documentos" in d:
+                nombres.add(d["nombre"])
+        citadas = set(re.findall(r"\*([^*]+)\*", re.sub(r"\*\*[^*]+\*\*", "", doc)))
+        self.assertTrue(citadas and citadas <= nombres, citadas - nombres)
+
+
 if __name__ == "__main__":
     unittest.main()

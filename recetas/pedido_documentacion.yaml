@@ -1,0 +1,14 @@
+nombre: Pedido de documentación
+descripcion: Nota a un proveedor, contratista o beneficiario pidiendo lo que falta para pagar o continuar el trámite (área contable, compras o mesa de entradas).
+documentos:
+  - plantilla: ../plantillas/pedido_documentacion.docx
+    salida: "Pedido de documentacion {destinatario}.docx"
+campos:
+  destinatario: {pregunta: A quién se pide, obligatorio: true}
+  referencia: {pregunta: Referencia (expediente, orden de compra o factura), buscar: expediente_gde, obligatorio: true}
+  documentacion: {pregunta: Qué falta (por ejemplo constancia de inscripción en ARCA, factura, póliza, certificado de libre deuda), obligatorio: true}
+  plazo: {pregunta: Plazo para presentarla, obligatorio: true}
+  lugar_entrega: {pregunta: Dónde se entrega (oficina, correo o sistema), obligatorio: true}
+  firmante: {pregunta: Nombre y cargo de quien firma}
+  lugar: {pregunta: Ciudad}
+  fecha: {calcular: hoy_largo}

@@ -1,0 +1,18 @@
+nombre: Carta documento o intimación
+descripcion: Intimación por escrito con plazo y apercibimiento (pago, entrega, cumplimiento, escrituración). Revisala con un abogado antes de enviarla, porque después sirve como prueba.
+documentos:
+  - plantilla: ../plantillas/carta_documento.docx
+    salida: "Carta documento {destinatario}.docx"
+campos:
+  remitente: {pregunta: Quién intima (nombre completo y DNI o razón social y CUIT), obligatorio: true}
+  domicilio_remitente: {pregunta: Domicilio del remitente, obligatorio: true}
+  destinatario: {pregunta: A quién se intima, obligatorio: true}
+  domicilio_destinatario: {pregunta: Domicilio del destinatario, obligatorio: true}
+  antecedentes: {pregunta: Hechos en dos o tres oraciones (contrato, fecha, qué se incumplió), obligatorio: true}
+  intimacion: {pregunta: Qué tiene que hacer (completa la frase "para que en el plazo de ... de recibida ..."), obligatorio: true}
+  plazo: {pregunta: Plazo (por ejemplo 48 horas o 10 días hábiles), obligatorio: true}
+  apercibimiento: {pregunta: Qué pasa si no cumple (por ejemplo iniciar acciones judiciales por cobro), obligatorio: true}
+  reserva: {pregunta: Reserva de derechos (opcional)}
+  firmante: {pregunta: Nombre de quien firma}
+  lugar: {pregunta: Ciudad}
+  fecha: {calcular: hoy_largo}

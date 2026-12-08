@@ -262,9 +262,95 @@ def conformidad_factura():
     guardar(d, "conformidad_factura.docx")
 
 
+def carta_documento():
+    d = nuevo()
+    p(d, "CARTA DOCUMENTO / INTIMACIÓN", negrita=True, centro=True)
+    p(d, "Remitente: {{ remitente }}, {{ domicilio_remitente }}")
+    p(d, "Destinatario: {{ destinatario }}, {{ domicilio_destinatario }}")
+    p(d, "{{ lugar }}, {{ fecha }}", derecha=True)
+    p(d, "{{ antecedentes }}")
+    p(d, "Por la presente INTIMO a usted para que en el plazo de {{ plazo }} de recibida {{ intimacion }}, "
+         "bajo apercibimiento de {{ apercibimiento }}.")
+    p(d, "{{ reserva }}")
+    p(d, "Queda usted debidamente notificado.")
+    p(d, "")
+    p(d, "{{ firmante }}", derecha=True)
+    guardar(d, "carta_documento.docx")
+
+
+def convenio_privado():
+    d = nuevo()
+    p(d, "CONVENIO", negrita=True, centro=True)
+    p(d, "En {{ lugar }}, a {{ fecha }}, entre {{ parte_1 }}, en adelante \"{{ denominacion_1 }}\", y {{ parte_2 }}, "
+         "en adelante \"{{ denominacion_2 }}\", convienen lo siguiente:")
+    clausulas = [
+        ("ANTECEDENTES", "{{ antecedentes }}"),
+        ("OBJETO", "{{ objeto }}"),
+        ("CONTRAPRESTACIÓN", "{{ contraprestacion }}"),
+        ("OBLIGACIONES DE LAS PARTES", "{{ obligaciones }}"),
+        ("PLAZO", "{{ plazo }}"),
+        ("INCUMPLIMIENTO", "{{ incumplimiento }}"),
+        ("GASTOS Y CERTIFICACIÓN DE FIRMAS", "{{ gastos }}"),
+        ("DOMICILIOS Y JURISDICCIÓN", "Las partes constituyen domicilio en los indicados al comienzo, donde serán válidas "
+                                       "todas las notificaciones, y se someten a {{ jurisdiccion }}."),
+    ]
+    ordinales = ["PRIMERA", "SEGUNDA", "TERCERA", "CUARTA", "QUINTA", "SEXTA", "SÉPTIMA", "OCTAVA"]
+    for o, (titulo, texto) in zip(ordinales, clausulas):
+        p(d, f"{o}. {titulo}. {texto}")
+    p(d, "En prueba de conformidad se firman {{ ejemplares }} ejemplares de un mismo tenor y a un solo efecto.")
+    guardar(d, "convenio_privado.docx")
+
+
+def pedido_documentacion():
+    d = nuevo()
+    p(d, "PEDIDO DE DOCUMENTACIÓN", negrita=True, centro=True)
+    p(d, "{{ lugar }}, {{ fecha }}", derecha=True)
+    p(d, "A: {{ destinatario }}")
+    p(d, "Ref.: {{ referencia }}")
+    p(d, "Para continuar el trámite de referencia, se le solicita presentar dentro de {{ plazo }} la siguiente documentación:")
+    p(d, "{{ documentacion }}")
+    p(d, "La documentación se recibe en {{ lugar_entrega }}. Si falta algo, el trámite queda en espera hasta completarlo.")
+    p(d, "{{ firmante }}", derecha=True)
+    guardar(d, "pedido_documentacion.docx")
+
+
+def convenio_honorarios():
+    d = nuevo()
+    p(d, "CONVENIO DE HONORARIOS PROFESIONALES", negrita=True, centro=True)
+    p(d, "En {{ lugar }}, a {{ fecha }}, entre {{ cliente }}, en adelante EL CLIENTE, y {{ profesional }}, "
+         "{{ matricula }}, en adelante EL PROFESIONAL, convienen:")
+    p(d, "PRIMERA. ENCARGO. EL CLIENTE encomienda a EL PROFESIONAL {{ encargo }}.")
+    p(d, "SEGUNDA. ALCANCE. El encargo comprende {{ alcance }}. Lo que no está incluido se presupuesta aparte.")
+    p(d, "TERCERA. HONORARIOS. {{ honorarios }}. Se pagan {{ forma_pago }}.")
+    p(d, "CUARTA. GASTOS. Los gastos de {{ gastos }} están a cargo de EL CLIENTE y no forman parte de los honorarios.")
+    p(d, "QUINTA. INFORMACIÓN. EL CLIENTE entrega la documentación y la información veraz que se le pida, y "
+         "EL PROFESIONAL le informa el estado del asunto {{ frecuencia_informe }}.")
+    p(d, "SEXTA. CONFIDENCIALIDAD. Toda la información del asunto es reservada.")
+    p(d, "SÉPTIMA. NORMA APLICABLE. En lo no previsto rige {{ ley_arancelaria }}.")
+    p(d, "En prueba de conformidad se firman dos ejemplares de un mismo tenor.")
+    guardar(d, "convenio_honorarios.docx")
+
+
+def autorizacion_venta():
+    d = nuevo()
+    p(d, "AUTORIZACIÓN DE VENTA", negrita=True, centro=True)
+    p(d, "En {{ lugar }}, a {{ fecha }}, {{ propietario }}, en adelante EL PROPIETARIO, autoriza a {{ corredor }}, "
+         "{{ matricula }}, en adelante EL CORREDOR, a ofrecer en venta el inmueble ubicado en {{ inmueble }}, "
+         "{{ datos_catastrales }}.")
+    p(d, "PRIMERA. PRECIO. Se ofrece por {{ precio }}, pagadero {{ forma_pago }}.")
+    p(d, "SEGUNDA. PLAZO Y EXCLUSIVIDAD. La autorización dura {{ plazo }} y {{ exclusividad }}.")
+    p(d, "TERCERA. COMISIÓN. EL PROPIETARIO paga a EL CORREDOR {{ comision }} al {{ momento_comision }}.")
+    p(d, "CUARTA. DOCUMENTACIÓN. EL PROPIETARIO declara que el inmueble {{ situacion_dominial }} y entrega {{ documentacion }}.")
+    p(d, "QUINTA. PUBLICIDAD Y VISITAS. EL CORREDOR puede publicar el inmueble y mostrarlo {{ visitas }}.")
+    p(d, "SEXTA. RESERVAS. Las reservas que reciba EL CORREDOR se informan a EL PROPIETARIO dentro de las 24 horas.")
+    p(d, "En prueba de conformidad se firman dos ejemplares de un mismo tenor.")
+    guardar(d, "autorizacion_venta.docx")
+
+
 if __name__ == "__main__":
     for f in (proyecto_resolucion, dictamen_juridico, providencia_pase, nota,
               contrato_locacion_servicios, acta_recepcion, adenda, inicio_expediente,
-              memorandum, cedula_notificacion, conformidad_factura):
+              memorandum, cedula_notificacion, conformidad_factura, carta_documento, convenio_privado,
+              pedido_documentacion, convenio_honorarios, autorizacion_venta):
         f()
         print("ok", f.__name__)

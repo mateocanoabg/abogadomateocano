@@ -4,6 +4,8 @@
 
 - Catálogo de fuentes públicas (recetas/fuentes_publicas.yaml y docs/FUENTES_PUBLICAS.md): 207 fuentes oficiales y abiertas. Boletines oficiales de las 24 jurisdicciones (17 con dirección verificada el 08-12-2026, 7 por completar), normativa, jurisprudencia de todos los poderes judiciales, 54 repositorios y revistas con OAI-PMH, bibliotecas y libros gratis y legales, datos abiertos, registros públicos de consulta puntual, compras públicas, fuentes del exterior y programas libres que reemplazan Office y Adobe. Cada fuente dice su licencia, si se puede automatizar y cuándo se verificó. Nada de sitios de piratería.
 - Comando fuentes: buscar en el catálogo sin internet, buscar libros que se leen gratis en Open Library, buscar tesis y artículos por OAI-PMH, probar si las direcciones responden y rehacer la guía. También por MCP (buscar_fuentes_publicas, buscar_libro_gratis, buscar_tesis_y_articulos).
+- Cinco modelos nuevos para más oficinas: carta documento o intimación, convenio privado (para certificar firmas ante escribano), convenio de honorarios, autorización de venta de inmueble y pedido de documentación.
+- docs/PARA_QUIEN.md: qué usar en cada tipo de oficina (abogados y estudios, áreas legales del Estado, escribanías y martilleros, contadores, mesas de entradas y gestores, colegios profesionales y defensorías).
 - Comando servicios y docs/SERVICIOS.md: puesta en marcha, soporte mensual por organismo y servicios profesionales del autor. El programa sigue siendo gratis.
 
 ## 0.7.0 (diciembre de 2026)

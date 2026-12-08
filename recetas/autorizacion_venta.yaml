@@ -1,0 +1,22 @@
+nombre: Autorización de venta de inmueble
+descripcion: Autorización del propietario a un corredor o martillero para ofrecer un inmueble (precio, plazo, exclusividad, comisión y documentación).
+documentos:
+  - plantilla: ../plantillas/autorizacion_venta.docx
+    salida: "Autorizacion de venta {inmueble}.docx"
+campos:
+  propietario: {pregunta: Propietario (nombre, DNI o CUIT y domicilio), obligatorio: true}
+  corredor: {pregunta: Corredor o martillero (nombre y domicilio), obligatorio: true}
+  matricula: {pregunta: Matrícula del corredor, obligatorio: true}
+  inmueble: {pregunta: Ubicación del inmueble, obligatorio: true}
+  datos_catastrales: {pregunta: Matrícula o padrón catastral y registral, obligatorio: true}
+  precio: {pregunta: Precio y moneda, obligatorio: true}
+  forma_pago: {pregunta: Forma de pago aceptada}
+  plazo: {pregunta: Plazo de la autorización, obligatorio: true}
+  exclusividad: {pregunta: Exclusividad (por ejemplo "es exclusiva" o "no es exclusiva"), obligatorio: true}
+  comision: {pregunta: Comisión (porcentaje o monto), obligatorio: true}
+  momento_comision: {pregunta: Cuándo se paga (por ejemplo firmarse el boleto)}
+  situacion_dominial: {pregunta: Situación del inmueble (por ejemplo "está inscripto a su nombre y libre de gravámenes"), obligatorio: true}
+  documentacion: {pregunta: Documentos que entrega (título, planos, impuestos al día)}
+  visitas: {pregunta: Cuándo se puede mostrar}
+  lugar: {pregunta: Ciudad}
+  fecha: {calcular: hoy_largo}

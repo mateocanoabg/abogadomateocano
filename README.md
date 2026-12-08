@@ -9,6 +9,8 @@
 
 <p align="center"><b>¿Querés que funcione en tu oficina sin perder tiempo?</b> El programa es gratis. La puesta en marcha, el soporte mensual y el trabajo jurídico alrededor los ofrece su autor: <a href="docs/SERVICIOS.md">servicios del Dr. Mateo Cano</a>.</p>
 
+<p align="center">Sirve a <b>abogados y estudios, áreas legales de provincias y municipios, escribanías y martilleros, contadores, mesas de entradas y gestores, colegios profesionales y defensorías</b>. Qué usar en cada caso: <a href="docs/PARA_QUIEN.md">¿para quién es?</a></p>
+
 ---
 
 ## Para qué sirve
@@ -21,7 +23,7 @@ Buena parte del trabajo con expedientes es pasar datos de un papel a otro: del P
 |---|---|
 | **Armar documentos** | Lee los PDF y Word del expediente (también escaneados, con OCR), encuentra expediente, CUIT, montos, razón social e índice, y arma el proyecto de resolución y el dictamen con los mismos datos. |
 | **Muchos documentos desde una planilla** | Una fila de Excel = una nota, un contrato o una adenda. El programa te da la planilla vacía de cada tipo de documento; la completás y te devuelve todos los Word. |
-| **Modelos listos** | Nota, memorándum, inicio de expediente, proyecto de resolución, dictamen, pase, cédula de notificación, contrato de servicios, adenda, acta de recepción y conformidad de factura. Escritos de cero; cada oficina los adapta. |
+| **Modelos listos** | Nota, memorándum, inicio de expediente, proyecto de resolución, dictamen, pase, cédula de notificación, contrato de servicios, adenda, acta de recepción, conformidad de factura, carta documento, convenio privado, convenio de honorarios, autorización de venta y pedido de documentación. Escritos de cero; cada oficina los adapta. |
 | **Informe de control** | Cada documento sale con un CONTROL.txt: qué dato se usó y de qué archivo y página salió. |
 | **Revisar contratos** | Para cada tipo de contrato (servicios, inmueble, comodato, actuación artística, proveedores, convenio, subsidio, adenda) avisa qué cláusulas faltan, cuáles conviene mirar y qué documentos pedir. |
 | **Revisar cualquier documento** | CUIT con dígito verificador mal, montos en letras distintos de los números, fechas imposibles, huecos sin completar, tildes faltantes. |
