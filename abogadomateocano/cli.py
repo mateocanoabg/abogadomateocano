@@ -301,6 +301,8 @@ def main(argv=None):
     ti.add_argument("--hoy", default="", help="fecha de corte DD/MM/AAAA (para probar)")
     sub.add_parser("servicios", help="soporte, instalación y servicios profesionales del autor")
 
+    from . import cli_empresa
+    cli_empresa.agregar(sub)
     args = p.parse_args(argv)
     for flujo in (sys.stdout, sys.stderr):  # en Windows, con la salida a un archivo, un caracter raro no corta el programa
         try:
@@ -430,6 +432,9 @@ def main(argv=None):
         from . import secretario
         print(secretario.informe_salida(secretario.control_salida(args.archivo, args.autor, args.estricto)))
         return 0
+    from . import cli_empresa as _ce
+    if args.comando in _ce.COMANDOS:
+        return _ce.ejecutar(args)
     if args.comando in ("despacho", "proveido", "paradas", "tiempos"):
         import datetime as _dt
         from . import causas, juzgado

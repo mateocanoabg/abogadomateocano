@@ -317,6 +317,42 @@ def crear_servidor():
         from . import fuentes
         return fuentes.informe_oai(fuentes.oai(fuente_id, palabras, maximo=maximo))
 
+    @srv.tool()
+    def vencimientos_empresa(planilla: str) -> str:
+        """Semáforo de contratos, pólizas, NDA, habilitaciones y todo lo que vence de una empresa (planilla
+        con contraparte, tipo, fin o inicio y meses, preaviso, renovacion). Dice la fecha límite para avisar."""
+        from . import causas, empresa
+        return empresa.informe_vencimientos(empresa.vencimientos(causas.leer_planilla(ruta_segura(planilla))))
+
+    @srv.tool()
+    def controlar_poder(planilla: str, apoderado: str, acto: str = "", monto: float = 0) -> str:
+        """Si un apoderado puede firmar un acto por un monto, según el registro de poderes de la empresa."""
+        from . import causas, empresa
+        return empresa.informe_poder(empresa.controlar_poder(causas.leer_planilla(ruta_segura(planilla)), apoderado, acto, monto or None))
+
+    @srv.tool()
+    def checklist_contrato(si: str = "", no: str = "", monto: float = 0) -> str:
+        """Control de un contrato antes de firmar contra la política de la empresa. si y no: ids separados por coma
+        (renovacion_automatica, rescision_sin_preaviso, jurisdiccion_ajena, moneda_o_indice, sin_tope_responsabilidad,
+        multa_alta, exclusividad, cesion_libre, datos_personales, propiedad_intelectual, garantia_personal, sin_firma_facultada)."""
+        from . import empresa
+        resp = {k.strip(): True for k in si.split(",") if k.strip()}
+        resp.update({k.strip(): False for k in no.split(",") if k.strip()})
+        return empresa.informe_checklist(empresa.checklist(resp, monto or None))
+
+    @srv.tool()
+    def cobranzas_por_antiguedad(planilla: str) -> str:
+        """Saldos de clientes por antigüedad (a vencer, 1 a 30, 31 a 60, 61 a 90, más de 90 días) y orden de cobro."""
+        from . import causas, empresa
+        return empresa.informe_cobranzas(empresa.cobranzas(causas.leer_planilla(ruta_segura(planilla))))
+
+    @srv.tool()
+    def ranking_precedentes(carpeta: str) -> str:
+        """Qué fallos pesan más dentro de una carpeta de fallos (red de citas con peso por antigüedad, sin IA).
+        El puntaje es relativo a la carpeta: antes de citar, leer el fallo."""
+        from . import precedentes
+        return precedentes.informe(precedentes.analizar(ruta_segura(carpeta)))
+
     return srv
 
 

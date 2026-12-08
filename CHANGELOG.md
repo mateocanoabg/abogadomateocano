@@ -1,6 +1,12 @@
 # Cambios
 
 
+## 0.11.0 (diciembre de 2026)
+- Para empresas (pymes, medianas y grandes), docs/EMPRESAS.md: semáforo de vencimientos con fecha límite para avisar la no renovación (contratos, alquileres, pólizas, NDA, habilitaciones, documentación del personal; una o varias planillas, por unidad o sucursal), obligaciones recurrentes corridas a día hábil, ajuste de alquiler con el índice que cargue el usuario, control de poderes y facultades de firma, intereses por tramos con tasas propias, juicios y reclamos de la empresa, checklist de contrato contra la política de la empresa con nivel de firma, calendario societario con los plazos del estatuto, actas y libros, cobranzas por antigüedad con orden de cobro, intimaciones enviadas y recibidas, legajos de proveedores y contratistas (habilitado o bloqueado), matriz de aprobaciones y punto de pedido de stock. Quince comandos y cuatro herramientas MCP.
+- Ranking de precedentes dentro de una carpeta de fallos (comando precedentes, docs/PRECEDENTES.md): red de citas con peso por antigüedad, citas recibidas, fallos posteriores para controlar y citados que faltan. Idea inspirada en el análisis de redes de citas de JurisRank (I. A. Lerer); código propio, sin su servicio ni sus datos.
+- El programa no trae tasas, índices ni topes: los carga el usuario. Lo laboral (liquidaciones, vacaciones, indemnizaciones) sigue afuera hasta cotejar la reforma laboral con el texto oficial.
+
+
 ## 0.10.0 (diciembre de 2026)
 - Funciones para juzgados, funcionarios judiciales y secretarios (docs/JUZGADOS.md): modelos de proveído, cédula y oficio escritos de cero con huecos (comando despacho); control de una providencia antes de firmarla (comando proveido: fecha, plazo en letras y números, notificación, audiencias en días inhábiles, normas a verificar); causas paradas por tramos con agenda para volver a mirarlas (comando paradas); tiempos por tipo de trámite desde una planilla, con mediana, cuartiles y cantidad de casos, sin datos personales (comando tiempos). Tres herramientas MCP nuevas.
 - docs/PARA_QUIEN.md: una oficina nueva (juzgados y secretarías).

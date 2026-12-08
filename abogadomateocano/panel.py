@@ -5,7 +5,7 @@ python -m abogadomateocano panel     abre http://127.0.0.1:8765/
 Solo atiende pedidos de la propia PC (127.0.0.1). Los pedidos que hacen algo son
 POST con un encabezado propio, así una página de otro sitio no puede mandarlos.
 Los archivos subidos y los documentos armados quedan en TuUsuario/abogadomateocano/trabajos.
-Solo librería estándar. Basado en el panel local del Hub Jurídico del mismo autor.
+Solo librería estándar.
 """
 
 import argparse
