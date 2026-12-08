@@ -9,6 +9,7 @@ import unittest
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, RAIZ)
 
+from burocracia_cero.recetas import NO_RECETAS  # noqa: E402
 from burocracia_cero import armar, bitacora, contratos, ensenar, pases, patrones, textos, validar  # noqa: E402
 
 EJ = os.path.join(RAIZ, "ejemplos")
@@ -87,7 +88,7 @@ class TestArmar(unittest.TestCase):
     def test_todas_las_recetas_arman(self):
         carpeta = os.path.join(RAIZ, "recetas")
         for nombre in os.listdir(carpeta):
-            if not nombre.endswith(".yaml") or nombre in ("pases.yaml", "contratos.yaml"):
+            if not nombre.endswith(".yaml") or nombre in NO_RECETAS:
                 continue
             with tempfile.TemporaryDirectory() as tmp:
                 res = armar.armar(os.path.join(carpeta, nombre),

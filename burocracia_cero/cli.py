@@ -8,7 +8,9 @@ Comandos:
   correos    lee avisos del GDE desde tu correo (solo lectura)
   pase       arma un texto de pase para copiar
   ensenar    convierte un Word viejo en plantilla y crea su receta
-  ventana    abre la ventana (sin consola)
+  panel      abre la app en el navegador (recomendado)
+  ia         prueba la IA configurada o resume un expediente
+  ventana    abre la ventana simple (sin navegador)
 """
 
 import argparse
@@ -16,7 +18,7 @@ import json
 import os
 import sys
 
-from . import FIRMA, __version__, armar as _armar, bitacora, contratos, ensenar, extraer, pases, validar
+from . import FIRMA, __version__, armar as _armar, avisos, bitacora, contratos, ensenar, extraer, ia, pases, validar
 
 BANNER = f"""
   ==========================================================
@@ -80,6 +82,7 @@ def main(argv=None):
     b.add_argument("--dias", type=int, default=5, help="días para marcar como demorado")
     b.add_argument("--csv", help="exportar el historial a este .csv")
     b.add_argument("--db", help="ruta de la bitácora (por defecto en tu carpeta de usuario)")
+    b.add_argument("--avisar", action="store_true", help="enviar los demorados por Telegram")
 
     c = sub.add_parser("correos", help="leer avisos del GDE de tu correo (solo lectura)")
     c.add_argument("--servidor", required=True)
@@ -99,7 +102,12 @@ def main(argv=None):
     e.add_argument("--nombre", default="Documento nuevo")
     e.add_argument("--carpeta", default="mis_recetas")
 
-    sub.add_parser("ventana", help="abrir la ventana")
+    sub.add_parser("ventana", help="abrir la ventana simple")
+    pn = sub.add_parser("panel", help="abrir la app en el navegador")
+    pn.add_argument("--puerto", type=int, default=8765)
+    pn.add_argument("--sin-navegador", action="store_true")
+    i = sub.add_parser("ia", help="probar la IA o resumir un expediente")
+    i.add_argument("archivos", nargs="*", help="sin archivos, solo prueba la conexión")
 
     args = p.parse_args(argv)
     print(BANNER)
@@ -143,9 +151,13 @@ def main(argv=None):
         res = bitacora.registrar_bandeja(texto, args.db)
         print(f"En bandeja: {len(res['en_bandeja'])}. Entraron: {len(res['entraron'])}. "
               f"Salieron: {len(res['salieron'])}.")
-        for f in bitacora.informe(args.db, args.dias):
+        filas = bitacora.informe(args.db, args.dias)
+        for f in filas:
             marca = "DEMORADO " if f["demorado"] else ""
             print(f"  {marca}{f['expediente']}: {f['dias']} días (desde {f['desde']})")
+        if args.avisar:
+            avisos.enviar(avisos.texto_demorados(filas))
+            print("Aviso enviado por Telegram.")
     elif args.comando == "correos":
         clave = os.environ.get("BC_CLAVE_CORREO")
         if not clave:
@@ -176,6 +188,16 @@ def main(argv=None):
         for campo, n in conteo.items():
             aviso = "  (no se encontró el texto)" if n == 0 else ""
             print(f"  {campo}: {n} reemplazos{aviso}")
+    elif args.comando == "panel":
+        from .panel import servir
+        return servir(args.puerto, not args.sin_navegador)
+    elif args.comando == "ia":
+        conf = ia.config()
+        print(f"Proveedor: {conf['proveedor']}  Modelo: {conf['modelo']}  Anonimiza: {conf['anonimizar']}")
+        if not args.archivos:
+            print(ia.preguntar("Respondé solo: funcionando"))
+        else:
+            print(ia.resumir_expediente("\n".join(p.texto for p in extraer.leer_varios(args.archivos))))
     elif args.comando == "ventana":
         from .ventana import abrir
         abrir()

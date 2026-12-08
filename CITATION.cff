@@ -6,7 +6,7 @@ authors:
     given-names: "Mateo"
     affiliation: "Abogado, San Fernando del Valle de Catamarca, Argentina"
     email: "abogadomateocano@gmail.com"
-version: "0.1.0"
+version: "0.2.0"
 date-released: "2026-12-08"
 license: Apache-2.0
 keywords: [GDE, administración pública, Argentina, burocracia, expedientes, dictámenes, contratos]

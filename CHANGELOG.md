@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.2.0 (diciembre de 2026)
+
+- App en el navegador (`panel`): armar, revisar contratos, bandeja, pases e IA en pestañas. Solo atiende en la propia PC.
+- IA opcional a elección: local (Ollama, LM Studio), OpenRouter, OpenAI, Anthropic, Gemini o servidor propio, configurada en `.env`. Tapa CUIT, DNI, CBU, correos y expedientes antes de enviar afuera.
+- Campos de receta con `ia:` para completar lo que la búsqueda no encuentra.
+- Avisos por Telegram de expedientes demorados.
+- Controles nuevos: día de la semana contra fecha, horarios después de medianoche, CBU, una parte con varios nombres, figuras jurídicas mezcladas, remisiones a cláusulas inexistentes, anexos citados, párrafos repetidos, años distintos, cuotas que no suman el total, citas nacionales en organismos locales y nombres desactualizados.
+- Control de contratos ampliado: concesión de espacios, contratación directa, legítimo abono, rescisión, ticketing y patrocinio; alertas de título ejecutivo, mora automática, moneda extranjera, confidencialidad, pago en especie y seguros mal armados.
+- Guía de lecciones de expedientes reales (docs/LECCIONES.md).
+
 ## 0.1.0 (diciembre de 2026)
 
 Primera versión pública, creada por el Dr. Mateo Cano.

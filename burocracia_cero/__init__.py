@@ -9,7 +9,7 @@ Argentina). Licencia Apache 2.0: quien lo use o lo redistribuya debe conservar
 el aviso de autoría del archivo NOTICE.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 AUTOR = "Dr. Mateo Cano"
 CONTACTO = "abogadomateocano@gmail.com"
 FIRMA = f"Burocracia Cero {__version__}, creado por el {AUTOR} ({CONTACTO})"

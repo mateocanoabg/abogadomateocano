@@ -19,6 +19,7 @@ campos:
   objeto:
     pregunta: Qué se tramita (por ejemplo "la contratación del servicio de sonido")
     buscar_regex: "(?i)(?:objeto|asunto|referencia)\\s*:\\s*(.+)"
+    ia: "qué se tramita, en una frase"
     obligatorio: true
   interesado:
     pregunta: Nombre o razón social del interesado

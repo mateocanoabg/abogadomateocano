@@ -26,16 +26,19 @@ Esos errores frenan expedientes, generan observaciones y, a veces, abren la puer
 | **Bitácora de bandeja** | Pegás tu bandeja de tareas del GDE y registra qué entró, qué salió y cuántos días lleva cada expediente. Marca los demorados. Exporta a Excel. Opcional: lee los correos de aviso en modo solo lectura. |
 | **Textos de pase** | Pases frecuentes listos para copiar y pegar, con los datos que faltan marcados. |
 | **Enseñarle un documento nuevo** | Le das un Word viejo, le decís qué partes cambian, y lo convierte en plantilla con su receta. Sin programar. |
+| **IA a elección (opcional)** | Cada usuario conecta la IA que quiera: una local y gratis en su PC, o la de su preferencia con su clave. Lee el expediente, resume y marca faltantes. Antes de enviar afuera tapa CUIT, DNI, CBU y correos. Ver [docs/IA_Y_AVISOS.md](docs/IA_Y_AVISOS.md). |
+| **Avisos por Telegram (opcional)** | Te avisa los expedientes demorados en tu propio bot. |
+| **Lecciones de expedientes reales** | Los errores que más se repiten en contratos del Estado, convertidos en controles. Ver [docs/LECCIONES.md](docs/LECCIONES.md). |
 
-**No entra al GDE, no usa usuario ni clave y no envía nada a internet.** Todo queda en la PC de quien lo usa.
+**No entra al GDE, no usa usuario ni clave y no envía nada a internet** (salvo que vos actives una IA externa o los avisos). Todo queda en la PC de quien lo usa.
 
 ## Cómo se usa
 
-### Con ventana (Windows)
+### La app (Windows)
 
 1. Instalá Python gratis desde python.org (marcá "Add Python to PATH").
 2. Bajá este repositorio (botón verde "Code", luego "Download ZIP") y descomprimilo.
-3. Doble clic en `iniciar_windows.bat`. La primera vez instala lo necesario.
+3. Doble clic en `iniciar_windows.bat`. La primera vez instala lo necesario y después abre la app en tu navegador, con pestañas para armar, revisar contratos, bandeja, pases e IA. Funciona solo en tu PC.
 
 ### Por consola
 
@@ -51,8 +54,15 @@ python -m burocracia_cero contrato mi_contrato.docx --tipo locacion_servicios
 # Revisar cualquier documento
 python -m burocracia_cero revisar dictamen.docx
 
-# Registrar la bandeja (pegás y cerrás con Ctrl+Z y Enter)
-python -m burocracia_cero bandeja
+# Registrar la bandeja (pegás y cerrás con Ctrl+Z y Enter); --avisar la envía por Telegram
+python -m burocracia_cero bandeja --avisar
+
+# Abrir la app en el navegador
+python -m burocracia_cero panel
+
+# Probar la IA configurada o resumir un expediente
+python -m burocracia_cero ia
+python -m burocracia_cero ia expediente.pdf
 
 # Ver y armar textos de pase
 python -m burocracia_cero pase

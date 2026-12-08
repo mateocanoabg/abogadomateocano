@@ -16,7 +16,8 @@ def _recetas():
     rutas = []
     for c in carpetas:
         rutas += glob.glob(os.path.join(c, "**", "*.yaml"), recursive=True)
-    return sorted(r for r in rutas if os.path.basename(r) not in ("pases.yaml", "contratos.yaml"))
+    from .recetas import NO_RECETAS
+    return sorted(r for r in rutas if os.path.basename(r) not in NO_RECETAS)
 
 
 class Ventana(tk.Tk):

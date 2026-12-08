@@ -1,7 +1,9 @@
 # Control de contratos del Estado.
-# "buscar" son palabras o expresiones regulares (sin tildes, en minúscula).
-# Si una cláusula no aparece, el control avisa. Sumá tus tipos al final.
+# "buscar" son palabras o expresiones regulares (se comparan sin tildes y en minúscula).
+# Si una cláusula no aparece, el control avisa. Si aparece una alerta roja, también.
+# Las listas salen de errores reales frecuentes en contratos de organismos públicos.
 # Es una ayuda para no olvidarse de nada: no reemplaza la lectura de quien firma.
+# Porcentajes y plazos quedan sin cifra: cada organismo los define según su norma.
 
 comunes:
   clausulas:
@@ -15,77 +17,114 @@ comunes:
       buscar: ["plazo", "vigencia"]
     - nombre: Precio o monto total, en números y en letras
       buscar: ["pesos .*\\(\\s*\\$", "monto total", "precio"]
-    - nombre: Forma y condiciones de pago (contra qué se paga y en qué plazo)
+    - nombre: Forma y condiciones de pago (contra conformidad y factura)
       buscar: ["forma de pago", "se abonara", "pago se efectuara", "factura"]
     - nombre: Imputación presupuestaria o partida
       buscar: ["imputa", "partida", "presupuest"]
     - nombre: Causales de rescisión
       buscar: ["rescision", "rescindir", "resolver el contrato"]
-    - nombre: Penalidades o multas por incumplimiento
+    - nombre: Penalidades o multas por incumplimiento (con tope)
       buscar: ["penalidad", "multa", "incumplimiento"]
+    - nombre: Fuerza mayor o caso fortuito (que proteja a las dos partes)
+      buscar: ["fuerza mayor", "caso fortuito"]
     - nombre: Domicilios especiales o electrónicos para notificaciones
       buscar: ["domicilio especial", "domicilio electronico", "constituyen domicilio", "notificaciones"]
-    - nombre: Jurisdicción (tribunales que corresponden)
+    - nombre: Jurisdicción de los tribunales del Estado contratante
       buscar: ["jurisdiccion", "tribunales"]
-    - nombre: Prohibición de ceder el contrato sin autorización
-      buscar: ["ceder", "cesion", "transferir"]
+    - nombre: Prohibición de ceder o subcontratar sin autorización
+      buscar: ["ceder", "cesion", "transferir", "subcontrat"]
+    - nombre: Distribución del impuesto de sellos (la exención del Estado cubre solo su parte)
+      buscar: ["sellos", "sellado"]
     - nombre: Lugar, fecha y cantidad de ejemplares
       buscar: ["ejemplares", "a un solo efecto", "en la ciudad de"]
   alertas_rojas:
-    - nombre: Pago adelantado total (pide garantía o pago contra entrega)
-      buscar: ["pago total anticipado", "100\\s*% .*anticip", "por adelantado la totalidad"]
-    - nombre: Renovación automática sin límite
+    - nombre: Pago adelantado total o anticipo sin garantía
+      buscar: ["pago total anticipado", "100\\s*%.{0,40}anticip", "por adelantado la totalidad", "anticipo"]
+    - nombre: Renovación automática (exige acto administrativo que la habilite)
       buscar: ["renovacion automatica", "se renovara automaticamente", "prorroga automatica"]
-    - nombre: El organismo renuncia a derechos o reclamos
-      buscar: ["renuncia a (todo|cualquier) reclamo", "el (ministerio|organismo|estado) renuncia"]
-    - nombre: Ajuste de precio sin índice ni tope
-      buscar: ["ajuste a criterio", "podra ajustar el precio", "actualizacion a criterio"]
-    - nombre: Jurisdicción fuera de la provincia o arbitraje privado
-      buscar: ["arbitraje", "tribunales de otra"]
-    - nombre: Huecos sin completar (puntos, rayas o XXX)
-      buscar: ["\\.{8,}", "_{6,}", "x{4,}"]
+    - nombre: El organismo renuncia a derechos, reclamos o a su fuero
+      buscar: ["renuncia a (todo|cualquier) reclamo", "el (ministerio|organismo|estado|municipio) renuncia", "renuncia(n)? al fuero"]
+    - nombre: Ajuste de precio sin índice ni tope, o con índices raros
+      buscar: ["ajuste a criterio", "podra ajustar el precio", "actualizacion a criterio", "precio del combustible", "precio de la nafta"]
+    - nombre: Jurisdicción fuera del territorio o arbitraje privado
+      buscar: ["arbitraje", "tribunales de otra", "tribunales ordinarios de la ciudad (autonoma )?de buenos aires", "tribunales de capital federal"]
+    - nombre: Título ejecutivo o vía ejecutiva contra el Estado
+      buscar: ["titulo ejecutivo", "via ejecutiva"]
+    - nombre: Mora automática a favor de una sola parte
+      buscar: ["mora automatica", "mora se producira de pleno derecho"]
+    - nombre: Confidencialidad sobre el monto o las partes (choca con el acceso a la información pública)
+      buscar: ["confidencial"]
+    - nombre: Obligaciones en moneda extranjera
+      buscar: ["dolares", "usd", "u\\$s", "moneda extranjera"]
+    - nombre: Facultades "arbitrarias" o "discrecionales" de una parte
+      buscar: ["arbitrari", "discrecional", "a su solo criterio", "a exclusivo criterio"]
+    - nombre: Pago en especie (requiere autorización previa y valuación en anexo)
+      buscar: ["en especie", "canje"]
+    - nombre: Huecos sin completar (puntos, rayas, XXX o corchetes)
+      buscar: ["\\.{8,}", "_{6,}", "x{4,}", "\\[ *\\]", "n[°º] *_+"]
     - nombre: Montos indeterminados ("a convenir", "a definir")
       buscar: ["a convenir", "a definir", "a determinar"]
+    - nombre: Canon o pago irrestituible aun si incumple el Estado
+      buscar: ["no sera reintegr", "irrestituible", "no reembolsable"]
+    - nombre: Exclusividad sin plazo o extendida a ediciones futuras
+      buscar: ["exclusividad.{0,80}(futuras|siguientes|indefinid)", "ediciones futuras"]
+    - nombre: Seguro con no repetición contra el organismo en lugar de a favor del Estado
+      buscar: ["no repeticion contra"]
   documentos:
-    - Constancia de inscripción en ARCA (ex AFIP) vigente
-    - Constancia de inscripción en Rentas de la provincia
-    - DNI del firmante y, si es persona jurídica, estatuto y poder o acta de designación
-    - Certificado de no deudor alimentario, si la provincia lo exige
+    - Constancia de inscripción en ARCA vigente
+    - Constancia de inscripción en Rentas de la jurisdicción, vigente
+    - DNI del firmante y, si es persona jurídica, estatuto y poder o acta que acredite que puede obligarla
     - Inscripción en el registro de proveedores, si corresponde
     - Afectación o reserva presupuestaria
     - Nota o pedido que origina el trámite, con la justificación
+    - Informe técnico del área que pide
+    - Constancia de que la cuenta de cobro está a nombre y CUIT de la contraparte
+    - Todos los anexos que el contrato menciona, firmados
 
 tipos:
   general:
     nombre: Contrato general
+
   locacion_servicios:
     nombre: Locación de servicios u obra
     clausulas:
       - nombre: Detalle de las tareas o entregables
-        buscar: ["tareas", "servicios", "entregable", "prestara"]
+        buscar: ["tareas", "entregable", "prestara"]
       - nombre: Aclaración de que no hay relación laboral
         buscar: ["relacion laboral", "relacion de dependencia", "vinculo laboral"]
-      - nombre: Seguro o responsabilidad del prestador
-        buscar: ["seguro", "responsabilidad"]
+      - nombre: Obligaciones laborales, previsionales y seguros a cargo del prestador
+        buscar: ["previsional", "seguro"]
+      - nombre: Propiedad de los resultados del trabajo
+        buscar: ["propiedad", "resultados", "derechos sobre"]
+      - nombre: Datos personales (si los maneja, como encargado de tratamiento)
+        buscar: ["datos personales", "encargado de tratamiento"]
     documentos:
-      - Currículum o antecedentes que justifiquen la elección
-      - Factura o constancia de que puede facturar
+      - Antecedentes que justifiquen la elección
+      - Estimación de costo
+
   locacion_inmueble:
-    nombre: Locación de inmueble, sala o predio
+    nombre: Locación de inmueble (el Estado alquila)
     clausulas:
       - nombre: Descripción del inmueble (dirección, datos catastrales, estado)
         buscar: ["inmueble", "catastr", "ubicado en"]
       - nombre: Destino del uso
         buscar: ["destino", "destinado"]
+      - nombre: Canon con índice de ajuste e índice sustituto
+        buscar: ["indice", "ajuste"]
+      - nombre: Refacciones y reparaciones a cargo del propietario
+        buscar: ["refaccion", "reparacion", "mejoras"]
       - nombre: Quién paga servicios, impuestos y expensas
         buscar: ["servicios", "impuestos", "expensas"]
-      - nombre: Depósito o garantía
-        buscar: ["deposito", "garantia"]
-      - nombre: Estado de entrega y devolución (inventario)
-        buscar: ["inventario", "estado de conservacion", "restituir", "devolver"]
+      - nombre: Rescisión por oportunidad con preaviso (solo daño emergente)
+        buscar: ["preaviso", "oportunidad", "dano emergente"]
+      - nombre: Acta de restitución (estado, llaves, qué pasa si el locador no viene)
+        buscar: ["restitucion", "llaves", "acta de entrega", "consignacion"]
     documentos:
-      - Título o constancia que acredite que quien alquila puede hacerlo
-      - Informe de dominio o de inhibiciones, si corresponde
+      - Informe de dominio y capacidad del locador (poder o declaratoria si corresponde)
+      - Tasación o informe de precio de mercado
+      - Informe técnico del inmueble
+      - Acto de adjudicación y autorización de firma
+
   comodato:
     nombre: Comodato (préstamo de uso gratuito)
     clausulas:
@@ -93,32 +132,71 @@ tipos:
         buscar: ["gratuit", "sin cargo", "comodato"]
       - nombre: Destino y prohibición de darle otro uso
         buscar: ["destino", "destinado", "exclusivamente"]
+      - nombre: Conservación y gastos
+        buscar: ["conservacion", "conservar", "gastos"]
       - nombre: Obligación de devolver y en qué estado
         buscar: ["restituir", "devolver", "restitucion"]
       - nombre: Seguro y responsabilidad por daños
-        buscar: ["seguro", "daños", "danos", "responsabilidad"]
+        buscar: ["seguro", "danos", "responsabilidad"]
     alertas_rojas:
       - nombre: Comodato que en realidad cobra (si hay precio es locación)
         buscar: ["canon", "alquiler mensual"]
+    documentos:
+      - Acreditación de titularidad o disponibilidad del bien
+      - Inventario o acta de estado del bien
+      - Acto que autoriza el comodato
+
+  concesion_espacio:
+    nombre: Concesión o permiso de uso de espacios (stands, cantinas, bares)
+    clausulas:
+      - nombre: Canon en letras y en números
+        buscar: ["canon"]
+      - nombre: Garantía
+        buscar: ["garantia"]
+      - nombre: Seguros con no repetición a favor del Estado
+        buscar: ["no repeticion", "seguro"]
+      - nombre: Multa por demora en entregar las pólizas
+        buscar: ["poliza"]
+      - nombre: Reglamento del rubro adjunto
+        buscar: ["reglamento"]
+      - nombre: Normas laborales y prohibición de trabajo infantil
+        buscar: ["trabajo infantil", "laboral"]
+      - nombre: Restitución del espacio
+        buscar: ["restitu", "desocupar", "devolver el espacio"]
+    alertas_rojas:
+      - nombre: Pólizas que se entregan después de ocupar el espacio
+        buscar: ["poliza.{0,60}(posterior|despues)"]
+
   actuacion_artistica:
     nombre: Actuación artística o evento
     clausulas:
-      - nombre: Fecha, hora, lugar y duración de la actuación
-        buscar: ["duracion", "minutos", "horario", "hora"]
-      - nombre: Rider técnico y quién lo provee
-        buscar: ["rider", "sonido", "iluminacion", "tecnic"]
-      - nombre: Qué pasa si se suspende (clima, fuerza mayor)
-        buscar: ["suspension", "suspend", "fuerza mayor", "caso fortuito", "clima"]
-      - nombre: Derechos de imagen y de autor (SADAIC, AADI-CAPIF u otros)
-        buscar: ["imagen", "sadaic", "derechos de autor", "aadi"]
-      - nombre: Traslado, alojamiento y viáticos, quién los paga
+      - nombre: Fecha, hora y lugar (aclarando el día si cruza medianoche)
+        buscar: ["horario", "hora", "escenario", "lugar"]
+      - nombre: Requisitos técnicos (rider) adjuntos y firmados, con tope de costo
+        buscar: ["rider", "requisitos tecnicos", "sonido", "iluminacion"]
+      - nombre: Qué pasa si no se cumplen los requisitos técnicos (plazo para subsanar)
+        buscar: ["subsanar", "incumplimiento del rider", "requisitos tecnicos"]
+      - nombre: Penalidad por cancelación o inasistencia, con escala
+        buscar: ["cancelacion", "inasistencia", "no se presentare"]
+      - nombre: Suspensión por clima o fuerza mayor (para las dos partes)
+        buscar: ["suspension", "suspend", "fuerza mayor", "clima"]
+      - nombre: Uso de imagen y difusión institucional
+        buscar: ["imagen", "difusion"]
+      - nombre: Derechos de autor a cargo de la contraparte (SADAIC, AADI-CAPIF u otros)
+        buscar: ["sadaic", "derechos de autor", "aadi"]
+      - nombre: Transmisión audiovisual
+        buscar: ["transmision", "streaming", "audiovisual"]
+      - nombre: Traslado, alojamiento y viáticos
         buscar: ["traslado", "alojamiento", "viatico", "hospedaje"]
     documentos:
-      - Carta de exclusividad o poder del representante, si firma un tercero
+      - Informe técnico y antecedentes del artista
+      - Fundamento de la elección y prueba de la exclusividad, si se invoca
+      - Contrato completo con todos sus anexos firmados
+
   servicios_proveedor:
-    nombre: Compra o servicio de proveedor (contratación directa o licitación)
+    nombre: Compra o servicio de proveedor
     clausulas:
-      - nombre: Número del procedimiento de selección (contratación directa o licitación)
+      - nombre: Número del procedimiento de selección
         buscar: ["contratacion directa", "licitacion", "concurso"]
       - nombre: Plazo y lugar de entrega
         buscar: ["entrega", "lugar de entrega"]
@@ -129,34 +207,136 @@ tipos:
     documentos:
       - Presupuestos comparados o justificación de la excepción
       - Acta o informe de evaluación de ofertas
+
+  contratacion_directa:
+    nombre: Expediente de contratación directa (para el dictamen)
+    clausulas:
+      - nombre: Un solo encuadre legal del procedimiento
+        buscar: ["encuadr", "conforme (articulo|art\\.)"]
+      - nombre: Norma habilitante citada (y la de excepción, si hay)
+        buscar: ["ley", "decreto"]
+      - nombre: Valor vigente de la unidad de contratación con la norma que lo fija
+        buscar: ["modulo", "unidad de contratacion", "valor del modulo"]
+      - nombre: Prueba de la urgencia o exclusividad invocada
+        buscar: ["urgencia", "exclusividad", "unico proveedor"]
+    alertas_rojas:
+      - nombre: Posible desdoblamiento de montos para no superar el tope
+        buscar: ["desdobl", "fraccionamiento"]
+    documentos:
+      - Norma de excepción AGREGADA al expediente (y que el archivo sea esa norma)
+      - Resolución que fija el valor vigente de la unidad de contratación
+      - Declaraciones juradas de domicilio e incompatibilidades
+      - Acreditación de quien firma por la empresa
+
   convenio:
     nombre: Convenio entre organismos o con entidades
     clausulas:
-      - nombre: Obligaciones de cada parte por separado
-        buscar: ["obligaciones", "se compromete", "a cargo de"]
-      - nombre: Responsables de seguimiento
-        buscar: ["coordinador", "responsable", "seguimiento"]
+      - nombre: Aportes y obligaciones de cada parte por separado
+        buscar: ["obligaciones", "se compromete", "a cargo de", "aporte"]
+      - nombre: Responsables y comisión de seguimiento
+        buscar: ["coordinador", "responsable", "seguimiento", "comision"]
+      - nombre: Quién contrata a terceros y aviso previo al Estado
+        buscar: ["terceros", "contratar"]
+      - nombre: Propiedad de los resultados
+        buscar: ["propiedad", "resultados"]
       - nombre: Rendición de cuentas, si hay fondos
         buscar: ["rendicion", "rendir"]
+    documentos:
+      - Acto o autorización de firma
+      - Previsión presupuestaria si hay aportes
+
   subsidio:
     nombre: Subsidio o aporte
     clausulas:
-      - nombre: Destino del dinero
+      - nombre: Destino específico del dinero
         buscar: ["destino", "destinado", "aplicara"]
       - nombre: Plazo y forma de rendición
         buscar: ["rendicion", "rendir"]
-      - nombre: Consecuencia si no se rinde (devolución)
+      - nombre: Obligación de reintegrar saldos o gastos no admitidos
         buscar: ["reintegr", "devolver", "devolucion"]
+      - nombre: Sanción si no rinde
+        buscar: ["sancion", "inhabilit", "no podra recibir"]
     documentos:
-      - Personería o datos de la entidad beneficiaria
+      - Personería de la entidad beneficiaria
       - Cuenta bancaria a nombre del beneficiario
+      - Presupuesto del destino
+      - Constancia de no tener rendiciones pendientes
+
+  legitimo_abono:
+    nombre: Legítimo abono (reconocer y pagar algo ya prestado)
+    clausulas:
+      - nombre: Prestación efectivamente recibida y probada
+        buscar: ["efectivamente", "prestado", "recibido", "conformidad"]
+      - nombre: Pago limitado al valor probado (sin lucro ni penalidades)
+        buscar: ["razonabilidad", "valor", "precio de mercado"]
+      - nombre: Aclaración de que no genera derecho a futuras contrataciones
+        buscar: ["futuras contrataciones", "no genera derecho"]
+      - nombre: Informe sobre el origen de la omisión y posible responsabilidad
+        buscar: ["omision", "responsabilidad", "sumario"]
+    documentos:
+      - Conformidad de recepción y factura
+      - Informe de razonabilidad del precio
+      - Crédito presupuestario
+
   adenda_prorroga:
     nombre: Adenda o prórroga
     clausulas:
       - nombre: Cita del contrato original que se modifica
         buscar: ["contrato original", "contrato suscripto", "contrato celebrado", "clausula"]
-      - nombre: Qué se modifica exactamente y qué sigue igual
-        buscar: ["modifica", "subsisten", "mantienen", "vigentes"]
+      - nombre: Texto íntegro de la cláusula nueva y ratificación del resto
+        buscar: ["modifica", "subsisten", "mantienen", "ratific", "vigentes"]
+      - nombre: Que el pliego o contrato original prevea la prórroga
+        buscar: ["pliego", "prevista", "previsto"]
     alertas_rojas:
       - nombre: Prórroga firmada después de vencido el contrato
         buscar: ["vencido", "con efecto retroactivo"]
+    documentos:
+      - Contrato base y acto que autoriza la adenda (misma jerarquía que el original)
+      - Conformidad de la contraparte y garantías y seguros ampliados
+      - Verificación de topes de ampliación
+
+  rescision:
+    nombre: Rescisión
+    clausulas:
+      - nombre: Causal clara (culpa, oportunidad o mutuo acuerdo)
+        buscar: ["culpa", "oportunidad", "mutuo acuerdo", "incumplimiento"]
+      - nombre: Devolución proporcional de lo no devengado
+        buscar: ["proporcional", "no devengado", "saldo"]
+      - nombre: Destino de garantías y penalidades
+        buscar: ["garantia", "penalidad"]
+      - nombre: Acta de restitución
+        buscar: ["restitucion", "acta"]
+    documentos:
+      - Notificación fehaciente
+      - Informe de incumplimiento (si es por culpa)
+      - Liquidación de saldos
+
+  ticketing:
+    nombre: Venta de entradas (ticketing)
+    clausulas:
+      - nombre: Tope de comisión
+        buscar: ["comision"]
+      - nombre: Acceso del Estado al sistema de ventas
+        buscar: ["acceso", "reportes", "sistema de venta"]
+      - nombre: Liquidación final con plazo
+        buscar: ["liquidacion"]
+      - nombre: Protección de datos de los compradores
+        buscar: ["datos personales"]
+    alertas_rojas:
+      - nombre: Mínimo garantizado a favor del operador
+        buscar: ["minimo garantizado"]
+      - nombre: Doble cargo al público
+        buscar: ["cargo por servicio.{0,80}cargo"]
+
+  patrocinio:
+    nombre: Patrocinio
+    clausulas:
+      - nombre: El Estado conserva la dirección del evento y el nombre oficial
+        buscar: ["direccion", "programacion", "nombre oficial"]
+      - nombre: Exclusividad acotada al rubro y a la edición
+        buscar: ["exclusividad", "rubro"]
+      - nombre: Aportes por la vía presupuestaria oficial
+        buscar: ["aporte", "cuenta oficial", "tesoreria"]
+    alertas_rojas:
+      - nombre: El patrocinante decide la programación
+        buscar: ["patrocinante.{0,60}(definira|decidira|elegira)"]

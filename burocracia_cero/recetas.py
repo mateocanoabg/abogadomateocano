@@ -13,6 +13,9 @@ import yaml
 
 from . import patrones, textos, validar
 
+# Archivos de configuración que están en recetas/ pero no son recetas
+NO_RECETAS = {"pases.yaml", "contratos.yaml", "citas.yaml"}
+
 CALCULOS = {
     "hoy": lambda v, c: _dt.date.today().strftime("%d/%m/%Y"),
     "hoy_largo": lambda v, c: textos.fecha_larga(),
@@ -48,7 +51,8 @@ class Receta:
                 return os.path.abspath(c)
         raise FileNotFoundError(f"No encuentro la plantilla {rel}")
 
-    def resolver(self, paginas, datos_manual=None, preguntar=None, corregir_tildes=True):
+    def resolver(self, paginas, datos_manual=None, preguntar=None, corregir_tildes=True,
+                 usar_ia=True):
         """Completa los campos. Devuelve (valores, origen, alertas)."""
         datos_manual = datos_manual or {}
         valores, origen, alertas = {}, {}, []
@@ -77,6 +81,21 @@ class Receta:
                     valores[nombre] = encontrado
                     origen[nombre] = pag.origen
                     break
+
+        # 2 bis) lo que no se encontró y tiene "ia:" se le pregunta a la IA configurada
+        pendientes = {n: (c or {}).get("ia") for n, c in self.campos.items()
+                      if (c or {}).get("ia") and valores.get(n) in (None, "")}
+        if pendientes and usar_ia and paginas:
+            from . import ia
+            if ia.activa():
+                texto = "\n".join(p.texto for p in paginas)
+                try:
+                    for n, v in ia.extraer_campos(texto, pendientes).items():
+                        if v:
+                            valores[n] = v
+                            origen[n] = "IA (verificar)"
+                except Exception as e:  # la IA es opcional: si falla, se sigue sin ella
+                    alertas.append(f"IA no disponible: {e}")
 
         # 3) listas (por ejemplo antecedentes "a orden N")
         for nombre, conf in self.listas.items():

@@ -1,0 +1,16 @@
+# Citas y nombres que suelen estar mal. "buscar" es una expresión regular (sin distinguir mayúsculas).
+# Cada organismo puede sumar su lista negra de citas erróneas conocidas.
+# Todo aviso es para revisar: el texto oficial manda.
+
+- buscar: "\\bAFIP\\b|Administraci[oó]n Federal de Ingresos P[uú]blicos"
+  aviso: "AFIP hoy se llama ARCA (Agencia de Recaudación y Control Aduanero). Revisar si el texto es actual."
+- buscar: "C[oó]digo Civil(?! y Comercial)"
+  aviso: "El Código Civil fue reemplazado por el Código Civil y Comercial (vigente desde agosto de 2015). Revisar si la cita es correcta."
+- buscar: "Ley\\s*N?[°º]?\\s*27\\.?275"
+  aviso: "Ley 27.275 es la ley NACIONAL de acceso a la información. En un organismo provincial o municipal, citar la norma local."
+- buscar: "Ley\\s*N?[°º]?\\s*25\\.?188"
+  aviso: "Ley 25.188 es la ley NACIONAL de ética pública. En un organismo provincial o municipal, revisar la norma local."
+- buscar: "Decreto\\s*N?[°º]?\\s*1023/0?1|Decreto\\s*N?[°º]?\\s*1030/16"
+  aviso: "Es el régimen NACIONAL de contrataciones. En una provincia o municipio, citar el régimen local."
+- buscar: "Ley\\s*N?[°º]?\\s*19\\.?549"
+  aviso: "Ley 19.549 es la ley NACIONAL de procedimiento administrativo. En una provincia, citar el código o ley local."

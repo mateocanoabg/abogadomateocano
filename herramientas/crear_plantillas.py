@@ -151,7 +151,14 @@ def contrato_locacion_servicios():
                                           "aplicar una multa de {{ multa }}, sin perjuicio de la rescisión."),
         ("RESCISIÓN", "EL COMITENTE podrá rescindir el contrato por incumplimiento, o sin causa con un preaviso "
                       "de {{ preaviso }}, pagando solo los servicios efectivamente prestados."),
-        ("CESIÓN", "EL PRESTADOR no podrá ceder ni transferir este contrato sin autorización escrita."),
+        ("FUERZA MAYOR", "Ninguna de las partes responde por el incumplimiento causado por caso fortuito o "
+                         "fuerza mayor debidamente acreditado. En ese caso se pagará solo lo efectivamente prestado."),
+        ("PROPIEDAD Y DATOS", "Los resultados del trabajo son propiedad de EL COMITENTE. Si EL PRESTADOR accede a "
+                              "datos personales, lo hace como encargado de tratamiento, solo para este contrato y "
+                              "con deber de reserva."),
+        ("CESIÓN", "EL PRESTADOR no podrá ceder, transferir ni subcontratar este contrato sin autorización escrita."),
+        ("SELLOS", "El impuesto de sellos se distribuye por partes iguales; la parte de EL COMITENTE queda "
+                   "alcanzada por la exención que le corresponda."),
         ("DOMICILIOS Y NOTIFICACIONES", "Las partes constituyen domicilio especial en los indicados y "
                                         "domicilio electrónico en {{ email }}, donde serán válidas las notificaciones."),
         ("JURISDICCIÓN", "Para cualquier controversia las partes se someten a los tribunales ordinarios de "

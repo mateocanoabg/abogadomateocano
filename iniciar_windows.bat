@@ -7,4 +7,4 @@ if not exist .venv (
   python -m venv .venv
   .venv\Scripts\python -m pip install -r requirements.txt
 )
-.venv\Scripts\python -m burocracia_cero ventana
+.venv\Scripts\python -m burocracia_cero panel
