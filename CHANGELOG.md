@@ -4,6 +4,7 @@
 ## 0.11.1 (diciembre de 2026)
 - El panel y el chat incorporan el semáforo de vencimientos de empresas: sección "Empresas" en el panel (subir una planilla .csv o .xlsx, ver el informe y bajar el semáforo en .csv, con planilla de ejemplo de datos ficticios) y en el chat de la página de prueba (planilla .csv o ejemplo; se calcula en el navegador, no sube nada).
 - Planilla de ejemplo en ejemplos/vencimientos_ficticio.csv.
+- recetas/tabla_societaria.yaml: tabla editable de plazos societarios (SA, SRL y SAS) con norma y estado; solo trae lo cotejado con el texto de la Ley 19.550, el resto figura como "verificar".
 
 
 ## 0.11.0 (diciembre de 2026)

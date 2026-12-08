@@ -1,7 +1,5 @@
 import io
-import json
 import threading
-import urllib.request
 from http.server import ThreadingHTTPServer
 
 from abogadomateocano import empresa, panel
@@ -24,6 +22,17 @@ def test_planilla_ejemplo_se_lee_y_da_semaforo():
 
 
 def test_panel_tiene_seccion_empresas():
-    html = panel.PAGINA if hasattr(panel, "PAGINA") else ""
     src = open(panel.__file__, encoding="utf-8").read()
     assert 'id="empresas"' in src and "/api/vencimientos" in src
+
+
+def test_tabla_societaria_carga_y_marca_estado():
+    import os
+    import yaml
+    ruta = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "recetas", "tabla_societaria.yaml")
+    with open(ruta, encoding="utf-8") as f:
+        d = yaml.safe_load(f)
+    assert set(d) == {"sociedad_anonima", "sociedad_de_responsabilidad_limitada", "sociedad_por_acciones_simplificada"}
+    for filas in d.values():
+        for x in filas:
+            assert x["estado"] in ("verificado", "verificar") and x["norma"]

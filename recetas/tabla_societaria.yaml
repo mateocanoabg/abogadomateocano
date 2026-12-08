@@ -1,0 +1,63 @@
+# Tabla de referencia de plazos societarios. EDITABLE: corregila con el texto de tu estatuto o contrato.
+# Solo figuran datos cotejados con el texto actualizado de la Ley 19.550 en InfoLEG (08/12/2026).
+# estado: verificado = leído en el texto oficial; verificar = lo dice una fuente secundaria, falta leer el texto.
+# El programa no la aplica solo: sirve para completar la planilla de "societario" con la fecha que corresponda.
+sociedad_anonima:
+  - tema: asamblea ordinaria de estados contables
+    regla: convocar dentro de los 4 meses del cierre del ejercicio
+    norma: Ley 19.550, art. 234 (último párrafo)
+    estado: verificado
+  - tema: convocatoria, primera
+    regla: edictos por 5 días, con 10 días de anticipación como mínimo y no más de 30
+    norma: Ley 19.550, art. 237
+    estado: verificado
+  - tema: convocatoria, segunda
+    regla: se celebra dentro de los 30 días siguientes; edictos por 3 días con 8 de anticipación como mínimo
+    norma: Ley 19.550, art. 237
+    estado: verificado
+  - tema: pedido de convocatoria por accionistas
+    regla: con el 5 por ciento del capital, la asamblea se celebra en 40 días como máximo desde la solicitud
+    norma: Ley 19.550, art. 236
+    estado: verificado
+  - tema: mandato de directores
+    regla: no puede exceder de 3 ejercicios (reelegibles); salvo el caso del art. 281 inc. d
+    norma: Ley 19.550, art. 257
+    estado: verificado
+  - tema: mandato de síndicos
+    regla: no puede exceder de 3 ejercicios; siguen hasta ser reemplazados
+    norma: Ley 19.550, art. 287
+    estado: verificado
+sociedad_de_responsabilidad_limitada:
+  - tema: mandato de gerentes
+    regla: tiempo determinado o indeterminado, según el contrato o una designación posterior; no hay máximo legal
+    norma: Ley 19.550, art. 157
+    estado: verificado
+  - tema: resoluciones sin reunión
+    regla: si el contrato no regula la forma, vale la consulta simultánea con respuesta dentro de los 10 días
+    norma: Ley 19.550, art. 159
+    estado: verificado
+  - tema: estados contables, si el capital alcanza el monto del art. 299 inc. 2
+    regla: asamblea convocada dentro de los 4 meses del cierre; sigue las normas de la SA con citación personal u otro medio fehaciente
+    norma: Ley 19.550, art. 159
+    estado: verificado
+  - tema: estados contables, si el capital NO alcanza ese monto
+    regla: depende del contrato social; no hay plazo legal propio confirmado
+    norma: Ley 19.550, arts. 159 y 160
+    estado: verificar
+  - tema: actas de reuniones
+    regla: se firman dentro del quinto día de concluido el acuerdo; la documentación de respuesta se conserva 3 años
+    norma: Ley 19.550, art. 162
+    estado: verificado
+sociedad_por_acciones_simplificada:
+  - tema: administradores
+    regla: se designan en el instrumento constitutivo o después; el plazo lo fija el instrumento (no hay máximo legal confirmado)
+    norma: Ley 27.349, art. 50
+    estado: verificar
+  - tema: libros
+    regla: registros digitales (libro de actas, registro de acciones, diario, inventario y balances)
+    norma: Ley 27.349, arts. 47, 52 y 58; RG IGJ 6/2017 (rige en CABA; en Catamarca consultar al Registro Público)
+    estado: verificar
+  - tema: plazo para tratar estados contables
+    regla: lo fija el instrumento constitutivo; no hay plazo legal propio confirmado
+    norma: Ley 27.349
+    estado: verificar
