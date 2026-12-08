@@ -1,6 +1,6 @@
 # Recursos externos para seguir mejorando
 
-Proyectos públicos que sirven de idea o de pieza para próximas versiones. Nada de esto está instalado: antes de sumar código ajeno se lee su licencia y se prueba aparte.
+Proyectos públicos que sirven de idea o de pieza para próximas versiones. El catálogo completo de fuentes que el programa ya consulta está en [FUENTES_PUBLICAS.md](FUENTES_PUBLICAS.md). Nada de esto está instalado: antes de sumar código ajeno se lee su licencia y se prueba aparte.
 
 | Recurso | Qué es | Para qué nos sirve | Licencia (según su página) |
 |---|---|---|---|

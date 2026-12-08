@@ -7,6 +7,8 @@
 
 <p align="center">Programa libre y gratuito para armar notas, contratos, adendas, resoluciones y dictámenes en minutos, controlar errores antes de firmar y ordenar el trabajo diario. Pensado para oficinas públicas de cualquier provincia o municipio, y útil también para estudios, empresas y cooperativas.</p>
 
+<p align="center"><b>¿Querés que funcione en tu oficina sin perder tiempo?</b> El programa es gratis. La puesta en marcha, el soporte mensual y el trabajo jurídico alrededor los ofrece su autor: <a href="docs/SERVICIOS.md">servicios del Dr. Mateo Cano</a>.</p>
+
 ---
 
 ## Para qué sirve
@@ -41,13 +43,14 @@ Buena parte del trabajo con expedientes es pasar datos de un papel a otro: del P
 | **Mensajes con aprobación** | Lo que propone un agente o la IA queda en una bandeja y no sale hasta que una persona aprueba ese texto exacto. También clasifica los mensajes que llegan (responder, reunión, para leer, descartar). |
 | **Seguridad de tu IA** | Revisa que no haya claves a la vista ni permisos peligrosos en la configuración de tu asistente de IA. |
 | **Ayuda y mejoras** | Comando `diagnostico` para pedir ayuda sin datos personales, comando `opinion` para proponer mejoras (lo enviás vos), y cómo mejorar el programa con tu IA y devolver la mejora. Ver [docs/MANTENIMIENTO.md](docs/MANTENIMIENTO.md). |
+| **Fuentes públicas y libros gratis** | Catálogo de más de 200 fuentes oficiales y abiertas: los boletines oficiales de las 24 jurisdicciones, normativa, jurisprudencia de todos los poderes judiciales, tesis y revistas, bibliotecas y libros gratis y legales, datos abiertos, registros públicos y programas libres que reemplazan Office y Adobe. Busca libros que se pueden leer gratis (Open Library) y tesis y artículos en repositorios universitarios. Ver [docs/FUENTES_PUBLICAS.md](docs/FUENTES_PUBLICAS.md). |
 | **Pedírselo a una IA** | Se conecta por MCP con la IA de escritorio que uses: "armame la adenda con estos datos" y la IA usa el programa, con sus controles. |
 | **IA a elección (opcional)** | Una local y gratis en tu PC, o la de tu preferencia con tu clave. Antes de enviar afuera tapa los datos personales. Ver [docs/IA_Y_AVISOS.md](docs/IA_Y_AVISOS.md). |
 | **Lecciones de expedientes** | Los errores que más se repiten en contratos, convertidos en controles. Ver [docs/LECCIONES.md](docs/LECCIONES.md). |
 
 Para ver cómo se compara con otros asistentes: [docs/COMPARACION.md](docs/COMPARACION.md). Cómo se sigue mejorando: [docs/PROYECTO_PUBLICO.md](docs/PROYECTO_PUBLICO.md).
 
-**No entra a ningún sistema, no usa usuario ni clave y no envía nada a internet** (salvo que actives una IA externa, el bot o los avisos). Todo queda en la PC de quien lo usa.
+**No entra a ningún sistema, no usa usuario ni clave y no envía nada a internet** (salvo que actives una IA externa, el bot o los avisos, o que le pidas buscar en una fuente pública). Todo queda en la PC de quien lo usa.
 
 ## Cómo se usa
 

@@ -1,0 +1,2533 @@
+# Catálogo de fuentes públicas, bibliotecas y programas libres.
+#
+# Lo lee el comando "fuentes" (python -m abogadomateocano fuentes ...) y la IA por MCP.
+# Solo fuentes oficiales, de acceso abierto o de dominio público. Nada de sitios de piratería.
+#
+# Campos de cada fuente:
+#   id           nombre corto, único
+#   nombre       cómo se llama
+#   categoria    normativa, boletin, jurisprudencia, doctrina, biblioteca, dominio_publico,
+#                datos_abiertos, registro_publico, compras, tramite, internacional, programa
+#   jurisdiccion Nación, el nombre de la provincia, Exterior o General
+#   url          dirección de entrada (vacía si falta confirmarla)
+#   acceso       web, api, oai (OAI-PMH), csv, pdf, descarga o programa
+#   sirve_para   en una línea
+#   licencia     lo que dice la propia fuente; "no declara" si no dice nada
+#   estado       verificado (se abrió y confirmó), probado (lo usa una herramienta con éxito)
+#                o a_verificar
+#   fecha        cuándo se verificó o probó
+#   automatizar  si (API o datos abiertos), cuidado (de a una consulta, con pausa y leyendo
+#                sus condiciones), no (captcha, prohíbe robots, pide cuenta o trae datos personales)
+#   nota         opcional
+#
+# ¿Falta tu provincia o cambió una dirección? Sumala con un Pull Request: url oficial, fecha y quién la verificó.
+
+fuentes:
+
+# ---------------------------------------------------------------- Normativa nacional
+- id: infoleg_datos
+  nombre: Base InfoLEG de normativa nacional (datos abiertos)
+  categoria: normativa
+  jurisdiccion: Nación
+  url: https://datos.jus.gob.ar/dataset/base-de-datos-legislativos-infoleg
+  acceso: csv
+  sirve_para: Índice de unas 300.000 normas nacionales, qué modifica cada una y enlace al texto
+  licencia: CC BY 4.0
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: si
+  nota: Se actualiza cada mes. El CSV no trae el texto; el texto está en InfoLEG.
+
+- id: infoleg_textos
+  nombre: InfoLEG, textos originales y actualizados
+  categoria: normativa
+  jurisdiccion: Nación
+  url: https://servicios.infoleg.gob.ar/infolegInternet/
+  acceso: web
+  sirve_para: Leer el texto original y el texto actualizado de una norma nacional
+  licencia: no declara
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: cuidado
+  nota: Traer solo las normas que importan, de a una, partiendo del índice de datos abiertos.
+
+- id: saij_provincial_datos
+  nombre: Base SAIJ de normativa provincial (datos abiertos)
+  categoria: normativa
+  jurisdiccion: General
+  url: https://datos.jus.gob.ar/dataset/base-saij-de-normativa-provincial
+  acceso: csv
+  sirve_para: Leyes, decretos-ley, códigos y constituciones de las 24 jurisdicciones, con estado de vigencia
+  licencia: CC BY 4.0
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: si
+  nota: Mensual. Sirve para saber si una ley provincial existe y si sigue vigente.
+
+- id: saij
+  nombre: SAIJ (Sistema Argentino de Información Jurídica)
+  categoria: normativa
+  jurisdiccion: Nación
+  url: https://www.saij.gob.ar/
+  acceso: web
+  sirve_para: Leyes nacionales y provinciales, jurisprudencia, doctrina y dictámenes de la PTN
+  licencia: acceso abierto
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: cuidado
+  nota: Bloquea robots. Para bajar en cantidad usar los datos abiertos de datos.jus.gob.ar.
+
+- id: tesauro_saij
+  nombre: Tesauro SAIJ de derecho argentino
+  categoria: datos_abiertos
+  jurisdiccion: Nación
+  url: https://datos.jus.gob.ar/dataset/tesauro-saij-de-derecho-argentino
+  acceso: descarga
+  sirve_para: Vocabulario jurídico controlado para clasificar documentos
+  licencia: CC BY 4.0
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: si
+
+- id: normativa_argentina_gob
+  nombre: Buscador de normativa de argentina.gob.ar
+  categoria: normativa
+  jurisdiccion: Nación
+  url: https://www.argentina.gob.ar/normativa
+  acceso: web
+  sirve_para: Texto actualizado de normas nacionales y algunas provinciales
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: datos_justicia_github
+  nombre: Metadatos oficiales de InfoLEG, SAIJ provincial y Tesauro (GitHub)
+  categoria: datos_abiertos
+  jurisdiccion: Nación
+  url: https://github.com/datos-justicia-argentina
+  acceso: descarga
+  sirve_para: Diccionario de campos de las bases oficiales
+  licencia: ver cada repositorio
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: si
+
+- id: clarius_normas
+  nombre: clarius/normas (leyes y decretos nacionales en Markdown)
+  categoria: normativa
+  jurisdiccion: Nación
+  url: https://github.com/clarius/normas
+  acceso: descarga
+  sirve_para: Leyes y decretos nacionales de SAIJ en Markdown con metadatos, actualizados de lunes a viernes
+  licencia: MIT
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: si
+  nota: El texto auténtico es el del Boletín Oficial. Usar como copia de trabajo.
+
+- id: hf_argentina_laws
+  nombre: endomorphosis/ipfs_argentina_laws (Hugging Face)
+  categoria: datos_abiertos
+  jurisdiccion: Nación
+  url: https://huggingface.co/datasets/endomorphosis/ipfs_argentina_laws
+  acceso: descarga
+  sirve_para: Leyes nacionales y Constitución a texto completo, por artículo (Parquet, unos 49 MB)
+  licencia: cita CC BY 4.0 de InfoLEG
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: si
+
+- id: ptn_dictamenes
+  nombre: Buscador de dictámenes de la Procuración del Tesoro de la Nación
+  categoria: doctrina
+  jurisdiccion: Nación
+  url: https://busquedadictamenes.ptn.gob.ar/
+  acceso: web
+  sirve_para: Doctrina administrativa para dictámenes cuando falta criterio local
+  licencia: no declara
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: cuidado
+
+- id: bcn_congreso
+  nombre: Biblioteca del Congreso de la Nación
+  categoria: biblioteca
+  jurisdiccion: Nación
+  url: https://bcn.gob.ar/
+  acceso: web
+  sirve_para: Dossiers legislativos, compilaciones y códigos en PDF
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+# ---------------------------------------------------------------- Normativa provincial (digestos)
+- id: digesto_catamarca
+  nombre: Digesto Legislativo de Catamarca
+  categoria: normativa
+  jurisdiccion: Catamarca
+  url: https://digesto.catamarca.gob.ar/
+  acceso: web
+  sirve_para: Leyes, decretos y resoluciones con estado de vigencia y PDF por norma
+  licencia: no declara
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: cuidado
+  nota: De a una norma, con pausa. Cruzar con el Boletín Oficial provincial.
+
+- id: normas_gba
+  nombre: Normas de la Provincia de Buenos Aires
+  categoria: normativa
+  jurisdiccion: Buenos Aires
+  url: https://normas.gba.gob.ar/
+  acceso: web
+  sirve_para: Texto de leyes y decretos bonaerenses con su estado
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: normativa_caba
+  nombre: Normativa de la Ciudad de Buenos Aires
+  categoria: normativa
+  jurisdiccion: CABA
+  url: https://boletinoficial.buenosaires.gob.ar/normativaba
+  acceso: web
+  sirve_para: Leyes, decretos y resoluciones de la Ciudad con texto original
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: normativa_santafe
+  nombre: Normativa de Santa Fe
+  categoria: normativa
+  jurisdiccion: Santa Fe
+  url: https://www.santafe.gob.ar/normativa/
+  acceso: web
+  sirve_para: Normas provinciales enlazadas desde el Boletín Oficial
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: legislacion_cordoba
+  nombre: Legislación del Boletín Oficial de Córdoba
+  categoria: normativa
+  jurisdiccion: Córdoba
+  url: https://boletinoficial.cba.gov.ar/legislacion/
+  acceso: web
+  sirve_para: Leyes y textos ordenados publicados
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: compendio_salta
+  nombre: Compendio jurídico y biblioteca digital del Boletín de Salta
+  categoria: normativa
+  jurisdiccion: Salta
+  url: https://boletinoficialsalta.gob.ar/
+  acceso: web
+  sirve_para: Índices de leyes y decretos, compendios y boletines digitalizados desde 1920
+  licencia: acceso libre y gratuito (Decreto 2187/12, según el sitio)
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: senado_catamarca
+  nombre: Senado de Catamarca
+  categoria: normativa
+  jurisdiccion: Catamarca
+  url: https://sitiosenado.catamarca.gob.ar/
+  acceso: web
+  sirve_para: Proyectos de ley en PDF
+  licencia: no declara
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: cuidado
+
+# ---------------------------------------------------------------- Boletines oficiales
+- id: bo_nacion
+  nombre: Boletín Oficial de la República Argentina
+  categoria: boletin
+  jurisdiccion: Nación
+  url: https://www.boletinoficial.gob.ar/
+  acceso: web
+  sirve_para: Normas nacionales, sociedades y avisos, por sección y fecha
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: bo_buenos_aires
+  nombre: Boletín Oficial de la Provincia de Buenos Aires
+  categoria: boletin
+  jurisdiccion: Buenos Aires
+  url: https://boletinoficial.gba.gob.ar/
+  acceso: web
+  sirve_para: Normas y avisos bonaerenses por sección
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_caba
+  nombre: Boletín Oficial de la Ciudad de Buenos Aires
+  categoria: boletin
+  jurisdiccion: CABA
+  url: https://boletinoficial.buenosaires.gob.ar/
+  acceso: web
+  sirve_para: Edición del día, separata y documentos en archivos separados
+  licencia: descarga gratuita (según la Ciudad)
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_catamarca
+  nombre: Boletín Oficial de Catamarca
+  categoria: boletin
+  jurisdiccion: Catamarca
+  url: https://portal.catamarca.gob.ar/boletin
+  acceso: api
+  sirve_para: Ediciones del boletín provincial; tiene una API de consulta en api-portal.catamarca.gob.ar
+  licencia: no declara
+  estado: probado
+  fecha: 2026-11-22
+  automatizar: cuidado
+
+- id: bo_chaco
+  nombre: Boletín Oficial del Chaco
+  categoria: boletin
+  jurisdiccion: Chaco
+  url: https://chaco.gov.ar/boletin
+  acceso: pdf
+  sirve_para: Boletines por número y fecha
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_chubut
+  nombre: Boletín Oficial del Chubut
+  categoria: boletin
+  jurisdiccion: Chubut
+  url: https://boletin.chubut.gov.ar/
+  acceso: pdf
+  sirve_para: Boletines con sumario por número
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_cordoba
+  nombre: Boletín Oficial de Córdoba
+  categoria: boletin
+  jurisdiccion: Córdoba
+  url: https://boletinoficial.cba.gov.ar/
+  acceso: pdf
+  sirve_para: Cinco secciones, incluida la de municipios y comunas
+  licencia: edición electrónica oficial y auténtica (según el sitio)
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_corrientes
+  nombre: Boletín Oficial de Corrientes
+  categoria: boletin
+  jurisdiccion: Corrientes
+  url: https://boletinoficial.corrientes.gob.ar/
+  acceso: pdf
+  sirve_para: Boletines del mes y anteriores, sucesorios y edictos
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_entre_rios
+  nombre: Boletín Oficial de Entre Ríos
+  categoria: boletin
+  jurisdiccion: Entre Ríos
+  url: https://www.entrerios.gov.ar/boletin/
+  acceso: pdf
+  sirve_para: Consulta y descarga gratuita, con firma digital desde 2019
+  licencia: consulta gratuita (según el sitio)
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_jujuy
+  nombre: Boletín Oficial de Jujuy
+  categoria: boletin
+  jurisdiccion: Jujuy
+  url: https://boletinoficial.jujuy.gob.ar/
+  acceso: pdf
+  sirve_para: Boletines en PDF por número y año
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_mendoza
+  nombre: Boletín Oficial de Mendoza
+  categoria: boletin
+  jurisdiccion: Mendoza
+  url: https://boe.mendoza.gov.ar/
+  acceso: pdf
+  sirve_para: Boletines diarios en PDF
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+  nota: Para publicar hay que validar identidad; para leer los PDF no.
+
+- id: bo_neuquen
+  nombre: Boletín Oficial del Neuquén
+  categoria: boletin
+  jurisdiccion: Neuquén
+  url: https://boletinoficial.neuquen.gov.ar/
+  acceso: pdf
+  sirve_para: Ediciones con detalle y descarga
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_rio_negro
+  nombre: Boletín Oficial de Río Negro
+  categoria: boletin
+  jurisdiccion: Río Negro
+  url: https://boletinoficial.rionegro.gov.ar/
+  acceso: pdf
+  sirve_para: Boletines firmados digitalmente; los PDF están en rionegro.gov.ar/download/boletin/
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_salta
+  nombre: Boletín Oficial de Salta
+  categoria: boletin
+  jurisdiccion: Salta
+  url: https://boletinoficialsalta.gob.ar/
+  acceso: web
+  sirve_para: Boletín del día, ediciones anteriores e índices
+  licencia: acceso libre y gratuito (según el sitio)
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_san_juan
+  nombre: Boletín Oficial de San Juan
+  categoria: boletin
+  jurisdiccion: San Juan
+  url: https://boletinoficial.sanjuan.gob.ar/
+  acceso: pdf
+  sirve_para: Boletines provinciales
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_san_luis
+  nombre: Boletín Oficial y Judicial de San Luis
+  categoria: boletin
+  jurisdiccion: San Luis
+  url: https://boletinoficial.sanluis.gov.ar/
+  acceso: pdf
+  sirve_para: Boletines por número, solo en formato digital desde 2024
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_santa_fe
+  nombre: Boletín Oficial de Santa Fe
+  categoria: boletin
+  jurisdiccion: Santa Fe
+  url: https://www.santafe.gob.ar/boletinoficial/
+  acceso: web
+  sirve_para: Boletín del día en PDF y en texto por sección
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_tucuman
+  nombre: Boletín Oficial de Tucumán
+  categoria: boletin
+  jurisdiccion: Tucumán
+  url: https://boletin.tucuman.gov.ar/
+  acceso: pdf
+  sirve_para: Último boletín en texto y biblioteca de boletines firmados
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: cuidado
+
+- id: bo_formosa
+  nombre: Boletín Oficial de Formosa
+  categoria: boletin
+  jurisdiccion: Formosa
+  url: ""
+  acceso: web
+  sirve_para: Falta la dirección oficial confirmada
+  licencia: no declara
+  estado: a_verificar
+  automatizar: cuidado
+
+- id: bo_la_pampa
+  nombre: Boletín Oficial de La Pampa
+  categoria: boletin
+  jurisdiccion: La Pampa
+  url: ""
+  acceso: web
+  sirve_para: Falta la dirección oficial confirmada
+  licencia: no declara
+  estado: a_verificar
+  automatizar: cuidado
+
+- id: bo_la_rioja
+  nombre: Boletín Oficial de La Rioja
+  categoria: boletin
+  jurisdiccion: La Rioja
+  url: ""
+  acceso: web
+  sirve_para: Falta la dirección oficial confirmada
+  licencia: no declara
+  estado: a_verificar
+  automatizar: cuidado
+
+- id: bo_misiones
+  nombre: Boletín Oficial de Misiones
+  categoria: boletin
+  jurisdiccion: Misiones
+  url: ""
+  acceso: web
+  sirve_para: Falta la dirección oficial confirmada
+  licencia: no declara
+  estado: a_verificar
+  automatizar: cuidado
+
+- id: bo_santa_cruz
+  nombre: Boletín Oficial de Santa Cruz
+  categoria: boletin
+  jurisdiccion: Santa Cruz
+  url: ""
+  acceso: web
+  sirve_para: Falta la dirección oficial confirmada
+  licencia: no declara
+  estado: a_verificar
+  automatizar: cuidado
+
+- id: bo_santiago_del_estero
+  nombre: Boletín Oficial de Santiago del Estero
+  categoria: boletin
+  jurisdiccion: Santiago del Estero
+  url: ""
+  acceso: web
+  sirve_para: Falta la dirección oficial confirmada
+  licencia: no declara
+  estado: a_verificar
+  automatizar: cuidado
+
+- id: bo_tierra_del_fuego
+  nombre: Boletín Oficial de Tierra del Fuego
+  categoria: boletin
+  jurisdiccion: Tierra del Fuego
+  url: ""
+  acceso: web
+  sirve_para: Falta la dirección oficial confirmada
+  licencia: no declara
+  estado: a_verificar
+  automatizar: cuidado
+
+# ---------------------------------------------------------------- Jurisprudencia
+- id: csjn_sj
+  nombre: Corte Suprema, Secretaría de Jurisprudencia
+  categoria: jurisprudencia
+  jurisdiccion: Nación
+  url: https://sj.csjn.gov.ar/
+  acceso: web
+  sirve_para: Fallos desde 1994, sumarios desde 1863 y tomos de Fallos
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: csjn_federales
+  nombre: Tribunales federales y nacionales (por provincia y cámara)
+  categoria: jurisprudencia
+  jurisdiccion: Nación
+  url: https://www.csjn.gov.ar/tribunales-federales-nacionales/
+  acceso: web
+  sirve_para: Llegar a la jurisprudencia de cada cámara federal
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: pjn_jurisprudencia
+  nombre: Base de jurisprudencia del Poder Judicial de la Nación
+  categoria: jurisprudencia
+  jurisdiccion: Nación
+  url: https://jurisprudencia.pjn.gov.ar/
+  acceso: web
+  sirve_para: Fallos de cámaras nacionales y federales
+  licencia: no declara
+  estado: a_verificar
+  automatizar: no
+  nota: Bloquea robots. Solo consulta a mano.
+
+- id: hf_saij_jurisprudencia
+  nombre: marianbasti/jurisprudencia-Argentina-SAIJ (Hugging Face)
+  categoria: jurisprudencia
+  jurisdiccion: General
+  url: https://huggingface.co/datasets/marianbasti/jurisprudencia-Argentina-SAIJ
+  acceso: descarga
+  sirve_para: Sumarios y fallos del SAIJ en un archivo grande, para filtrar por materia
+  licencia: Apache-2.0 la copia; el contenido sigue los términos del SAIJ
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+  nota: Uso interno. Antes de citar un fallo, abrirlo en su fuente oficial. No republicar la base.
+
+- id: mpd_repositorio
+  nombre: Repositorio del Ministerio Público de la Defensa
+  categoria: jurisprudencia
+  jurisdiccion: Nación
+  url: https://repositorio.mpd.gov.ar/jspui/
+  acceso: web
+  sirve_para: Fallos, estudios de jurisprudencia, boletines y libros en PDF
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: juris_caba
+  nombre: Juristeca (Poder Judicial de la Ciudad)
+  categoria: jurisprudencia
+  jurisdiccion: CABA
+  url: https://juristeca.jusbaires.gob.ar/buscador-juristeca/buscador-jurisprudencia/
+  acceso: web
+  sirve_para: Jurisprudencia de la Ciudad con texto completo
+  licencia: acceso libre a la base (según el sitio)
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_buenos_aires
+  nombre: JUBA (Suprema Corte de Buenos Aires)
+  categoria: jurisprudencia
+  jurisdiccion: Buenos Aires
+  url: https://juba.scba.gov.ar/Busquedas.aspx
+  acceso: web
+  sirve_para: Sumarios por materia y fallos de la Suprema Corte bonaerense
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_catamarca
+  nombre: Jurisprudencia del Poder Judicial de Catamarca
+  categoria: jurisprudencia
+  jurisdiccion: Catamarca
+  url: https://consulta.jurisprudencia.juscatamarca.gob.ar/
+  acceso: web
+  sirve_para: Sentencias y sumarios con búsqueda por carátula, tribunal, materia y fecha
+  licencia: no declara
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_chubut
+  nombre: Eureka (Poder Judicial del Chubut)
+  categoria: jurisprudencia
+  jurisdiccion: Chubut
+  url: https://apps1cloud.juschubut.gov.ar/eureka
+  acceso: web
+  sirve_para: Jurisprudencia del Chubut
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_cordoba
+  nombre: Jurisprudencia de Córdoba
+  categoria: jurisprudencia
+  jurisdiccion: Córdoba
+  url: https://www.justiciacordoba.gob.ar/Jurisemia
+  acceso: web
+  sirve_para: Fallos del Poder Judicial de Córdoba
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_corrientes
+  nombre: Jurisprudencia de Corrientes
+  categoria: jurisprudencia
+  jurisdiccion: Corrientes
+  url: https://www.juscorrientes.gov.ar/jurisprudencia/
+  acceso: web
+  sirve_para: Fallos del Poder Judicial de Corrientes
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_entre_rios
+  nombre: Jurisprudencia de Entre Ríos
+  categoria: jurisprudencia
+  jurisdiccion: Entre Ríos
+  url: https://www.jusentrerios.gov.ar/jurisprudencia/
+  acceso: web
+  sirve_para: Fallos del Poder Judicial de Entre Ríos
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_formosa
+  nombre: Jurisprudencia de Formosa
+  categoria: jurisprudencia
+  jurisdiccion: Formosa
+  url: https://www.jusformosa.gob.ar/decisiones-judiciales/jurisprudencia
+  acceso: web
+  sirve_para: Decisiones del Poder Judicial de Formosa
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_jujuy
+  nombre: Jurisprudencia de Jujuy
+  categoria: jurisprudencia
+  jurisdiccion: Jujuy
+  url: https://jurisprudencia.justiciajujuy.gov.ar/public/home
+  acceso: web
+  sirve_para: Fallos del Poder Judicial de Jujuy
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_la_pampa
+  nombre: Jurisprudencia de La Pampa
+  categoria: jurisprudencia
+  jurisdiccion: La Pampa
+  url: https://consultarjurisprudencia.justicialapampa.gob.ar/
+  acceso: web
+  sirve_para: Fallos del Poder Judicial de La Pampa
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_mendoza
+  nombre: Jurisprudencia de Mendoza (incluye primera instancia)
+  categoria: jurisprudencia
+  jurisdiccion: Mendoza
+  url: https://wwwjuri.jus.mendoza.gov.ar/jurisprudencia/consultar/index.php
+  acceso: web
+  sirve_para: Fallos de todas las instancias de Mendoza
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_neuquen
+  nombre: Jurisprudencia civil de Neuquén
+  categoria: jurisprudencia
+  jurisdiccion: Neuquén
+  url: http://juriscivil.jusneuquen.gov.ar/
+  acceso: web
+  sirve_para: Fallos civiles de Neuquén
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+  nota: Neuquén publica además un archivo para modelos de lenguaje en https://www.jusneuquen.gov.ar/llms.txt
+
+- id: juris_rio_negro
+  nombre: Fallos de Río Negro (todos los fueros)
+  categoria: jurisprudencia
+  jurisdiccion: Río Negro
+  url: https://jusrionegro.gov.ar/fallos/
+  acceso: web
+  sirve_para: Fallos de todos los fueros de Río Negro
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_salta
+  nombre: Jurisprudencia de Salta
+  categoria: jurisprudencia
+  jurisdiccion: Salta
+  url: https://www.justiciasalta.gov.ar/es/jurisprudencia-inicio
+  acceso: web
+  sirve_para: Fallos del Poder Judicial de Salta
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_san_juan
+  nombre: Jurisprudencia de San Juan
+  categoria: jurisprudencia
+  jurisdiccion: San Juan
+  url: https://www.jussanjuan.gov.ar/jurisprudencia/
+  acceso: web
+  sirve_para: Fallos del Poder Judicial de San Juan
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_san_luis
+  nombre: Jurisprudencia de San Luis
+  categoria: jurisprudencia
+  jurisdiccion: San Luis
+  url: https://jurisprudencia.justiciasanluis.gov.ar/listado/registros_jurisprudencia_search.php
+  acceso: web
+  sirve_para: Fallos del Poder Judicial de San Luis
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_santa_cruz
+  nombre: Jurisprudencia de Santa Cruz
+  categoria: jurisprudencia
+  jurisdiccion: Santa Cruz
+  url: https://jurisprudencia.jussantacruz.gob.ar/
+  acceso: web
+  sirve_para: Fallos del Poder Judicial de Santa Cruz
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_santa_fe
+  nombre: Base de jurisprudencia de Santa Fe
+  categoria: jurisprudencia
+  jurisdiccion: Santa Fe
+  url: https://portal.justiciasantafe.gov.ar/bdj/index.php
+  acceso: web
+  sirve_para: Fallos del Poder Judicial de Santa Fe
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_santiago_del_estero
+  nombre: Fallos y sumarios de Santiago del Estero
+  categoria: jurisprudencia
+  jurisdiccion: Santiago del Estero
+  url: http://fallos-sumarios.jussantiago.gov.ar/ayuda.php
+  acceso: web
+  sirve_para: Fallos y sumarios de Santiago del Estero
+  licencia: sus condiciones prohíben volcar los datos a una base
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: no
+
+- id: juris_tierra_del_fuego
+  nombre: Jurisprudencia de Tierra del Fuego
+  categoria: jurisprudencia
+  jurisdiccion: Tierra del Fuego
+  url: https://juris.justierradelfuego.gov.ar/
+  acceso: web
+  sirve_para: Fallos del Poder Judicial de Tierra del Fuego
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: juris_tucuman
+  nombre: Blog de jurisprudencia de Tucumán
+  categoria: jurisprudencia
+  jurisdiccion: Tucumán
+  url: https://www.justucuman.gov.ar/blogjurisprudencia
+  acceso: web
+  sirve_para: Fallos seleccionados del Poder Judicial de Tucumán
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+# ---------------------------------------------------------------- Doctrina, bibliotecas y libros gratis y legales
+- id: open_library
+  nombre: Open Library
+  categoria: biblioteca
+  jurisdiccion: General
+  url: https://openlibrary.org/
+  acceso: api
+  sirve_para: Buscar un libro por título, autor o tema y ver si se puede leer gratis o pedir prestado en línea
+  licencia: datos abiertos; cada libro con su propia condición
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: si
+  nota: El comando "fuentes libros" usa su API pública.
+
+- id: internet_archive
+  nombre: Internet Archive
+  categoria: dominio_publico
+  jurisdiccion: General
+  url: https://archive.org/
+  acceso: api
+  sirve_para: Escaneos de libros viejos, entre ellos el Código Civil de Vélez (1874) y Alberdi
+  licencia: cada obra con su condición; usar solo lo marcado como dominio público
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: cervantes_virtual
+  nombre: Biblioteca Virtual Miguel de Cervantes
+  categoria: dominio_publico
+  jurisdiccion: General
+  url: https://www.cervantesvirtual.com/
+  acceso: web
+  sirve_para: Textos jurídicos argentinos del siglo XIX (Código con notas de Segovia y otros)
+  licencia: no declara licencia de reuso
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: wikisource_es
+  nombre: Wikisource en español
+  categoria: dominio_publico
+  jurisdiccion: General
+  url: https://es.wikisource.org/
+  acceso: web
+  sirve_para: Textos en dominio público, por ejemplo obras de Alberdi
+  licencia: dominio público o CC BY-SA según la obra
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: proyecto_gutenberg
+  nombre: Proyecto Gutenberg
+  categoria: dominio_publico
+  jurisdiccion: General
+  url: https://www.gutenberg.org/
+  acceso: descarga
+  sirve_para: Libros clásicos en dominio público
+  licencia: dominio público según la ley de Estados Unidos
+  estado: a_verificar
+  automatizar: cuidado
+  nota: En Argentina una obra queda libre 70 años después de la muerte del autor (desde el 1 de enero siguiente). Controlarlo antes de usar.
+
+- id: ediciones_saij
+  nombre: Ediciones SAIJ y Biblioteca Digital del Ministerio de Justicia
+  categoria: biblioteca
+  jurisdiccion: Nación
+  url: https://www.bibliotecadigital.gob.ar/
+  acceso: descarga
+  sirve_para: Libros gratis en PDF y EPUB, entre ellos el Código Civil y Comercial comentado
+  licencia: distribución gratuita, reproducción citando la fuente, venta prohibida (según los tomos)
+  estado: a_verificar
+  automatizar: no
+  nota: Bloquea robots. Bajar a mano, libro por libro.
+
+- id: biblioteca_mpf
+  nombre: Biblioteca digital del Ministerio Público Fiscal
+  categoria: biblioteca
+  jurisdiccion: Nación
+  url: https://www.mpf.gob.ar/biblioteca/ebooks/
+  acceso: web
+  sirve_para: Libros electrónicos (CPP Federal comentado, dictámenes) y copias de los tomos del CCyC comentado
+  licencia: por obra
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: gordillo
+  nombre: Gordillo, Tratado de derecho administrativo (regalado por el autor)
+  categoria: biblioteca
+  jurisdiccion: General
+  url: https://www.gordillo.com/
+  acceso: pdf
+  sirve_para: "Once tomos completos por capítulo: acto, procedimiento, defensa del usuario y más"
+  licencia: acceso y reproducción gratuitas (según el sitio)
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: unam_bjv
+  nombre: Biblioteca Jurídica Virtual del IIJ UNAM
+  categoria: biblioteca
+  jurisdiccion: Exterior
+  url: https://biblio.juridicas.unam.mx/bjv
+  acceso: pdf
+  sirve_para: Casi 7.000 libros de derecho a texto completo, por capítulo
+  licencia: reproducción sin fines de lucro citando la fuente
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: unam_revistas
+  nombre: Revistas del IIJ UNAM
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://revistas.juridicas.unam.mx/
+  acceso: oai
+  sirve_para: 13 revistas abiertas (derecho privado, social, constitucional, comparado)
+  licencia: reproducción sin fines de lucro citando la fuente
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: boe_codigos
+  nombre: Códigos electrónicos del BOE (España)
+  categoria: biblioteca
+  jurisdiccion: Exterior
+  url: https://www.boe.es/biblioteca_juridica/index.php?tipo=C
+  acceso: descarga
+  sirve_para: Unos 380 códigos actualizados en PDF y ePub, útiles para contratos con España
+  licencia: gratis en PDF y ePub (según el BOE)
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: libros_unlp
+  nombre: Portal de Libros de la UNLP
+  categoria: biblioteca
+  jurisdiccion: General
+  url: https://libros.unlp.edu.ar/
+  acceso: descarga
+  sirve_para: Libros en PDF, ePub y Mobi, incluidas las Obras completas de Joaquín V. González
+  licencia: Creative Commons según el libro
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: libros_derecho_uba
+  nombre: Libros de la Facultad de Derecho de la UBA
+  categoria: biblioteca
+  jurisdiccion: General
+  url: https://www.derecho.uba.ar/publicaciones/libros/pub_libros_catalogo.php
+  acceso: pdf
+  sirve_para: Unos 110 títulos; algunos con PDF directo, como Derecho e Inteligencia Artificial (2026)
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: revista_notariado
+  nombre: Revista del Notariado
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://www.revista-notariado.org.ar/
+  acceso: pdf
+  sirve_para: "Números completos desde 2014: sucesiones, dominio, títulos y regularización"
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: pensamiento_civil
+  nombre: Pensamiento Civil
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://pensamientocivil.com.ar/
+  acceso: pdf
+  sirve_para: Doctrina y fallos de civil, familia, consumo, laboral y procesal
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: acaderc
+  nombre: Academia Nacional de Derecho de Córdoba
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://www.acaderc.org.ar/encontrar-publicaciones/
+  acceso: pdf
+  sirve_para: Anales, cuadernos y tesis, varios con PDF gratis
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: aada_revista
+  nombre: Revista de la Asociación Argentina de Derecho Administrativo
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://aada.org.ar/revista-aada/
+  acceso: web
+  sirve_para: Derecho administrativo, reformas a la Ley 19.549 y administración digital
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: conicet_digital
+  nombre: CONICET Digital
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://ri.conicet.gov.ar/
+  acceso: web
+  sirve_para: Más de 290.000 títulos de investigación, con filtro por disciplina
+  licencia: CC BY 2.5 AR (según el sitio)
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: doab
+  nombre: DOAB (libros académicos de acceso abierto)
+  categoria: biblioteca
+  jurisdiccion: General
+  url: https://www.doabooks.org/
+  acceso: web
+  sirve_para: Más de 100.000 libros revisados por pares, algunos de derecho en español
+  licencia: CC BY 4.0 salvo aviso
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: oapen
+  nombre: OAPEN
+  categoria: biblioteca
+  jurisdiccion: General
+  url: https://www.oapen.org/
+  acceso: web
+  sirve_para: Más de 40.000 libros de acceso abierto
+  licencia: por libro
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: dialnet
+  nombre: Dialnet
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://dialnet.unirioja.es/
+  acceso: oai
+  sirve_para: Índice enorme de artículos; parte con PDF libre
+  licencia: por revista
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: redalyc
+  nombre: Redalyc
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://www.redalyc.org/
+  acceso: oai
+  sirve_para: Revistas latinoamericanas de acceso abierto
+  licencia: por revista (Creative Commons)
+  estado: a_verificar
+  automatizar: cuidado
+
+- id: la_referencia
+  nombre: LA Referencia
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://www.lareferencia.info/
+  acceso: web
+  sirve_para: Buscador que junta los repositorios de América Latina
+  licencia: por obra
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: oit_publicaciones
+  nombre: OIT, publicaciones y Labordoc
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://www.ilo.org/es/publications
+  acceso: web
+  sirve_para: Informes y estudios de trabajo; se pueden reutilizar citando a la OIT desde 2023
+  licencia: reuso citando la fuente
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: pj_paraguay_ebook
+  nombre: Biblioteca Virtual del Poder Judicial de Paraguay
+  categoria: biblioteca
+  jurisdiccion: Exterior
+  url: https://www.pj.gov.py/ebook/
+  acceso: pdf
+  sirve_para: 68 obras y la Gaceta Judicial, útil para contratos con partes paraguayas
+  licencia: acceso libre y gratuito (según el sitio)
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: impo_gratis
+  nombre: IMPO Uruguay, descarga gratuita
+  categoria: biblioteca
+  jurisdiccion: Exterior
+  url: https://www.impo.com.uy/tienda/43-descarga-gratuita
+  acceso: descarga
+  sirve_para: Unos 30 libros gratis de laboral, internacional y tributario
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: biblioteca_judicial_catamarca
+  nombre: Biblioteca Judicial de la Corte de Catamarca (catálogo Koha)
+  categoria: biblioteca
+  jurisdiccion: Catamarca
+  url: https://juscatamarca.gob.ar/biblioteca-judicial/
+  acceso: web
+  sirve_para: Saber qué libros en papel hay en la sala antes de ir; el catálogo se busca sin cuenta
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: no
+  nota: El catálogo está en http://190.139.100.165:8081/ y tiene salida RSS por búsqueda. Usarlo a mano.
+
+# ---------------------------------------------------------------- Datos abiertos y API
+- id: datos_gob_ar
+  nombre: Portal de datos abiertos de la Nación
+  categoria: datos_abiertos
+  jurisdiccion: Nación
+  url: https://datos.gob.ar/
+  acceso: api
+  sirve_para: Miles de datasets públicos del Estado nacional
+  licencia: por dataset, casi siempre CC BY 4.0
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: si
+
+- id: datos_jus
+  nombre: Datos abiertos de Justicia
+  categoria: datos_abiertos
+  jurisdiccion: Nación
+  url: https://datos.jus.gob.ar/
+  acceso: csv
+  sirve_para: InfoLEG, SAIJ provincial, Tesauro, Registro Nacional de Sociedades y estadísticas
+  licencia: CC BY 4.0
+  estado: probado
+  fecha: 2026-11-15
+  automatizar: si
+
+- id: georef
+  nombre: API Georef (provincias, municipios, calles)
+  categoria: datos_abiertos
+  jurisdiccion: Nación
+  url: https://apis.datos.gob.ar/georef/api/
+  acceso: api
+  sirve_para: Normalizar domicilios y saber a qué municipio y departamento pertenece una dirección
+  licencia: datos abiertos
+  estado: probado
+  fecha: 2026-11-19
+  automatizar: si
+
+- id: series_tiempo
+  nombre: API de series de tiempo
+  categoria: datos_abiertos
+  jurisdiccion: Nación
+  url: https://apis.datos.gob.ar/series/api/
+  acceso: api
+  sirve_para: Índices oficiales (precios, salarios) para actualizar montos
+  licencia: datos abiertos
+  estado: probado
+  fecha: 2026-12-03
+  automatizar: si
+
+- id: bcra_api
+  nombre: API pública del Banco Central
+  categoria: datos_abiertos
+  jurisdiccion: Nación
+  url: https://api.bcra.gob.ar/
+  acceso: api
+  sirve_para: Tasas, cotizaciones y variables del BCRA para intereses y actualizaciones
+  licencia: datos abiertos
+  estado: probado
+  fecha: 2026-12-03
+  automatizar: si
+
+- id: argentinadatos
+  nombre: ArgentinaDatos
+  categoria: datos_abiertos
+  jurisdiccion: Nación
+  url: https://api.argentinadatos.com/
+  acceso: api
+  sirve_para: Feriados y otros datos públicos, para contrastar el cálculo de plazos
+  licencia: MIT
+  estado: probado
+  fecha: 2026-11-19
+  automatizar: si
+  nota: No es fuente oficial. Usar para control cruzado.
+
+- id: nager_date
+  nombre: Nager.Date
+  categoria: datos_abiertos
+  jurisdiccion: General
+  url: https://date.nager.at/
+  acceso: api
+  sirve_para: Feriados nacionales de muchos países, para contratos con el exterior
+  licencia: MIT
+  estado: probado
+  fecha: 2026-11-19
+  automatizar: si
+  nota: No es fuente oficial.
+
+- id: datos_csjn
+  nombre: Datos abiertos de la Corte Suprema
+  categoria: datos_abiertos
+  jurisdiccion: Nación
+  url: https://datos.csjn.gov.ar/
+  acceso: csv
+  sirve_para: Estadística y presupuesto de la Corte (no trae fallos)
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-10-16
+  automatizar: si
+
+- id: pjn_estadisticas
+  nombre: Estadísticas del Poder Judicial de la Nación
+  categoria: datos_abiertos
+  jurisdiccion: Nación
+  url: https://estadisticas.pjn.gov.ar/datos_estadisticos/datos_estadisticos.php
+  acceso: descarga
+  sirve_para: Causas ingresadas y resueltas por fuero
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: cuidado
+
+- id: jusbaires_abierto
+  nombre: Datos abiertos del Poder Judicial de la Ciudad
+  categoria: datos_abiertos
+  jurisdiccion: CABA
+  url: https://jusbairesabierto.gob.ar/repositorio-de-datos-abiertos/
+  acceso: descarga
+  sirve_para: Datos de gestión judicial de la Ciudad
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-12-06
+  automatizar: si
+
+# ---------------------------------------------------------------- Registros públicos (consulta puntual y con finalidad)
+- id: arca_constancia
+  nombre: ARCA, constancia de inscripción
+  categoria: registro_publico
+  jurisdiccion: Nación
+  url: https://seti.afip.gob.ar/padron-puc-constancia-internet/ConsultaConstanciaAction.do
+  acceso: web
+  sirve_para: Ver si un proveedor está inscripto, en qué impuestos y con qué actividad
+  licencia: consulta pública
+  estado: probado
+  fecha: 2026-10-25
+  automatizar: cuidado
+  nota: Un CUIT por vez y con una finalidad concreta (Ley 25.326).
+
+- id: arca_apocrifas
+  nombre: ARCA, base de facturas apócrifas
+  categoria: registro_publico
+  jurisdiccion: Nación
+  url: https://servicioscf.afip.gob.ar/Facturacion/facturasApocrifas/default.aspx
+  acceso: descarga
+  sirve_para: Controlar que un proveedor no emita facturas apócrifas antes de pagar
+  licencia: consulta pública
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: cuidado
+
+- id: bcra_deudores
+  nombre: BCRA, Central de Deudores (API)
+  categoria: registro_publico
+  jurisdiccion: Nación
+  url: https://api.bcra.gob.ar/CentralDeDeudores/v1.0
+  acceso: api
+  sirve_para: Situación de un CUIT en el sistema financiero, actual y de 24 meses
+  licencia: API pública del BCRA
+  estado: probado
+  fecha: 2026-11-14
+  automatizar: cuidado
+  nota: Un CUIT por vez y con finalidad concreta. No armar bases de personas.
+
+- id: bcra_cheques
+  nombre: BCRA, cheques denunciados (API)
+  categoria: registro_publico
+  jurisdiccion: Nación
+  url: https://api.bcra.gob.ar/cheques/v1.0
+  acceso: api
+  sirve_para: Saber si un cheque fue denunciado antes de recibirlo
+  licencia: API pública del BCRA
+  estado: probado
+  fecha: 2026-11-14
+  automatizar: cuidado
+
+- id: repsal
+  nombre: REPSAL (empleadores sancionados)
+  categoria: registro_publico
+  jurisdiccion: Nación
+  url: https://repsal.trabajo.gob.ar/
+  acceso: web
+  sirve_para: Ver si un proveedor o contratista tiene sanciones laborales
+  licencia: consulta pública
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: cuidado
+
+- id: repet
+  nombre: REPET (Registro de personas y entidades vinculadas a terrorismo)
+  categoria: registro_publico
+  jurisdiccion: Nación
+  url: https://repet.jus.gob.ar/
+  acceso: descarga
+  sirve_para: Control de cumplimiento antes de contratar; publica listas en JSON
+  licencia: consulta pública
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: si
+  nota: Bajar la lista y cotejar en la PC. No enviar nombres a servicios de terceros.
+
+- id: ofac
+  nombre: Listas de sanciones de OFAC (Estados Unidos)
+  categoria: registro_publico
+  jurisdiccion: Exterior
+  url: https://sanctionslistservice.ofac.treas.gov/
+  acceso: descarga
+  sirve_para: Control de sanciones internacionales en contratos con el exterior
+  licencia: consulta pública
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: si
+  nota: Bajar la lista y cotejar en la PC.
+
+- id: onu_sanciones
+  nombre: Lista consolidada de sanciones del Consejo de Seguridad de la ONU
+  categoria: registro_publico
+  jurisdiccion: Exterior
+  url: https://scsanctions.un.org/resources/xml/en/consolidated.xml
+  acceso: descarga
+  sirve_para: Control de sanciones internacionales
+  licencia: consulta pública
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: si
+
+- id: pjn_consulta
+  nombre: Consulta pública de causas del PJN
+  categoria: registro_publico
+  jurisdiccion: Nación
+  url: https://scw.pjn.gov.ar/
+  acceso: web
+  sirve_para: Ver una causa federal o nacional por número o parte
+  licencia: consulta pública
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: no
+  nota: Tiene captcha. Solo a mano.
+
+- id: ssn
+  nombre: Superintendencia de Seguros, consulta de aseguradoras y productores
+  categoria: registro_publico
+  jurisdiccion: Nación
+  url: https://seguro2.ssn.gob.ar/
+  acceso: web
+  sirve_para: Controlar que una aseguradora o productor esté habilitado
+  licencia: consulta pública
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: no
+  nota: Tiene captcha. Solo a mano.
+
+- id: nic_ar
+  nombre: NIC Argentina
+  categoria: registro_publico
+  jurisdiccion: Nación
+  url: https://nic.ar/
+  acceso: web
+  sirve_para: Ver a quién pertenece un dominio .ar (útil ante sitios falsos)
+  licencia: consulta pública
+  estado: a_verificar
+  automatizar: cuidado
+
+- id: inpi
+  nombre: INPI (marcas y patentes)
+  categoria: registro_publico
+  jurisdiccion: Nación
+  url: https://www.inpi.gob.ar/
+  acceso: web
+  sirve_para: Consultar marcas antes de un contrato de licencia o franquicia
+  licencia: consulta pública
+  estado: a_verificar
+  automatizar: cuidado
+
+# ---------------------------------------------------------------- Compras públicas
+- id: comprar_nacion
+  nombre: COMPR.AR (compras de la Nación)
+  categoria: compras
+  jurisdiccion: Nación
+  url: https://comprar.gob.ar/
+  acceso: web
+  sirve_para: Procesos de compra, proveedores y penalidades nacionales
+  licencia: consulta pública
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: cuidado
+
+- id: comprar_catamarca
+  nombre: COMPR.AR Catamarca
+  categoria: compras
+  jurisdiccion: Catamarca
+  url: https://comprar.catamarca.gob.ar/
+  acceso: web
+  sirve_para: Procesos de compra provinciales y fechas de apertura
+  licencia: consulta pública
+  estado: probado
+  fecha: 2026-11-17
+  automatizar: cuidado
+
+# ---------------------------------------------------------------- Trámites (con cuenta propia, a mano)
+- id: tad_nacion
+  nombre: Trámites a Distancia (TAD) de la Nación
+  categoria: tramite
+  jurisdiccion: Nación
+  url: https://tramitesadistancia.gob.ar/
+  acceso: web
+  sirve_para: Iniciar y seguir trámites propios ante organismos nacionales
+  licencia: servicio con cuenta
+  estado: verificado
+  fecha: 2026-11-17
+  automatizar: no
+  nota: Cada uno con su propia clave y a mano. El programa no entra con cuentas de nadie.
+
+- id: firmar_gob
+  nombre: Firma digital remota (firmar.gob.ar)
+  categoria: tramite
+  jurisdiccion: Nación
+  url: https://firmar.gob.ar/
+  acceso: web
+  sirve_para: Firmar digitalmente un PDF con certificado de la Nación
+  licencia: servicio con cuenta
+  estado: a_verificar
+  automatizar: no
+
+# ---------------------------------------------------------------- Exterior (normativa)
+- id: boe_datos
+  nombre: BOE, legislación consolidada (España)
+  categoria: internacional
+  jurisdiccion: Exterior
+  url: https://www.boe.es/datosabiertos/
+  acceso: api
+  sirve_para: Textos consolidados con cada versión, modelo de texto ordenado por fecha
+  licencia: condiciones del aviso legal del BOE
+  estado: verificado
+  fecha: 2026-10-16
+  automatizar: si
+
+- id: bcn_leychile
+  nombre: Ley Chile (Biblioteca del Congreso de Chile)
+  categoria: internacional
+  jurisdiccion: Exterior
+  url: https://www.bcn.cl/leychile
+  acceso: web
+  sirve_para: Normativa chilena para contratos con partes de Chile
+  licencia: no declara
+  estado: a_verificar
+  automatizar: cuidado
+
+- id: impo_uruguay
+  nombre: IMPO (normativa de Uruguay)
+  categoria: internacional
+  jurisdiccion: Exterior
+  url: https://www.impo.com.uy/
+  acceso: web
+  sirve_para: Normativa uruguaya
+  licencia: no declara
+  estado: verificado
+  fecha: 2026-11-15
+  automatizar: cuidado
+
+- id: bjn_uruguay
+  nombre: Base de Jurisprudencia Nacional de Uruguay
+  categoria: internacional
+  jurisdiccion: Exterior
+  url: https://bjn.poderjudicial.gub.uy/BJNPUBLICA/busquedaSimple.seam
+  acceso: web
+  sirve_para: Fallos uruguayos
+  licencia: no declara
+  estado: probado
+  fecha: 2026-12-05
+  automatizar: cuidado
+
+- id: juris_chile
+  nombre: Buscador de jurisprudencia del Poder Judicial de Chile
+  categoria: internacional
+  jurisdiccion: Exterior
+  url: https://juris.pjud.cl/
+  acceso: web
+  sirve_para: Fallos chilenos
+  licencia: no declara
+  estado: probado
+  fecha: 2026-12-05
+  automatizar: cuidado
+
+- id: cisg_online
+  nombre: CISG-online (compraventa internacional)
+  categoria: internacional
+  jurisdiccion: Exterior
+  url: https://cisg-online.org/search-for-cases
+  acceso: web
+  sirve_para: Fallos sobre la Convención de Viena de compraventa internacional
+  licencia: no declara
+  estado: probado
+  fecha: 2026-12-05
+  automatizar: cuidado
+
+- id: normlex_oit
+  nombre: NORMLEX (OIT)
+  categoria: internacional
+  jurisdiccion: Exterior
+  url: https://normlex.ilo.org/
+  acceso: web
+  sirve_para: Convenios de la OIT y ratificaciones por país
+  licencia: no declara
+  estado: a_verificar
+  automatizar: cuidado
+
+- id: eur_lex
+  nombre: EUR-Lex (derecho de la Unión Europea)
+  categoria: internacional
+  jurisdiccion: Exterior
+  url: https://eur-lex.europa.eu/
+  acceso: web
+  sirve_para: Normas europeas para contratos con empresas de la UE (por ejemplo datos personales)
+  licencia: reutilización permitida citando la fuente
+  estado: a_verificar
+  automatizar: cuidado
+
+# ---------------------------------------------------------------- Programas libres y gratis (reemplazan Office y Adobe)
+- id: libreoffice
+  nombre: LibreOffice
+  categoria: programa
+  jurisdiccion: General
+  url: https://www.libreoffice.org/
+  acceso: programa
+  sirve_para: Reemplaza Word, Excel y PowerPoint; abre y guarda .docx y .xlsx; pasa a PDF sin Word
+  licencia: MPL-2.0
+  estado: verificado
+  fecha: 2026-10-07
+  automatizar: si
+  nota: El comando "pdf" de este programa lo usa si no hay Word.
+
+- id: onlyoffice
+  nombre: ONLYOFFICE Desktop Editors
+  categoria: programa
+  jurisdiccion: General
+  url: https://www.onlyoffice.com/
+  acceso: programa
+  sirve_para: Otra alternativa libre a Office, muy parecida en pantalla
+  licencia: AGPL-3.0
+  estado: a_verificar
+  automatizar: no
+
+- id: pdfcraft
+  nombre: PDFCraft
+  categoria: programa
+  jurisdiccion: General
+  url: https://github.com/PDFCraftTool/pdfcraft
+  acceso: programa
+  sirve_para: Más de 80 herramientas de PDF (unir, separar, comprimir, OCR, firmar) que corren en el propio navegador
+  licencia: MIT según su página; un espejo dice AGPL, leer el LICENSE antes de adaptar código
+  estado: verificado
+  fecha: 2026-12-08
+  automatizar: no
+
+- id: stirling_pdf
+  nombre: Stirling-PDF
+  categoria: programa
+  jurisdiccion: General
+  url: https://github.com/Stirling-Tools/Stirling-PDF
+  acceso: programa
+  sirve_para: Herramientas de PDF en la propia PC o red de la oficina
+  licencia: leer su LICENSE (cambió con las versiones)
+  estado: a_verificar
+  automatizar: no
+
+- id: ocrmypdf
+  nombre: OCRmyPDF
+  categoria: programa
+  jurisdiccion: General
+  url: https://github.com/ocrmypdf/OCRmyPDF
+  acceso: programa
+  sirve_para: Agregar texto buscable a un PDF escaneado o a una foto de contrato (reemplaza a CamScanner en la PC)
+  licencia: MPL-2.0
+  estado: verificado
+  fecha: 2026-10-07
+  automatizar: si
+
+- id: tesseract
+  nombre: Tesseract OCR
+  categoria: programa
+  jurisdiccion: General
+  url: https://github.com/tesseract-ocr/tesseract
+  acceso: programa
+  sirve_para: Leer el texto de imágenes y escaneos, en castellano
+  licencia: Apache-2.0
+  estado: verificado
+  fecha: 2026-10-07
+  automatizar: si
+  nota: Este programa lo usa para la opción OCR.
+
+- id: docling
+  nombre: Docling
+  categoria: programa
+  jurisdiccion: General
+  url: https://github.com/docling-project/docling
+  acceso: programa
+  sirve_para: Pasar PDF a texto o Markdown respetando tablas y títulos
+  licencia: MIT
+  estado: verificado
+  fecha: 2026-10-07
+  automatizar: si
+
+- id: pandoc
+  nombre: Pandoc
+  categoria: programa
+  jurisdiccion: General
+  url: https://pandoc.org/
+  acceso: programa
+  sirve_para: Convertir entre Word, Markdown, HTML y PDF
+  licencia: GPL-2.0
+  estado: a_verificar
+  automatizar: si
+
+- id: pdfarranger
+  nombre: PDF Arranger
+  categoria: programa
+  jurisdiccion: General
+  url: https://github.com/pdfarranger/pdfarranger
+  acceso: programa
+  sirve_para: Unir, separar, rotar y reordenar páginas con el mouse
+  licencia: GPL-3.0
+  estado: a_verificar
+  automatizar: no
+
+- id: sumatrapdf
+  nombre: SumatraPDF
+  categoria: programa
+  jurisdiccion: General
+  url: https://www.sumatrapdfreader.org/
+  acceso: programa
+  sirve_para: Lector liviano de PDF, ePub y Mobi para PC con poca memoria
+  licencia: GPL-3.0
+  estado: a_verificar
+  automatizar: no
+
+- id: calibre
+  nombre: Calibre
+  categoria: programa
+  jurisdiccion: General
+  url: https://calibre-ebook.com/
+  acceso: programa
+  sirve_para: Ordenar la biblioteca de libros electrónicos y convertir entre formatos
+  licencia: GPL-3.0
+  estado: a_verificar
+  automatizar: no
+
+- id: zotero
+  nombre: Zotero
+  categoria: programa
+  jurisdiccion: General
+  url: https://www.zotero.org/
+  acceso: programa
+  sirve_para: Guardar doctrina y fallos con su cita armada
+  licencia: AGPL-3.0
+  estado: a_verificar
+  automatizar: no
+
+- id: ollama
+  nombre: Ollama (IA local)
+  categoria: programa
+  jurisdiccion: General
+  url: https://ollama.com/
+  acceso: programa
+  sirve_para: Correr una IA chica en la propia PC, sin enviar documentos afuera
+  licencia: MIT
+  estado: verificado
+  fecha: 2026-10-07
+  automatizar: si
+  nota: Es la opción "local" de este programa.
+
+- id: presidio
+  nombre: Microsoft Presidio
+  categoria: programa
+  jurisdiccion: General
+  url: https://github.com/microsoft/presidio
+  acceso: programa
+  sirve_para: Detectar y tapar datos personales en textos
+  licencia: MIT
+  estado: verificado
+  fecha: 2026-10-31
+  automatizar: si
+
+- id: keepassxc
+  nombre: KeePassXC
+  categoria: programa
+  jurisdiccion: General
+  url: https://keepassxc.org/
+  acceso: programa
+  sirve_para: Guardar las claves de la oficina cifradas en la propia PC
+  licencia: GPL-3.0
+  estado: a_verificar
+  automatizar: no
+
+- id: clamav
+  nombre: ClamAV (antivirus libre)
+  categoria: programa
+  jurisdiccion: General
+  url: https://www.clamav.net/
+  acceso: programa
+  sirve_para: Revisar archivos recibidos antes de abrirlos
+  licencia: GPL-2.0
+  estado: a_verificar
+  automatizar: si
+  nota: Complementa al antivirus de Windows (Microsoft Defender), no lo reemplaza. No instalar antivirus de origen dudoso.
+
+- id: siete_zip
+  nombre: 7-Zip
+  categoria: programa
+  jurisdiccion: General
+  url: https://www.7-zip.org/
+  acceso: programa
+  sirve_para: Comprimir y abrir zip y rar, con clave si hace falta
+  licencia: LGPL
+  estado: a_verificar
+  automatizar: no
+
+- id: freetsa
+  nombre: FreeTSA (sello de tiempo)
+  categoria: programa
+  jurisdiccion: General
+  url: https://freetsa.org/
+  acceso: api
+  sirve_para: Sello de tiempo gratuito (RFC 3161) para probar que un archivo existía en una fecha
+  licencia: servicio gratuito
+  estado: probado
+  fecha: 2026-11-28
+  automatizar: si
+  nota: Se envía solo la huella del archivo, no el archivo.
+
+# ---------------------------------------------------------------- Repositorios de tesis y revistas con OAI-PMH
+# (agregados desde la lista que mantiene el autor; "a_verificar" = el servidor no respondió en la última prueba)
+
+- id: oai_repositorio_s21
+  nombre: "Repositorio S21 (Universidad Siglo 21)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://repositorio.21.edu.ar/server/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+  nota: "Set de derecho: com_ues21_19911."
+
+- id: oai_sedici
+  nombre: "SEDICI (UNLP)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://sedici.unlp.edu.ar/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+  nota: "Set de derecho: com_10915_7."
+
+- id: oai_rdu
+  nombre: "RDU (Universidad Nacional de Cordoba)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://rdu.unc.edu.ar/server/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+  nota: "Set de derecho: com_11086_332."
+
+- id: oai_repositorio_institucional_uca
+  nombre: "Repositorio Institucional UCA"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://repositorio.uca.edu.ar/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+  nota: "Set de derecho: com_123456789_88."
+
+- id: oai_ridaa
+  nombre: "RIDAA (Universidad Nacional de Quilmes)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://ridaa.unq.edu.ar/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_rdi
+  nombre: "RDI (Universidad Nacional del Comahue)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://rdi.uncoma.edu.ar/server/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+  nota: "Set de derecho: com_uncomaid_43."
+
+- id: oai_rephip
+  nombre: "RepHip (Universidad Nacional de Rosario)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://rephip.unr.edu.ar/server/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_repositorio_udesa
+  nombre: "Repositorio UdeSA (Universidad de San Andres)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://dspaceapi.live.udesa.edu.ar/server/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+  nota: "Set de derecho: com_10908_61."
+
+- id: oai_rid_unrn
+  nombre: "RID-UNRN (Universidad Nacional de Rio Negro)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://rid.unrn.edu.ar/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_rid_uns
+  nombre: "RID-UNS (Universidad Nacional del Sur)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://repositoriodigital.uns.edu.ar/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_rid_unaj
+  nombre: "RID-UNAJ (Universidad Nacional Arturo Jauretche)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://rid.unaj.edu.ar/server/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+  nota: "Set de derecho: com_123456789_3158."
+
+- id: oai_repositorio_undav
+  nombre: "Repositorio UNDAV (Universidad Nacional de Avellaneda)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: http://undavdigital.undav.edu.ar/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+  nota: "Set de derecho: col_20.500.13069_3267."
+
+- id: oai_repositorio_institucional_unsam
+  nombre: "Repositorio Institucional UNSAM"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://ri.unsam.edu.ar/server/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_rdi_uba
+  nombre: "RDI UBA (SISBI; Universidad de Buenos Aires)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://repositoriouba.sisbi.uba.ar/gsdl/cgi-bin/oaiserver.cgi
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_bdigital_uncuyo
+  nombre: "BDigital UNCuyo"
+  categoria: doctrina
+  jurisdiccion: General
+  url: http://bdigital.uncu.edu.ar/OAI
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_riuflo
+  nombre: "RIUFLO (Universidad de Flores)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://repositorio.uflo.edu.ar/server/oai/snrd
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+  nota: "Set de derecho: col_20.500.14340_3609."
+
+- id: oai_anales_de_la_facultad_de_ciencias_juridi
+  nombre: "Anales de la Facultad de Ciencias Juridicas y Sociales (UNLP)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://revistas.unlp.edu.ar/RevistaAnalesJursoc/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_academia_revista_sobre_ensenanza_del_der
+  nombre: "Academia. Revista sobre Ensenanza del Derecho (UBA)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: http://revistas.derecho.uba.ar/index.php/academia/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_revista_electronica_del_instituto_gioja
+  nombre: "Revista Electronica del Instituto Gioja (UBA)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: http://revistas.derecho.uba.ar/index.php/revista-gioja/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_republica_y_derecho
+  nombre: "Republica y Derecho (UNCuyo)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://revistaryd.derecho.uncu.edu.ar/index.php/revista/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_ratio_iuris_revista_de_derecho
+  nombre: "Ratio Iuris. Revista de Derecho (UCES)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://publicacionescientificas.uces.edu.ar/index.php/ratioiurisB/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_in_iure
+  nombre: "In Iure (Universidad Nacional de La Rioja)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://revistaelectronica.unlar.edu.ar/index.php/iniure/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_anales_de_ciencias_juridicas
+  nombre: "Anales de Ciencias Juridicas (Universidad Nacional de La Rioja)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://revistaelectronica.unlar.edu.ar/index.php/anales/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_revista_juridica_universidad_nacional_de
+  nombre: "Revista Juridica Universidad Nacional del Oeste"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://revistajuridica.uno.edu.ar/index.php/revistauno/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_universidad_de_san_andres_law_review
+  nombre: "Universidad de San Andres Law Review"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://revistasdigitales.udesa.edu.ar/index.php/revistajuridica/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_prudentia_iuris
+  nombre: "Prudentia Iuris (UCA)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://erevistas.uca.edu.ar/index.php/PRUDENTIA/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_forum_revista_del_centro_de_derecho_cons
+  nombre: "Forum. Revista del Centro de Derecho Constitucional (UCA)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://erevistas.uca.edu.ar/index.php/FORUM/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_revista_pensamiento_penal
+  nombre: "Revista Pensamiento Penal"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://revista.pensamientopenal.com.ar/index.php/rpp/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_revista_argumentos
+  nombre: "Revista Argumentos (Poder Judicial de Cordoba)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://revistaargumentos.justiciacordoba.gob.ar/index.php/primera/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_revista_debates_sobre_derechos_humanos
+  nombre: "Revista Debates sobre Derechos Humanos (UNPAZ)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://publicaciones.unpaz.edu.ar/OJS/index.php/debatesddhh/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_pro_jure_revista_de_derecho
+  nombre: "Pro Jure Revista de Derecho (PUCV)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://rdpucv.cl/index.php/rderecho/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (CL)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_revista_chilena_de_derecho_y_ciencia_pol
+  nombre: "Revista Chilena de Derecho y Ciencia Politica (UCT)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://derechoycienciapolitica.uct.cl/index.php/RDCP/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (CL)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_revista_chilena_de_derecho_informatico
+  nombre: "Revista Chilena de Derecho Informatico (U. de Chile)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://derechoinformatico.uchile.cl/index.php/RCHDI/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (CL)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_revista_pedagogia_universitaria_y_didact
+  nombre: "Revista Pedagogia Universitaria y Didactica del Derecho (U. de Chile)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://pedagogiaderecho.uchile.cl/index.php/RPUD/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (CL)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_derecho_y_justicia
+  nombre: "Derecho y Justicia (UCSH)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://ediciones.ucsh.cl/index.php/derechoyjusticia/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (CL)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_debates_juridicos_y_sociales
+  nombre: "Debates Juridicos y Sociales (U. de Concepcion)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://debatesjuridicosysociales.cl/ojs/index.php/djs/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (CL)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_estudios_constitucionales
+  nombre: "Estudios Constitucionales (U. de Talca)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://estudiosconstitucionales.utalca.cl/index.php/home/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (CL)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_revista_de_derecho_uclaeh
+  nombre: "Revista de Derecho UCLAEH"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://ojs.claeh.edu.uy/publicaciones/index.php/rderecho/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (UY)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_juridica_ibero
+  nombre: "Juridica Ibero (Universidad Iberoamericana)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://juridica.ibero.mx/index.php/juridi/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (MX)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_desafios_juridicos
+  nombre: "Desafios Juridicos (UANL)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://desafiosjuridicos.uanl.mx/index.php/ds/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (MX)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_derecho_global_estudios_sobre_derecho_y_
+  nombre: "Derecho Global. Estudios sobre Derecho y Justicia (UdeG)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://derechoglobal.cucsh.udg.mx/index.php/DG/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (MX)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_quadripartita_ratio
+  nombre: "Quadripartita Ratio (UdeG)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://quadripartitaratio.cucsh.udg.mx/index.php/QR/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (MX)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_enfoques_juridicos
+  nombre: "Enfoques Juridicos (Universidad Veracruzana)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://enfoquesjuridicos.uv.mx/index.php/letrasjuridicas/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (MX)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_anales_de_derecho
+  nombre: "Anales de Derecho (Universidad de Murcia)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://revistas.um.es/analesderecho/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (ES)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_revista_derecho_social_y_empresa
+  nombre: "Revista Derecho Social y Empresa (U. de La Rioja)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://publicaciones.unirioja.es/ojs/index.php/revistaderechosocialyempresa/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (ES)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_acta_judicial
+  nombre: "Acta Judicial (Letrados de Justicia)"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://revistaactajudicial.letradosdejusticia.es/index.php/raj/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (ES)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_revista_de_derecho_publico_teoria_y_meto
+  nombre: "Revista de Derecho Publico: Teoria y Metodo"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://www.revistasmarcialpons.es/index.php/revistaderechopublico/oai
+  acceso: oai
+  sirve_para: Revista con tesis, artículos o notas a fallo, cosechable por OAI-PMH (ES)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_scielo_argentina
+  nombre: "SciELO Argentina"
+  categoria: doctrina
+  jurisdiccion: General
+  url: http://www.scielo.org.ar/oai/scielo-oai.php
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_scielo_mexico
+  nombre: "SciELO Mexico"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://www.scielo.org.mx/oai/scielo-oai.php
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (MX)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_scielo_colombia
+  nombre: "SciELO Colombia"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: http://www.scielo.org.co/oai/scielo-oai.php
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (CO)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_scielo_peru
+  nombre: "SciELO Peru"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: http://www.scielo.org.pe/oai/scielo-oai.php
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (PE)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_dialnet_oai_articles
+  nombre: "Dialnet OAI Articles"
+  categoria: doctrina
+  jurisdiccion: Exterior
+  url: https://dialnet.unirioja.es/oai/OAIHandler
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (ES)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_redalyc
+  nombre: "Redalyc"
+  categoria: doctrina
+  jurisdiccion: General
+  url: http://oai.redalyc.org/redalyc/oai
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (Latam)
+  licencia: por obra, casi siempre Creative Commons
+  estado: probado
+  fecha: 2026-12-06
+  automatizar: si
+
+- id: oai_conicet_digital
+  nombre: "CONICET Digital"
+  categoria: doctrina
+  jurisdiccion: General
+  url: https://ri.conicet.gov.ar/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: a_verificar
+  automatizar: cuidado
+  nota: "Endpoint declarado en OpenDOAR, ROAR y BECyT. Con mis lectores devolvio la pagina de inicio HTML, no XML. Probar con el programa propio."
+
+- id: oai_repositorio_ungs
+  nombre: "Repositorio UNGS"
+  categoria: doctrina
+  jurisdiccion: General
+  url: http://repositorio.ungs.edu.ar:8080/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: a_verificar
+  automatizar: cuidado
+  nota: "Puerto 8080 no alcanzable con mis lectores. Tambien /oai/snrd."
+
+- id: oai_repositorio_uai
+  nombre: "Repositorio UAI (Universidad Abierta Interamericana)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: http://repositorio.uai.edu.ar:8080/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: a_verificar
+  automatizar: cuidado
+  nota: "Puerto 8080 no alcanzable."
+
+- id: oai_repositorio_uces
+  nombre: "Repositorio UCES"
+  categoria: doctrina
+  jurisdiccion: General
+  url: http://dspace.uces.edu.ar:8180/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: a_verificar
+  automatizar: cuidado
+  nota: "Puerto 8180 no alcanzable."
+
+- id: oai_repositorio_unlz
+  nombre: "Repositorio UNLZ (Lomas de Zamora)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: http://repositorio.unlz.edu.ar:8080/oai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: a_verificar
+  automatizar: cuidado
+  nota: "Puerto 8080 no alcanzable; tiene Facultad de Derecho."
+
+- id: oai_snrd
+  nombre: "SNRD (Sistema Nacional de Repositorios Digitales)"
+  categoria: doctrina
+  jurisdiccion: General
+  url: http://repositoriosdigitales.mincyt.gob.ar:8090/xoai/request
+  acceso: oai
+  sirve_para: Repositorio con tesis, artículos o notas a fallo, cosechable por OAI-PMH (AR)
+  licencia: por obra, casi siempre Creative Commons
+  estado: a_verificar
+  automatizar: cuidado
+  nota: "Direccion publicada por BECyT; puerto 8090 no alcanzable. Agrega todos los repositorios argentinos."

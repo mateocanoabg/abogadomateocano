@@ -37,7 +37,7 @@ import json
 import os
 import sys
 
-from . import FIRMA, __version__, armar as _armar, avisos, documentos, bitacora, contratos, ensenar, extraer, ia, pases, validar
+from . import CONTACTO, FIRMA, WEB, __version__, armar as _armar, avisos, documentos, bitacora, contratos, ensenar, extraer, ia, pases, validar
 from . import anonimizar, claridad, indice, lote, plazos, preguntar
 
 def textos_leer_fecha(texto):
@@ -54,6 +54,29 @@ BANNER = f"""
     Creado por el Dr. Mateo Cano, abogado (Catamarca)
     Libre y gratis - abogadomateocano.com
   ==========================================================
+"""
+
+SERVICIOS = f"""
+  ¿Querés que abogadomateocano funcione en tu oficina sin perder tiempo?
+
+  El programa es y seguirá siendo gratis. Lo que ofrece el Dr. Mateo Cano,
+  abogado y autor de abogadomateocano, es el trabajo alrededor:
+
+  Para organismos y municipios
+    - Puesta en marcha: instalación, plantillas y recetas propias, capacitación.
+    - Soporte y actualizaciones con abono mensual, por organismo.
+    - Técnica legislativa: proyectos, textos ordenados, cuadros comparativos.
+    - Auditoría de expedientes y contratos con informe de hallazgos.
+
+  Para empresas y estudios
+    - Prevención laboral del lado de la empresa: tablero de causas, revisión
+      previa de despidos y sanciones, protocolos, auditoría de legajos.
+    - Revisión y redacción de contratos. Cobro de cheques, pagarés y facturas.
+    - Control de proveedores con registros públicos.
+
+  Primer paso: una charla corta para ver qué tareas se repiten en tu oficina.
+  Detalle completo: docs/SERVICIOS.md
+  Contacto: {CONTACTO} - {WEB}
 """
 
 
@@ -239,6 +262,18 @@ def main(argv=None):
     rg = sub.add_parser("regimen", help="qué norma rige según la fecha")
     rg.add_argument("fecha")
     rg.add_argument("--materia", default="")
+    fu = sub.add_parser("fuentes", help="dónde buscar leyes, boletines, fallos, doctrina y libros gratis y legales")
+    fu.add_argument("texto", nargs="*", help="palabras para buscar en el catálogo")
+    fu.add_argument("--categoria", default="", help="normativa, boletin, jurisprudencia, doctrina, biblioteca, programa...")
+    fu.add_argument("--jurisdiccion", default="", help="Nación, Catamarca, Córdoba, Exterior...")
+    fu.add_argument("--resumen", action="store_true", help="cuántas fuentes hay por tipo")
+    fu.add_argument("--libros", default="", help="buscar libros en Open Library y ver si se leen gratis")
+    fu.add_argument("--oai", default="", help="id de un repositorio OAI del catálogo (o su dirección)")
+    fu.add_argument("--palabras", default="", help="palabras para --oai")
+    fu.add_argument("--paginas", type=int, default=5)
+    fu.add_argument("--chequear", action="store_true", help="probar si las direcciones encontradas responden")
+    fu.add_argument("--markdown", action="store_true", help="rehacer docs/FUENTES_PUBLICAS.md")
+    sub.add_parser("servicios", help="soporte, instalación y servicios profesionales del autor")
 
     args = p.parse_args(argv)
     if args.comando == "mcp":  # por MCP la salida estándar es del protocolo: nada de carteles
@@ -361,6 +396,26 @@ def main(argv=None):
             print(causas.informe_recurso(causas.revisar_recurso(texto, args.tipo)))
         else:
             print(causas.regimen(args.fecha, args.materia))
+        return 0
+    if args.comando == "fuentes":
+        from . import fuentes
+        if args.markdown:
+            destino = os.path.join(fuentes.RAIZ, "docs", "FUENTES_PUBLICAS.md")
+            with open(destino, "w", encoding="utf-8") as fh:
+                fh.write(fuentes.a_markdown())
+            print("Listo:", destino)
+        elif args.libros:
+            print(fuentes.informe_libros(fuentes.libros(args.libros)))
+        elif args.oai:
+            print(fuentes.informe_oai(fuentes.oai(args.oai, args.palabras, paginas=args.paginas)))
+        elif args.resumen:
+            print(fuentes.resumen())
+        else:
+            lista = fuentes.buscar(" ".join(args.texto), args.categoria, args.jurisdiccion)
+            print(fuentes.informe_chequeo(fuentes.chequear(lista)) if args.chequear else fuentes.informe(lista))
+        return 0
+    if args.comando == "servicios":
+        print(SERVICIOS)
         return 0
     if args.comando == "revisar-ia":
         from . import revisar_ia

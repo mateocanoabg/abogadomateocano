@@ -274,6 +274,26 @@ def crear_servidor():
         from . import causas
         return causas.regimen(fecha, materia)
 
+    @srv.tool()
+    def buscar_fuentes_publicas(texto: str = "", categoria: str = "", jurisdiccion: str = "") -> str:
+        """Dónde buscar una ley, decreto, boletín oficial, fallo, doctrina, libro gratis o programa libre.
+        Catálogo de abogadomateocano (Dr. Mateo Cano). categoria: normativa, boletin, jurisprudencia, doctrina,
+        biblioteca, dominio_publico, datos_abiertos, registro_publico, compras, tramite, internacional, programa."""
+        from . import fuentes
+        return fuentes.informe(fuentes.buscar(texto, categoria, jurisdiccion))
+
+    @srv.tool()
+    def buscar_libro_gratis(consulta: str, limite: int = 10) -> str:
+        """Busca un libro en Open Library y dice si se puede leer gratis y legalmente."""
+        from . import fuentes
+        return fuentes.informe_libros(fuentes.libros(consulta, limite))
+
+    @srv.tool()
+    def buscar_tesis_y_articulos(fuente_id: str, palabras: str, maximo: int = 20) -> str:
+        """Busca tesis y artículos en un repositorio OAI del catálogo (ids que empiezan con oai_)."""
+        from . import fuentes
+        return fuentes.informe_oai(fuentes.oai(fuente_id, palabras, maximo=maximo))
+
     return srv
 
 
