@@ -1,6 +1,16 @@
 # Cambios
 
 
+## 0.14.0 (08-12-2026)
+- Cinco herramientas para pymes (abogadomateocano/pyme.py), en la línea de comandos, el chat y el servidor MCP:
+  - prescripcion: fecha probable de prescripción de una deuda o reclamo, con lo que suspende o interrumpe el plazo (CCyC arts. 2541, 2542, 2545 y 2546). Los plazos discutidos no dan fecha.
+  - clausulas: marca cláusulas que suelen traer problemas (renovación automática, jurisdicción, límites de responsabilidad, multas, exclusividad, cambio de precio, cesión).
+  - cobro: qué tan fuertes son los papeles para cobrar (cheque, pagaré, factura de crédito electrónica, factura, remito, reconocimiento).
+  - carta-recibida: hasta cuándo contestar una intimación recibida y qué guardar.
+  - datos-personales: puntos a revisar sobre datos de clientes y empleados (Ley 25.326, arts. 6, 7, 9, 12, 14, 16 y 21).
+- Tabla de prescripción: LCT art. 256 y CCyC arts. 2541, 2545 y 2546 verificados; estado de la jurisprudencia de seguros de consumo.
+- No calcula indemnizaciones laborales ni impuestos: siguen afuera hasta cotejar las reformas con el texto oficial.
+
 ## 0.13.0 (08-12-2026)
 - Comando sas: guía para constituir una SAS (Ley 27.349). Reglas de la ley cotejadas con el texto oficial, notas por jurisdicción (Ciudad de Buenos Aires con la RG IGJ 11/2026; Catamarca con la Ley 5834), lista de datos a juntar y pasos posteriores. Tabla editable en recetas/guia_sas.yaml, con estado verificado o verificar por fila.
 - Semáforo de vigencia: reconoce citas de resoluciones generales ("RG IGJ 11/2024", "Resolución General IGJ N° 3/2020") y admite filas que exigen nombrar el organismo, para no confundir resoluciones de distintos entes. Suma la RG IGJ 11/2024 y la RG IGJ 3/2020, derogadas por la RG IGJ 11/2026.

@@ -353,6 +353,45 @@ def crear_servidor():
         from . import precedentes
         return precedentes.informe(precedentes.analizar(ruta_segura(carpeta)))
 
+    @srv.tool()
+    def prescripcion_de_deuda(tipo: int = 0, desde: str = "") -> str:
+        """Fecha probable de prescripción de una deuda o reclamo. Sin tipo: lista de créditos con su número.
+        desde: fecha en que se pudo reclamar (DD/MM/AAAA). Orientativo."""
+        from . import pyme
+        from .plazos import leer_fecha
+        if not tipo:
+            return pyme.lista_creditos()
+        return pyme.informe_prescripcion(pyme.prescripcion(tipo, leer_fecha(desde)))
+
+    @srv.tool()
+    def clausulas_de_riesgo(texto: str) -> str:
+        """Marca cláusulas de un contrato que suelen traer problemas (renovación automática, jurisdicción, límites de responsabilidad, multas)."""
+        from . import pyme
+        return pyme.informe_clausulas(pyme.clausulas(texto))
+
+    @srv.tool()
+    def papeles_para_cobrar(papeles: str) -> str:
+        """Qué tan fuertes son los papeles para cobrar. papeles separados por coma:
+        cheque, pagare, fce, factura, remito, orden, presupuesto, reconocimiento, reclamo."""
+        from . import pyme
+        return pyme.informe_cobro(pyme.cobro([p.strip() for p in papeles.split(",") if p.strip()]))
+
+    @srv.tool()
+    def carta_documento_recibida(recibida: str, plazo: str) -> str:
+        """Hasta cuándo contestar una intimación recibida y qué guardar. recibida DD/MM/AAAA; plazo como dice la carta."""
+        from . import pyme
+        from .plazos import leer_fecha
+        return pyme.informe_respuesta_cd(pyme.respuesta_cd(leer_fecha(recibida), plazo))
+
+    @srv.tool()
+    def datos_personales_pyme(si: str = "", no: str = "") -> str:
+        """Puntos a revisar sobre datos de clientes y empleados (Ley 25.326). si/no: claves separadas por coma entre
+        salud, sin_aviso, exterior, informes, sin_seguridad, sin_respuesta."""
+        from . import pyme
+        resp = {k.strip(): True for k in si.split(",") if k.strip()}
+        resp.update({k.strip(): False for k in no.split(",") if k.strip()})
+        return pyme.informe_datos_personales(pyme.datos_personales(resp))
+
     return srv
 
 

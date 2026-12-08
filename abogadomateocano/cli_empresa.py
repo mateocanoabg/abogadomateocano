@@ -3,7 +3,7 @@
 import datetime as dt
 
 COMANDOS = ("vencimientos", "recurrentes", "alquiler", "poder", "intereses", "juicios", "checklist",
-            "societario", "actas", "cobranzas", "reclamos", "legajos", "aprobacion", "stock", "precedentes", "vigencia", "guia", "sas")
+            "societario", "actas", "cobranzas", "reclamos", "legajos", "aprobacion", "stock", "precedentes", "vigencia", "guia", "sas", "prescripcion", "clausulas", "cobro", "carta-recibida", "datos-personales")
 
 
 def agregar(sub):
@@ -85,6 +85,20 @@ def agregar(sub):
     a = sub.add_parser("sas", help="guía para constituir una SAS: reglas de la ley, notas por provincia y datos a juntar")
     a.add_argument("--jurisdiccion", help="caba o catamarca")
     a.add_argument("--checklist", action="store_true", help="lista de datos a juntar y pasos posteriores")
+    a = sub.add_parser("prescripcion", help="fecha probable de prescripción de una deuda o reclamo (sin --tipo: lista de créditos)")
+    a.add_argument("--tipo", type=int, help="número de la lista")
+    a.add_argument("--desde", help="fecha en que se pudo reclamar (DD/MM/AAAA)")
+    a.add_argument("--hoy", **hoy)
+    a = sub.add_parser("clausulas", help="marca cláusulas de un contrato que suelen traer problemas")
+    a.add_argument("archivo", help="contrato en .txt, .docx o .pdf")
+    a = sub.add_parser("cobro", help="qué tan fuertes son tus papeles para cobrar una deuda")
+    a.add_argument("papeles", nargs="*", help="cheque pagare fce factura remito orden presupuesto reconocimiento reclamo")
+    a = sub.add_parser("carta-recibida", help="hasta cuándo contestar una carta documento recibida y qué guardar")
+    a.add_argument("recibida", help="fecha en que la recibiste (DD/MM/AAAA)")
+    a.add_argument("plazo", nargs="+", help="plazo que dice la carta: 48 horas, 10 días hábiles")
+    a = sub.add_parser("datos-personales", help="puntos a revisar sobre datos de clientes y empleados (Ley 25.326)")
+    a.add_argument("--si", nargs="*", default=[], help="salud sin_aviso exterior informes sin_seguridad sin_respuesta")
+    a.add_argument("--no", nargs="*", default=[], help="las que no aplican")
 
 
 def _f(texto):
@@ -161,6 +175,29 @@ def ejecutar(args):
         elif c == "sas":
             from . import sas
             print(sas.informe(args.jurisdiccion, args.checklist))
+        elif c == "prescripcion":
+            from . import pyme
+            if not args.tipo:
+                print(pyme.lista_creditos())
+            else:
+                if not args.desde:
+                    raise ValueError("Falta --desde (fecha en que se pudo reclamar)")
+                print(pyme.informe_prescripcion(pyme.prescripcion(args.tipo, _f(args.desde), hoy)))
+        elif c == "clausulas":
+            from . import pyme
+            from .precedentes import _leer
+            print(pyme.informe_clausulas(pyme.clausulas(_leer(args.archivo))))
+        elif c == "cobro":
+            from . import pyme
+            print(pyme.informe_cobro(pyme.cobro(args.papeles)))
+        elif c == "carta-recibida":
+            from . import pyme
+            print(pyme.informe_respuesta_cd(pyme.respuesta_cd(_f(args.recibida), " ".join(args.plazo))))
+        elif c == "datos-personales":
+            from . import pyme
+            resp = {k: True for k in args.si}
+            resp.update({k: False for k in args.no})
+            print(pyme.informe_datos_personales(pyme.datos_personales(resp)))
     except (ValueError, FileNotFoundError) as e:
         print("Error:", e)
         return 1

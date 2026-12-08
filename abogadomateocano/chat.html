@@ -21,6 +21,7 @@ header a.pc{color:#fff;font-weight:800;font-size:14px;text-decoration:none;backg
 .gran{background:var(--azul);color:#fff;border-radius:14px;padding:13px 16px;margin:6px 0}
 .gran span{display:inline-block;background:var(--claro);color:var(--azul);font-weight:800;padding:3px 10px;border-radius:8px;font-size:12px}
 .gran b{display:block;font-size:26px;font-weight:900;text-transform:uppercase;margin-top:5px;line-height:1.1}
+.chk{display:block;margin:5px 0;font-size:15px}.chk input{width:20px;height:20px;vertical-align:middle;margin-right:8px}
 .banner{border-radius:12px;padding:10px 14px;font-weight:800;margin:6px 0}
 .banner.mal{background:#fdecea;color:#8a1c14;border-left:7px solid var(--rojo)}.banner.bien{background:#e1f3e6;color:#145a25;border-left:7px solid var(--verde)}.banner b{font-size:22px}
 p.a{background:#fdeceb;border-left:5px solid var(--rojo);padding:8px 12px;border-radius:10px;margin:6px 0;color:var(--rojo);font-size:15.5px}
@@ -66,7 +67,7 @@ let py=null,glue=null,cargando=null;
 function estado(t,ok){$("estado_t").textContent=t;$("estado").parentElement.classList.toggle("listo",!!ok)}
 const api=async(accion,d={})=>{const f=new FormData();f.set("accion",accion);for(const k in d)f.set(k,d[k]);return (await fetch("/api/chat",{method:"POST",headers:{"X-BC":TOKEN},body:f})).json()};
 function motor(){if(cargando)return cargando;
- if(PC){glue={plazo:(f,d)=>api("plazo",{fecha:f,dias:d}),dato:v=>api("dato",{valor:v}),revisar:(t,tipo)=>api("revisar",{texto:t,tipo:tipo||""}),tapar:t=>api("tapar",{texto:t})};estado("Listo",true);cargando=Promise.resolve(true);return cargando}
+ if(PC){glue={plazo:(f,d)=>api("plazo",{fecha:f,dias:d}),dato:v=>api("dato",{valor:v}),revisar:(t,tipo)=>api("revisar",{texto:t,tipo:tipo||""}),tapar:t=>api("tapar",{texto:t}),prescripcion_lista:async()=>(await api("presc_lista")).lista,prescripcion:(n,f)=>api("presc",{n:n,fecha:f}),clausulas:t=>api("clausulas",{texto:t}),cobro:p=>api("cobro",{papeles:p}),carta:(f,p)=>api("carta",{fecha:f,plazo:p}),datos:(s,n)=>api("datos",{si:s,no:n})};estado("Listo",true);cargando=Promise.resolve(true);return cargando}
  cargando=(async()=>{
   await new Promise((ok,mal)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";s.onload=ok;s.onerror=mal;document.head.appendChild(s)});
   py=await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"});
@@ -91,7 +92,7 @@ function burbuja(cls,html){const d=document.createElement("div");d.className="m 
 const bot=h=>burbuja("bot",h), yo=h=>burbuja("yo",h);
 function irPC(txt,sec){if(PC)return `<p>${esc(txt)}</p><a class="irpc" href="/?t=${encodeURIComponent(TOKEN)}#${sec||"inicio"}">Abrir en el panel</a>`;return `<p>${esc(txt)}</p><a class="irpc" href="https://github.com/mateocanoabg/abogadomateocano">Descargar la versión de PC (gratis)</a>`}
 function sugerir(l){const s=$("sug");s.innerHTML="";l.forEach(([t,f])=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;s.appendChild(b)})}
-const SUG0=()=>sugerir([["Contar un plazo",()=>{yo("Contar un plazo");pend={i:"plazo",f:null,d:null};pedirPlazo()}],["Revisar un Word",()=>$("arch").click()],["Controlar un CUIT",()=>{yo("Controlar un CUIT");bot("<p>Escribí o dictá el número.</p>");$("t").focus()}],["Más",()=>{yo("¿Qué más hace?");ayuda()}]]);
+const SUG0=()=>sugerir([["Contar un plazo",()=>{yo("Contar un plazo");pend={i:"plazo",f:null,d:null};pedirPlazo()}],["Revisar un Word",()=>$("arch").click()],["Controlar un CUIT",()=>{yo("Controlar un CUIT");bot("<p>Escribí o dictá el número.</p>");$("t").focus()}],["Me deben plata",()=>{yo("Me deben plata");formCobro()}],["Me llegó una carta documento",()=>{yo("Me llegó una carta documento");pend={i:"carta",f:null,p:null};pedirCarta()}],["¿Prescribió?",()=>{yo("¿Prescribió una deuda?");pend={i:"presc",n:null,f:null};pedirPresc()}],["Más",()=>{yo("¿Qué más hace?");ayuda()}]]);
 function poner(t){$("t").value=t;crecer();botones();$("t").focus()}
 function crecer(){const t=$("t");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,130)+"px"}
 function botones(){const v=$("t").value.trim().length>0;$("env").style.display=(v||!SR)?"flex":"none";$("mic").style.display=(v||!SR)?"none":"flex"}
@@ -153,11 +154,21 @@ const INT=[
   run:t=>dato(numerosEn(t))},
  {id:"revisar",nombre:"Revisar un texto o Word",pal:[[/revisa|revisar|controla|controlar|errores|chequea|mira|verifica/,2]],extra:t=>t.length<60?0:-9,
   run:()=>ultimoTexto?revisarTexto(ultimoTexto):bot("<p>Adjuntá un Word con el clip o pegá el texto y lo reviso.</p>")},
+ {id:"presc",nombre:"Ver si una deuda prescribió",pal:[[/prescri|todavia (puedo|estoy a tiempo)|deuda vieja|se (me )?vencio (el plazo para|la deuda)|plazo para (cobrar|reclamar)/,5]],
+  run:t=>{pend={i:"presc",n:null,f:fechasEn(t)[0]||null};return pedirPresc()}},
+ {id:"clausulas",nombre:"Marcar cláusulas de riesgo",pal:[[/clausula|abusiv|letra chica|antes de firmar|renovacion automatica de|contrato (que me mandaron|del proveedor)/,4]],
+  run:()=>ultimoTexto?clausulas(ultimoTexto):bot("<p>Adjuntá el contrato en Word con el clip o pegá el texto y te marco las cláusulas para mirar.</p>")},
+ {id:"cobro",nombre:"Papeles para cobrar una deuda",pal:[[/me deben|no me pag|cobrar (una )?(deuda|factura)|cheque (rebotado|rechazado)|deudor|moroso/,5]],run:()=>formCobro()},
+ {id:"carta",nombre:"Me llegó una carta documento",pal:[[/carta documento|me llego una carta|telegrama|intimacion|me intimaron|me intiman/,5]],
+  run:t=>{pend={i:"carta",f:fechasEn(t)[0]||null,p:plazoCarta(t)};return pedirCarta()}},
+ {id:"datos",nombre:"Datos de clientes y empleados",pal:[[/privacidad|25\.?326|proteccion de datos|base de datos de (clientes|empleados)|datos de (mis )?(clientes|empleados)/,5]],run:()=>formDatos()},
 ];
 function puntuar(t){const a=norm(t);return INT.map(it=>{let s=0,neg=false;for(const [re,p] of it.pal){if(re.test(a)){if(NEG(re).test(a))neg=true;else s+=p}}
   if(s&&BLOQ.test(a)&&!["plazo","dato","vencimientos"].includes(it.id))s-=5;if(s&&it.extra)s+=it.extra(t);return {it,s,neg}}).sort((x,y)=>y.s-x.s)}
 async function procesar(t){
  const a=norm(t);
+ if(pend&&pend.i=="presc"){const f=fechasEn(t)[0];if(f)pend.f=f;if(pend.n&&pend.f){const x=pend;pend=null;return presc(x.n,x.f)}return pedirPresc()}
+ if(pend&&pend.i=="carta"){const f=fechasEn(t)[0],q=plazoCarta(t);if(f)pend.f=f;if(q)pend.p=q;if(pend.f&&pend.p){const x=pend;pend=null;return carta(x.f,x.p)}return pedirCarta()}
  if(pend&&pend.i=="plazo"){const f=fechasEn(t)[0],d=diasEn(t)||(/^\s*\d{1,3}\s*$/.test(t)?t.trim():null);if(f)pend.f=f;if(d)pend.d=d;
   if(pend.f&&pend.d){const x=pend;pend=null;return plazo(x.f,x.d)}
   if(!pend.f&&!pend.d&&!/plazo|vence|dias/.test(a)){pend=null}else return pedirPlazo()}
@@ -182,14 +193,39 @@ async function plazo(f,d){const r=await usar(async()=>J(await glue.plazo(f,d)));
  SUG0()}
 async function dato(n){const r=await usar(async()=>J(await glue.dato(n.join(" "))));bot(vDato(r.lineas));SUG0()}
 async function revisarTexto(txt,tipo=""){const r=await usar(async()=>J(await glue.revisar(txt,tipo)));bot(vRev(r));
- sugerir([["Revisar cláusulas de contrato",()=>{yo("Revisar cláusulas de contrato");revisarTexto(txt,"general")}],["Tapar los datos personales",()=>{yo("Tapar los datos personales");tapar(txt)}]])}
+ sugerir([["Cláusulas de riesgo",()=>{yo("Cláusulas de riesgo");clausulas(txt)}],["Revisar cláusulas de contrato",()=>{yo("Revisar cláusulas de contrato");revisarTexto(txt,"general")}],["Tapar los datos personales",()=>{yo("Tapar los datos personales");tapar(txt)}]])}
 const EJ_VENC="contraparte,tipo,inicio,fin,renovacion,preaviso,responsable,monto\nProveedor Ficticio SA,Suministro,01/01/2025,31/12/2026,si,60,Compras,1200000\nInmobiliaria Modelo,Alquiler oficina,01/03/2024,28/02/2027,no,,Administración,850000\nSeguros Ejemplo,Póliza flota,15/01/2026,15/01/2027,si,30,Gerencia,3400000\nCliente Demo SRL,Servicios,01/06/2025,15/12/2026,no,,Comercial,5000000\nHabilitación municipal,Habilitación,01/01/2020,10/12/2026,no,,Legales,0\n";
 async function vencimientos(txt){const r=await usar(async()=>J(await glue.vencimientos(txt,"")));if(r.error)return bot(`<p class="a">${esc(r.error)}</p>`);
  bot(`<p>Datos ficticios o tuyos, se calcula acá mismo:</p><pre>${esc(r.texto)}</pre><button class="copiar">Copiar informe</button>`);
  const d=msgs.lastElementChild;d.querySelector(".copiar").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(r.texto);e.target.textContent="Copiado"};SUG0()}
 async function tapar(txt){const r=await usar(async()=>J(await glue.tapar(txt)));const d=bot(`<p>Listo. Datos tapados:</p><pre>${esc(r.texto)}</pre><button class="copiar">Copiar texto</button>`);
  d.querySelector(".copiar").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(r.texto);e.target.textContent="Copiado"};SUG0()}
-function ayuda(){bot("<p>Acá puedo:</p><p>• Contar plazos con feriados<br>• Controlar CUIT, CUIL, CBU y DNI<br>• Revisar un Word o un texto (CUIT mal, huecos, fechas imposibles)<br>• Tapar datos personales<br>• Semáforo de vencimientos de contratos y pólizas (planilla .csv)</p>"+irPC(PC?"Para armar documentos, auditar y más, abrí el panel.":"Para armar documentos desde un expediente, auditar, buscar en PDF y más, usá la versión de PC."));SUG0()}
+function plazoCarta(t){const m=/(\d{1,3})\s*(horas|hs|dias habiles|dias)/.exec(norm(t));return m?`${m[1]} ${m[2]=="hs"?"horas":m[2].replace("dias","días").replace("habiles","hábiles")}`:null}
+function lista(r){return r.map(x=>`<p>${esc(x)}</p>`).join("")}
+async function pedirPresc(){if(!pend.n){const l=await usar(async()=>J(await glue.prescripcion_lista()));
+  sugerir(l.filter(x=>x.comun).map(x=>[x.corto,()=>{yo(x.corto);pend.n=x.n;procesar("")}]));return bot("<p>¿Qué tipo de deuda o reclamo es? Tocá una opción.</p>")}
+ if(!pend.f){sugerir([]);return bot("<p>¿Desde qué fecha se podía cobrar o reclamar? Escribila (por ejemplo 15/03/2025).</p>")}
+ const x=pend;pend=null;return presc(x.n,x.f)}
+async function presc(n,f){const r=await usar(async()=>J(await glue.prescripcion(n,f)));if(r.error)return bot(`<p class="a">${esc(r.error)}</p>`);
+ const c=r.estado=="posiblemente prescripta"?"mal":r.estado=="próxima a vencer"?"mal":"bien";
+ bot((r.vence?`<div class="banner ${c}">${esc(r.estado.toUpperCase())}<br>Vencería el ${esc(r.vence)}</div>`:"")+`<pre>${esc(r.texto)}</pre><button class="copiar">Copiar</button>`);
+ copiar(r.texto);SUG0()}
+function copiar(t){const d=msgs.lastElementChild,b=d&&d.querySelector(".copiar");if(b)b.onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(t);e.target.textContent="Copiado"}}
+async function clausulas(txt){const r=await usar(async()=>J(await glue.clausulas(txt)));
+ bot((r.n?`<div class="banner mal"><b>${r.n}</b> cláusulas para mirar</div>`:`<div class="banner bien">No encontré las cláusulas que suelen traer problemas.</div>`)+`<pre>${esc(r.texto)}</pre><button class="copiar">Copiar</button>`);copiar(r.texto);SUG0()}
+const PAP=[["cheque","Cheque rechazado o sin cobrar"],["pagare","Pagaré firmado"],["fce","Factura de crédito electrónica aceptada"],["factura","Factura común"],["remito","Remito firmado por quien recibió"],["orden","Orden de compra o pedido escrito"],["presupuesto","Presupuesto aceptado o contrato"],["reconocimiento","Reconocimiento de la deuda por escrito"],["reclamo","Reclamo enviado (carta o mail)"]];
+function formCobro(){const d=bot("<p>Marcá los papeles que tenés:</p>"+PAP.map(([k,t])=>`<label class="chk"><input type="checkbox" value="${k}">${esc(t)}</label>`).join("")+`<button class="copiar">Ver resultado</button>`);
+ d.querySelector(".copiar").onclick=async e=>{e.target.disabled=true;const v=[...d.querySelectorAll("input:checked")].map(i=>i.value);yo(v.length?`Tengo ${v.length} papel(es)`:"No tengo papeles");
+  const r=await usar(async()=>J(await glue.cobro(v.join(","))));bot(`<div class="banner ${r.nivel=="fuerte"?"bien":"mal"}">Fuerza de tus papeles: ${esc(r.nivel.toUpperCase())}</div><pre>${esc(r.texto)}</pre><button class="copiar">Copiar</button>`);copiar(r.texto);SUG0()}}
+function pedirCarta(){if(!pend.f){sugerir([["Hoy",()=>{yo("Hoy");procesar(fHoy(0))}],["Ayer",()=>{yo("Ayer");procesar(fHoy(1))}]]);return bot("<p>¿Qué día la recibiste? Tocá una opción o escribí la fecha.</p>")}
+ sugerir(["24 horas","48 horas","5 días","10 días hábiles","30 días"].map(q=>[q,()=>{yo(q);procesar(q)}]));return bot("<p>¿Qué plazo te dan en la carta?</p>")}
+async function carta(f,q){const r=await usar(async()=>J(await glue.carta(f,q)));if(r.error)return bot(`<p class="a">${esc(r.error)}</p>`);
+ bot(`<div class="gran"><span>CONTESTÁ ANTES DEL</span><b>${esc(r.limite)}</b></div><pre>${esc(r.texto)}</pre><button class="copiar">Copiar</button>`);copiar(r.texto);SUG0()}
+const DAT=[["salud","Guardo datos de salud, religión u opiniones"],["sin_aviso","Pido datos sin decir para qué los uso"],["exterior","Uso servicios que guardan datos fuera del país"],["informes","Mi base se usa para dar informes a otros"],["sin_seguridad","Los datos están en planillas compartidas o sin clave"],["sin_respuesta","No sé cómo contestar si alguien pide ver o borrar sus datos"]];
+function formDatos(){const d=bot("<p>Marcá lo que pasa en tu empresa:</p>"+DAT.map(([k,t])=>`<label class="chk"><input type="checkbox" value="${k}">${esc(t)}</label>`).join("")+`<button class="copiar">Ver resultado</button>`);
+ d.querySelector(".copiar").onclick=async e=>{e.target.disabled=true;const si=[...d.querySelectorAll("input:checked")].map(i=>i.value),no=[...d.querySelectorAll("input:not(:checked)")].map(i=>i.value);yo(`Marqué ${si.length}`);
+  const r=await usar(async()=>J(await glue.datos(si.join(","),no.join(","))));bot(`<div class="banner ${si.length?"mal":"bien"}">Puntos a revisar: <b>${si.length}</b></div><pre>${esc(r.texto)}</pre><button class="copiar">Copiar</button>`);copiar(r.texto);SUG0()}}
+function ayuda(){bot("<p>Acá puedo:</p><p>• Contar plazos con feriados<br>• Controlar CUIT, CUIL, CBU y DNI<br>• Revisar un Word o un texto (CUIT mal, huecos, fechas imposibles)<br>• Tapar datos personales<br>• Semáforo de vencimientos de contratos y pólizas (planilla .csv)<br>• Ver si una deuda prescribió<br>• Marcar cláusulas de riesgo de un contrato<br>• Ver si tus papeles alcanzan para cobrar<br>• Hasta cuándo contestar una carta documento<br>• Revisar datos de clientes y empleados (Ley 25.326)</p>"+irPC(PC?"Para armar documentos, auditar y más, abrí el panel.":"Para armar documentos desde un expediente, auditar, buscar en PDF y más, usá la versión de PC."));SUG0()}
 /* ---------- voz ---------- */
 let rec=null,avisoVoz=false;
 $("mic").onclick=()=>{if(rec){rec.stop();return}

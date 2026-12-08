@@ -293,6 +293,18 @@ class Manejador(BaseHTTPRequestHandler):
                     return self._json(chat.revisar(campos.get("texto", "")[:200000], campos.get("tipo", "")))
                 if acc == "tapar":
                     return self._json(chat.tapar(campos.get("texto", "")[:200000]))
+                if acc == "presc_lista":
+                    return self._json({"lista": chat.prescripcion_lista()})
+                if acc == "presc":
+                    return self._json(chat.prescripcion(campos.get("n", "0"), campos.get("fecha", "")))
+                if acc == "clausulas":
+                    return self._json(chat.clausulas(campos.get("texto", "")[:200000]))
+                if acc == "cobro":
+                    return self._json(chat.cobro(campos.get("papeles", "")[:500]))
+                if acc == "carta":
+                    return self._json(chat.carta(campos.get("fecha", ""), campos.get("plazo", "")[:100]))
+                if acc == "datos":
+                    return self._json(chat.datos(campos.get("si", "")[:300], campos.get("no", "")[:300]))
                 if acc == "leer":
                     if not rutas:
                         return self._json({"error": "No llegó el archivo."})

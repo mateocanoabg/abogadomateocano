@@ -59,10 +59,10 @@ discutido_o_sin_leer:
 reglas_generales:
   - tema: intimacion fehaciente (carta documento), suspension por 6 meses y por una sola vez
     norma: CCyC art. 2541
-    estado: verificar
+    estado: verificado
   - tema: mediacion prejudicial, suspension
     norma: CCyC art. 2542
     estado: verificar
   - tema: reconocimiento de la deuda o demanda, interrupcion
     norma: CCyC arts. 2545 y 2546
-    estado: verificar
+    estado: verificado
