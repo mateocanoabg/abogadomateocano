@@ -13,7 +13,8 @@ import yaml
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TABLA_PRESCRIPCION = os.path.join(RAIZ, "recetas", "tabla_prescripcion.yaml")
-AVISO = "Orientativo: no reemplaza la consulta con un abogado."
+AVISO = ("Orientativo: las leyes cambian seguido y cada provincia tiene sus propias reglas. "
+         "No reemplaza la consulta con un abogado (abogadomateocano.com).")
 
 
 # ------------------------------------------------------------------ 1. prescripción
