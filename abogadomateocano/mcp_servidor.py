@@ -238,6 +238,24 @@ def crear_servidor():
         return causas.informe_caducidad(causas.tablero_caducidad(causas.leer_planilla(ruta_segura(planilla))))
 
     @srv.tool()
+    def parte_diario(planilla: str) -> str:
+        """Planilla de causas (causa, juzgado, vencimiento, ultimo_movimiento, tarea) -> qué mirar hoy: vencidos, vencen hoy o pronto, quietos."""
+        from . import causas, secretario
+        return secretario.informe_parte(secretario.parte_diario(causas.leer_planilla(ruta_segura(planilla))))
+
+    @srv.tool()
+    def control_salida(archivo: str, autor: str = "") -> str:
+        """Controla un Word o PDF antes de entregarlo: huecos, comentarios, cambios sin aceptar, autor y rastros de IA."""
+        from . import secretario
+        return secretario.informe_salida(secretario.control_salida(ruta_segura(archivo), autor))
+
+    @srv.tool()
+    def resumen_auditoria(archivos: list[str], tramite: str = "") -> str:
+        """Audita un expediente y agrupa los hallazgos en pocas cosas para resolver (en vez de una lista larga)."""
+        from . import auditar
+        return auditar.informe_resumen(auditar.auditar([ruta_segura(x) for x in archivos], tramite))
+
+    @srv.tool()
     def astreintes(monto_diario: str, desde: str, hasta: str = "") -> str:
         """Monto acumulado de astreintes en días corridos (fechas DD/MM/AAAA; sin 'hasta' usa hoy)."""
         from . import causas

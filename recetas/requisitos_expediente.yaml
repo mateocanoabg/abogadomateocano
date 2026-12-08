@@ -59,6 +59,43 @@ tramites:
       - {documento: "dictamen jurídico", buscar: "dictamen"}
 
 # Si aparece "si", tiene que aparecer "entonces". Errores que se repiten en expedientes reales.
+  # Minería: lista de trabajo basada en los esqueletos de dictámenes de un ministerio provincial. verificado: false.
+  # Los artículos del Código de Minería y del código de procedimiento minero de cada provincia hay que cotejarlos con el texto oficial.
+  mineria_concesion:
+    nombre: Minería, concesión de mina (verificado false)
+    documentos:
+      - {documento: "manifestación de descubrimiento registrada", buscar: "manifestaci[oó]n de descubrimiento|registr"}
+      - {documento: "muestra del mineral", buscar: "muestra"}
+      - {documento: "ubicación del punto de descubrimiento (coordenadas o plano)", buscar: "coordenad|plano|punto de descubr|ubicaci"}
+      - {documento: "informe de catastro minero (superposiciones)", buscar: "catastro minero|superposici"}
+      - {documento: "publicación de edictos", buscar: "edicto"}
+      - {documento: "canon al día", buscar: "canon"}
+      - {documento: "dictamen jurídico", buscar: "dictamen"}
+  mineria_cateo:
+    nombre: Minería, permiso de cateo o exploración (verificado false)
+    documentos:
+      - {documento: "solicitud con superficie y ubicación", buscar: "solicitud|superficie|hect[aá]reas"}
+      - {documento: "coordenadas o plano del área", buscar: "coordenad|plano"}
+      - {documento: "canon de exploración", buscar: "canon"}
+      - {documento: "datos del propietario del suelo o edictos", buscar: "superficiari|propietari|edicto"}
+      - {documento: "dictamen jurídico", buscar: "dictamen"}
+  mineria_caducidad:
+    nombre: Minería, caducidad o borre de derechos (verificado false)
+    documentos:
+      - {documento: "intimación previa al titular", buscar: "intim|emplaz"}
+      - {documento: "notificación al domicilio constituido", buscar: "notific|c[eé]dula"}
+      - {documento: "informe de canon o de labor legal", buscar: "canon|labor legal"}
+      - {documento: "edictos", buscar: "edicto"}
+      - {documento: "dictamen jurídico", buscar: "dictamen"}
+  mineria_cesion:
+    nombre: Minería, cesión de derechos mineros (verificado false)
+    documentos:
+      - {documento: "instrumento de cesión", buscar: "escritura|instrumento|contrato de cesi[oó]n|cesi[oó]n de derechos"}
+      - {documento: "canon al día o libre deuda", buscar: "canon|libre deuda"}
+      - {documento: "inscripción en el registro minero", buscar: "inscrip|registr"}
+      - {documento: "personería de las partes", buscar: "personer[ií]a|estatuto|poder|d\\.?n\\.?i"}
+      - {documento: "dictamen jurídico", buscar: "dictamen"}
+
 condicionales:
   - si: "modificaci[oó]n presupuestaria"
     entonces: "solicitud de gasto|\\bSG\\b|resoluci[oó]n de modificaci|acto de modificaci|aprobaci[oó]n de la modificaci"

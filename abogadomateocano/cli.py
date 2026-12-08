@@ -23,6 +23,9 @@ Comandos:
   mcp        conectar la herramienta con una IA de escritorio (MCP)
   norma      leyes, decretos y ordenanzas: texto ordenado, cuadro comparativo, control y proyecto
   auditar    cruza los datos de todos los documentos de un expediente
+  parte      parte del día: qué vence, qué está vencido y qué está quieto, desde una planilla
+  escrito    escrito corto de una página (pronto despacho, prórroga, copias, autorización...)
+  controlar  controla un Word o PDF antes de entregarlo (huecos, comentarios, rastros)
   caducidad  tablero de caducidad de instancia desde una planilla de causas
   astreintes cuánto se acumuló de astreintes
   recurso    lista de control de un recurso antes de presentarlo
@@ -36,6 +39,14 @@ import sys
 
 from . import FIRMA, __version__, armar as _armar, avisos, documentos, bitacora, contratos, ensenar, extraer, ia, pases, validar
 from . import anonimizar, claridad, indice, lote, plazos, preguntar
+
+def textos_leer_fecha(texto):
+    from . import textos
+    f = textos.leer_fecha(texto)
+    if f is None:
+        raise SystemExit("Fecha no reconocida. Usá DD/MM/AAAA")
+    return f
+
 
 BANNER = f"""
   ==========================================================
@@ -201,6 +212,19 @@ def main(argv=None):
     au.add_argument("--tramites", action="store_true", help="listar los tipos de trámite")
     au.add_argument("--anio", type=int)
     au.add_argument("--csv", help="guardar los hallazgos en una planilla CSV")
+    au.add_argument("--resumen", action="store_true", help="agrupar los hallazgos en pocas cosas para resolver")
+    pa = sub.add_parser("parte", help="parte del día desde una planilla (causa, juzgado, vencimiento, ultimo_movimiento, tarea)")
+    pa.add_argument("planilla")
+    pa.add_argument("--word", help="guardarlo también como Word")
+    pa.add_argument("--hoy", help="fecha de hoy DD/MM/AAAA (para probar)")
+    es = sub.add_parser("escrito", help="escrito corto de una página")
+    es.add_argument("tipo", nargs="?", default="")
+    es.add_argument("--dato", action="append", default=[], help="clave=valor (se repite)")
+    es.add_argument("--salida", default="Escrito.docx")
+    co = sub.add_parser("controlar", help="controlar un Word o PDF antes de entregarlo")
+    co.add_argument("archivo")
+    co.add_argument("--autor", default="", help="autor que debe figurar en el archivo")
+    co.add_argument("--estricto", action="store_true", help="avisar también rayas largas y comillas angulares")
     cd = sub.add_parser("caducidad", help="tablero de caducidad (planilla: causa, fuero, ultimo_impulso)")
     cd.add_argument("planilla")
     cd.add_argument("--aviso", type=int, default=30, help="avisar si vence en menos de N días")
@@ -296,9 +320,35 @@ def main(argv=None):
                 print(f"  {k}: {v}")
             return 0
         h = auditar.auditar(args.archivos, args.tramite, args.anio)
-        print(auditar.informe(h))
+        print(auditar.informe_resumen(h) if args.resumen else auditar.informe(h))
         if args.csv:
             print("Planilla:", auditar.guardar_csv(h, args.csv))
+        return 0
+    if args.comando == "parte":
+        import datetime as _dt
+        from . import causas, secretario
+        hoy = textos_leer_fecha(args.hoy) if args.hoy else _dt.date.today()
+        g = secretario.parte_diario(causas.leer_planilla(args.planilla), hoy=hoy)
+        print(secretario.informe_parte(g, hoy))
+        if args.word:
+            print("Word:", secretario.parte_docx(g, args.word, hoy))
+        return 0
+    if args.comando == "escrito":
+        from . import secretario
+        if not args.tipo:
+            for k, v in secretario.tipos_escrito().items():
+                print(f"  {k}: {v}")
+            print("Datos comunes: organo, caratula, expediente, compareciente, caracter, matricula")
+            return 0
+        datos = dict(x.split("=", 1) for x in args.dato if "=" in x)
+        ruta, faltan = secretario.escrito_corto(args.tipo, datos, args.salida)
+        print("Escrito:", ruta)
+        if faltan:
+            print("Quedaron huecos [COMPLETAR] en:", ", ".join(faltan))
+        return 0
+    if args.comando == "controlar":
+        from . import secretario
+        print(secretario.informe_salida(secretario.control_salida(args.archivo, args.autor, args.estricto)))
         return 0
     if args.comando in ("caducidad", "astreintes", "recurso", "regimen"):
         from . import causas

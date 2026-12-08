@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.7.0 (diciembre de 2026)
+
+- **Secretario o secretaria jurídica** (comandos `parte`, `escrito`, `controlar`; también por MCP):
+  - Parte del día desde una planilla de causas: vencidos, vencen hoy, vencen pronto, sin movimiento hace semanas y datos que faltan. Con descuento de feriados y salida en Word.
+  - Escritos cortos de una página (pronto despacho, acompaña documentación, prórroga, copias, autorización, domicilio electrónico) con huecos [COMPLETAR] y sin citas de normas.
+  - Control antes de entregar un Word o PDF: huecos, comentarios al margen, cambios sin aceptar, texto oculto, autor del archivo y rastros de herramientas de IA. Dice "SALE" o "NO SALE".
+- **Auditar con resumen** (`auditar --resumen`): los hallazgos agrupados en pocas cosas para resolver, lo más pesado primero.
+- **Minería**: cuatro tipos de trámite nuevos (concesión, cateo, caducidad y cesión) con los documentos que cada uno exige, y controles de nombre de mina distinto entre documentos, expediente judicial distinto, cateo de más de 10.000 hectáreas, cateo sin canon ni edictos y caducidad sin intimación previa. Lista de trabajo sin verificar: cotejar los artículos con el texto oficial.
+- Guías nuevas: [Funciones de secretario jurídico](docs/SECRETARIO_JURIDICO.md), [Comparación con otros asistentes](docs/COMPARACION.md) y [Publicado, y seguir mejorándolo](docs/PROYECTO_PUBLICO.md). La lista de proyectos y datos públicos para mejoras futuras (docs/RECURSOS_EXTERNOS.md) suma datos abiertos de InfoLEG y SAIJ, SEDICI, SciELO y librerías con su licencia.
+- SECURITY.md: tabla de riesgos que quedan y qué hacer con cada uno.
+
 ## 0.6.0 (diciembre de 2026)
 
 - **Leyes, decretos, resoluciones y ordenanzas** (pestaña nueva, comando `norma`, celular e IA de escritorio):

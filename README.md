@@ -36,6 +36,7 @@ Buena parte del trabajo con expedientes es pasar datos de un papel a otro: del P
 | **Leyes, decretos y ordenanzas** | Texto ordenado después de una reforma, cuadro comparativo vigente contra propuesto, control de técnica legislativa (numeración, remisiones, derogaciones genéricas, vigencia, autoridad de aplicación, financiamiento) con observaciones en rojo y azul, y proyectos armados desde cero. Ver [docs/LEGISLAR.md](docs/LEGISLAR.md). |
 | **Auditar un expediente** | Cruza los datos de todos los documentos: CUIT que cambia un dígito entre el acta y la constancia, montos con ceros de más, fechas del año anterior, la ley anual de otro año, incisos mezclados, llamado copiado en una adjudicación, personería sin acreditar y documentos que el trámite exige. |
 | **Juicios** | Tablero de caducidad de instancia, astreintes acumuladas, lista de control antes de recurrir y qué código rige según la fecha. Y un directorio de los portales públicos de todos los poderes judiciales: [docs/PORTALES_JUDICIALES.md](docs/PORTALES_JUDICIALES.md). |
+| **Secretario jurídico** | Parte del día desde una planilla de causas, escritos cortos de una página y control antes de entregar un Word o PDF (huecos, comentarios, autor, rastros de IA). Ver [docs/SECRETARIO_JURIDICO.md](docs/SECRETARIO_JURIDICO.md). |
 | **Desde el celular** | Con un bot propio de Telegram: plazos, revisar un archivo, armar desde una planilla. Solo, o compartido con tu equipo con roles y botones grandes. Ver [docs/CELULAR_E_IA.md](docs/CELULAR_E_IA.md) y [docs/BOT_EQUIPO.md](docs/BOT_EQUIPO.md). |
 | **Mensajes con aprobación** | Lo que propone un agente o la IA queda en una bandeja y no sale hasta que una persona aprueba ese texto exacto. También clasifica los mensajes que llegan (responder, reunión, para leer, descartar). |
 | **Seguridad de tu IA** | Revisa que no haya claves a la vista ni permisos peligrosos en la configuración de tu asistente de IA. |
@@ -43,6 +44,8 @@ Buena parte del trabajo con expedientes es pasar datos de un papel a otro: del P
 | **Pedírselo a una IA** | Se conecta por MCP con la IA de escritorio que uses: "armame la adenda con estos datos" y la IA usa el programa, con sus controles. |
 | **IA a elección (opcional)** | Una local y gratis en tu PC, o la de tu preferencia con tu clave. Antes de enviar afuera tapa los datos personales. Ver [docs/IA_Y_AVISOS.md](docs/IA_Y_AVISOS.md). |
 | **Lecciones de expedientes** | Los errores que más se repiten en contratos, convertidos en controles. Ver [docs/LECCIONES.md](docs/LECCIONES.md). |
+
+Para ver cómo se compara con otros asistentes: [docs/COMPARACION.md](docs/COMPARACION.md). Cómo se sigue mejorando: [docs/PROYECTO_PUBLICO.md](docs/PROYECTO_PUBLICO.md).
 
 **No entra a ningún sistema, no usa usuario ni clave y no envía nada a internet** (salvo que actives una IA externa, el bot o los avisos). Todo queda en la PC de quien lo usa.
 

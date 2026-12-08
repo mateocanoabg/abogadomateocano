@@ -227,8 +227,119 @@ def auditar(rutas, tramite="", anio=None, dias_constancia=30, usar_ocr=True):
         if m:
             H.append(Hallazgo("baja", "Cita a revisar", c["aviso"], []))
 
+    if tramite.startswith("mineria_"):
+        H.extend(_mineria(paginas, tramite))
+
     orden = {"alta": 0, "media": 1, "baja": 2}
     return sorted(H, key=lambda h: orden.get(h.gravedad, 3))
+
+
+# ---- reglas de minería (permisos, concesiones, caducidades, cesiones)
+_MINA = re.compile(r"(?i)MINA\s*[\u201c\"\u00ab]([^\u201d\"\u00bb]{2,40})[\u201d\"\u00bb]")
+_ROMANOS = {"i": "1", "ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10"}
+
+
+def _sin_tildes(t):
+    import unicodedata
+    return unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode()
+
+
+def _nombre_mina(n):
+    return [_ROMANOS.get(w, w) for w in re.sub(r"[^a-z0-9 ]", " ", _sin_tildes(n).lower()).split()]
+
+
+def _otra_mina(a, b):
+    """True si son minas distintas (otro nombre u otro número), no una errata de una letra o I/1."""
+    import difflib
+    wa, wb = _nombre_mina(a), _nombre_mina(b)
+    na, nb = [w for w in wa if w.isdigit()], [w for w in wb if w.isdigit()]
+    if na and nb and na != nb:
+        return True
+    ra = "".join(w for w in wa if not w.isdigit())
+    rb = "".join(w for w in wb if not w.isdigit())
+    return difflib.SequenceMatcher(None, ra, rb).ratio() < 0.8
+
+
+def _mineria(paginas, tramite):
+    """Controles propios de expedientes de minería. Indicios a verificar, igual que el resto."""
+    H = []
+    todo = "\n".join(p.texto for p in paginas)
+    bajo = todo.lower()
+    donde = collections.defaultdict(list)
+    for p in paginas:
+        for m in _MINA.findall(p.texto):
+            donde[re.sub(r"\s+", " ", m).strip(" .,-").upper()].append(p.origen)
+    nombres = sorted(donde)
+    for i, a in enumerate(nombres):
+        for b in nombres[i + 1:]:
+            if _otra_mina(a, b):
+                H.append(Hallazgo("alta", "Nombre de mina distinto entre documentos",
+                                  f"Aparecen las minas «{a}» y «{b}»: si es un solo expediente, hay texto copiado de otro.",
+                                  donde[a][:3] + donde[b][:3]))
+            else:
+                H.append(Hallazgo("baja", "Nombre de mina escrito distinto",
+                                  f"«{a}» y «{b}» parecen la misma mina escrita de dos maneras (errata).",
+                                  donde[a][:2] + donde[b][:2]))
+    judiciales = collections.defaultdict(list)
+    for p in paginas:
+        for m in re.finditer(r"(?i)expte\.?\s*jud\.?\s*n?[\u00b0\u00ba.]*\s*(\d{1,5})\s*/\s*(\d{2,4})", p.texto):
+            judiciales[f"{m.group(1)}/{m.group(2)}"].append(p.origen)
+    if len(judiciales) > 1:
+        H.append(Hallazgo("media", "Expediente judicial distinto",
+                          "Se citan expedientes judiciales distintos: " + ", ".join(sorted(judiciales)) + ".",
+                          [o for v in judiciales.values() for o in v[:2]]))
+    if tramite == "mineria_cateo":
+        hectareas = []
+        for m in re.finditer(r"([\d.]{3,9}(?:,\d+)?)\s*(?:has?\b|hect[a\u00e1]reas)", todo, re.I):
+            try:
+                hectareas.append(float(m.group(1).replace(".", "").replace(",", ".")))
+            except ValueError:
+                continue
+        if hectareas and max(hectareas) > 10000:
+            H.append(Hallazgo("alta", "Cateo de más de 10.000 hectáreas",
+                              f"Figura una superficie de {format(max(hectareas), ',.0f').replace(',', '.')} ha. Cada permiso de exploración tiene hasta 20 "
+                              "unidades de 500 ha (Código de Minería, art. 29 según la copia de trabajo; verificalo con el texto "
+                              "oficial). Puede ser la suma de varios permisos.", []))
+        if "canon" not in bajo:
+            H.append(Hallazgo("media", "Cateo sin canon", "No se menciona el pago del canon de exploración.", []))
+        if re.search(r"desconoc\w+ (?:la )?titularidad|propietario[s]? (?:superficiario[s]? )?(?:incierto|desconocid)", bajo) \
+                and "edicto" not in bajo:
+            H.append(Hallazgo("media", "Superficiario desconocido sin edictos",
+                              "Dice que se desconoce al propietario del suelo y no ordena edictos.", []))
+    if tramite == "mineria_caducidad":
+        if "canon" in bajo and not re.search(r"intim|emplaz|derecho de rescate|bajo apercibimiento de caducidad", bajo):
+            H.append(Hallazgo("media", "Caducidad por canon sin intimación",
+                              "Se aconseja la caducidad con canon impago y no aparece la intimación previa con la posibilidad de pagar. "
+                              "Riesgo de nulidad si el titular dice que no fue emplazado.", []))
+        if not re.search(r"notific", bajo):
+            H.append(Hallazgo("media", "Caducidad sin notificación",
+                              "No se menciona la notificación al domicilio constituido.", []))
+    return H
+
+
+def resumen(hallazgos, maximo=10):
+    """Agrupa los hallazgos por causa de fondo: 'en vez de 20 observaciones, 10 si se resuelven estas'.
+
+    Devuelve una lista de (tipo, cantidad, gravedad más alta, ejemplo) con lo más pesado primero."""
+    peso = {"alta": 3, "media": 2, "baja": 1}
+    grupos = {}
+    for h in hallazgos:
+        g = grupos.setdefault(h.tipo, {"n": 0, "peso": 0, "ejemplo": h.texto})
+        g["n"] += 1
+        g["peso"] = max(g["peso"], peso.get(h.gravedad, 1))
+    inversa = {3: "alta", 2: "media", 1: "baja"}
+    orden = sorted(grupos.items(), key=lambda kv: (-kv[1]["peso"], -kv[1]["n"]))[:maximo]
+    return [(t, g["n"], inversa[g["peso"]], g["ejemplo"]) for t, g in orden]
+
+
+def informe_resumen(hallazgos, maximo=10):
+    r = resumen(hallazgos, maximo)
+    if not r:
+        return "Sin hallazgos."
+    lineas = [f"{len(hallazgos)} hallazgos, {len(r)} cosas para resolver:"]
+    for i, (tipo, n, grav, ej) in enumerate(r, 1):
+        lineas.append(f"{i}. {tipo} ({n} {'vez' if n == 1 else 'veces'}, {grav}). Por ejemplo: {ej[:160]}")
+    return "\n".join(lineas)
 
 
 def tramites():
