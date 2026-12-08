@@ -1,0 +1,106 @@
+# Guía para constituir una SAS (Ley 27.349). EDITABLE.
+# estado: verificado = leído en el texto oficial; verificar = falta leer el texto o depende del registro local.
+# No reemplaza al asesoramiento ni a lo que pida el registro de tu provincia: cada registro tiene sus reglas.
+actualizado: "2026-12-08"
+ley:
+  - tema: tipo y norma supletoria
+    regla: es un tipo societario propio; en lo no previsto rige la Ley General de Sociedades 19.550
+    norma: Ley 27.349, art. 33
+    estado: verificado
+  - tema: quiénes pueden constituirla
+    regla: una o más personas humanas o jurídicas; una SAS unipersonal no puede constituir ni participar en otra SAS unipersonal
+    norma: Ley 27.349, art. 34
+    estado: verificado
+  - tema: forma
+    regla: instrumento público o privado con firma certificada; también por medios digitales con firma digital
+    norma: Ley 27.349, art. 35
+    estado: verificado
+  - tema: contenido del instrumento
+    regla: lista mínima de datos; la denominación lleva "Sociedad por Acciones Simplificada" o "SAS"; el objeto puede ser amplio y plural
+    norma: Ley 27.349, art. 36 (inc. 4 según Ley 27.444)
+    estado: verificado
+  - tema: publicación
+    regla: un aviso por un día en el diario de publicaciones legales del lugar de constitución
+    norma: Ley 27.349, art. 37
+    estado: verificado
+  - tema: plazo de inscripción
+    regla: 24 horas contadas desde el día hábil siguiente a la presentación, si se usa el modelo tipo del registro
+    norma: Ley 27.349, art. 38 (texto según Ley 27.444)
+    estado: verificado
+  - tema: límites
+    regla: no puede quedar en el art. 299 incs. 3, 4 y 5 de la Ley 19.550; si ocurre, debe transformarse en 6 meses
+    norma: Ley 27.349, art. 39 (texto según Ley 27.444)
+    estado: verificado
+  - tema: capital mínimo
+    regla: no menos de 2 veces el salario mínimo vital y móvil al constituirse
+    norma: Ley 27.349, art. 40
+    estado: verificado
+  - tema: integración
+    regla: dinero, 25 por ciento al suscribir y el resto en 2 años como máximo; especie, 100 por ciento al suscribir
+    norma: Ley 27.349, art. 41
+    estado: verificado
+  - tema: administración
+    regla: una o más personas humanas, socios o no, por plazo determinado o indeterminado; al menos un suplente si no hay órgano de fiscalización
+    norma: Ley 27.349, art. 50
+    estado: verificado
+  - tema: reuniones a distancia
+    regla: administración y socios pueden reunirse por medios que permitan comunicarse en simultáneo
+    norma: Ley 27.349, arts. 51 y 53
+    estado: verificado
+  - tema: libros
+    regla: libro de actas, registro de acciones, diario e inventario y balances, individualizados por medios electrónicos ante el registro
+    norma: Ley 27.349, art. 58
+    estado: verificado
+jurisdicciones:
+  caba:
+    nombre: Ciudad de Buenos Aires (Inspección General de Justicia)
+    reglas:
+      - regla: desde el 23/09/2026 no se exige dictamen de precalificación para constituir (puede presentarse igual)
+        norma: RG IGJ 11/2026, arts. 2 y 13
+        estado: verificado
+      - regla: en la SAS vale el objeto "la realización de cualquier actividad lícita"
+        norma: RG IGJ 11/2026, art. 7
+        estado: verificado
+      - regla: si el aporte en dinero es de hasta 2 salarios mínimos, se acredita con declaración jurada o acta de recepción
+        norma: RG IGJ 11/2026, art. 8
+        estado: verificado
+      - regla: quedaron derogadas por completo la RG IGJ 11/2024 y la RG IGJ 3/2020
+        norma: RG IGJ 11/2026, art. 1
+        estado: verificado
+  catamarca:
+    nombre: Catamarca (Inspección General de Personas Jurídicas, que lleva el Registro Público)
+    reglas:
+      - regla: la Inspección General de Personas Jurídicas lleva el Registro Público y el registro de SAS
+        norma: Ley 5834, arts. 1 y 3 inc. f
+        estado: verificado
+      - regla: la ley prevé modelo tipo de instrumento, constitución por medios digitales y registros digitales
+        norma: Ley 5834, art. 10
+        estado: verificado
+      - regla: las peticiones se resuelven en 30 días; vencido el plazo, pronto despacho y, sin respuesta en 5 días más, se considera denegada
+        norma: Ley 5834, art. 21
+        estado: verificado
+      - regla: la reglamentación fija 45 días para resolver, prorrogables; no coincide con los 30 de la ley
+        norma: Decreto Acuerdo 857/2024, Anexo, art. 20
+        estado: verificar
+      - regla: las resoluciones se apelan ante la Cámara con competencia comercial; el recurso se presenta fundado ante el organismo dentro de 15 días
+        norma: Ley 5834, arts. 19 y 20
+        estado: verificado
+      - regla: requisitos prácticos, formularios, tasas y si ya funciona el trámite digital de SAS se consultan en el organismo
+        norma: Ley 5834, art. 5 inc. j (tasas por ley impositiva)
+        estado: verificar
+checklist:
+  - nombre completo, DNI, CUIT o CUIL, domicilio, estado civil y profesión de cada socio
+  - dos o tres opciones de denominación
+  - sede social (dirección completa) y correo electrónico
+  - objeto (qué va a hacer la sociedad)
+  - capital, cuántas acciones suscribe cada socio y cómo se integra
+  - administradores titular y suplente, con su aceptación y domicilio
+  - si tendrá órgano de fiscalización o no
+  - fecha de cierre del ejercicio
+  - declaraciones juradas que pida el registro (persona expuesta políticamente, beneficiario final)
+despues:
+  - publicar el aviso de constitución
+  - obtener la CUIT de la sociedad
+  - habilitar los libros digitales
+  - inscripción en ingresos brutos y habilitación municipal, con el contador
+  - acuerdo de socios por separado (salida, venta de acciones, desempates)

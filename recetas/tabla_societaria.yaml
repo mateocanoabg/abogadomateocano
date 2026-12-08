@@ -50,12 +50,12 @@ sociedad_de_responsabilidad_limitada:
     estado: verificado
 sociedad_por_acciones_simplificada:
   - tema: administradores
-    regla: se designan en el instrumento constitutivo o después; el plazo lo fija el instrumento (no hay máximo legal confirmado)
+    regla: una o más personas humanas, socios o no, por plazo determinado o indeterminado, en el instrumento o después; al menos un suplente si no hay fiscalización
     norma: Ley 27.349, art. 50
-    estado: verificar
+    estado: verificado
   - tema: libros
     regla: registros digitales (libro de actas, registro de acciones, diario, inventario y balances)
-    norma: Ley 27.349, arts. 47, 52 y 58; RG IGJ 6/2017 (rige en CABA; en Catamarca consultar al Registro Público)
+    norma: Ley 27.349, arts. 47, 52 y 58; RG IGJ 6/2017 (rige en CABA); en Catamarca, Ley 5834 art. 10 (consultar requisitos a la IGPJ)
     estado: verificar
   - tema: plazo para tratar estados contables
     regla: lo fija el instrumento constitutivo; no hay plazo legal propio confirmado

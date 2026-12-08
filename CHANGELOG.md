@@ -1,6 +1,11 @@
 # Cambios
 
 
+## 0.13.0 (08-12-2026)
+- Comando sas: guía para constituir una SAS (Ley 27.349). Reglas de la ley cotejadas con el texto oficial, notas por jurisdicción (Ciudad de Buenos Aires con la RG IGJ 11/2026; Catamarca con la Ley 5834), lista de datos a juntar y pasos posteriores. Tabla editable en recetas/guia_sas.yaml, con estado verificado o verificar por fila.
+- Semáforo de vigencia: reconoce citas de resoluciones generales ("RG IGJ 11/2024", "Resolución General IGJ N° 3/2020") y admite filas que exigen nombrar el organismo, para no confundir resoluciones de distintos entes. Suma la RG IGJ 11/2024 y la RG IGJ 3/2020, derogadas por la RG IGJ 11/2026.
+- Tabla societaria: administradores de SAS (art. 50 de la Ley 27.349) pasa a verificado.
+
 ## 0.12.0 (08-12-2026)
 - Comando vigencia: avisa si un escrito cita normas que ya no rigen como se las suele citar (Ley 25.323, multas de la Ley 24.013, CPCC Ley 2339 de Catamarca y otras), con tabla editable en recetas/vigencia_normas.json. Solo filas cotejadas con el texto oficial.
 - Comando guia: dirección, teléfono y correo de 70 juzgados y organismos de Catamarca, con fuente oficial y fecha (recetas/guia_judicial_catamarca.json).

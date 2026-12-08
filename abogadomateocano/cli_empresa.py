@@ -3,7 +3,7 @@
 import datetime as dt
 
 COMANDOS = ("vencimientos", "recurrentes", "alquiler", "poder", "intereses", "juicios", "checklist",
-            "societario", "actas", "cobranzas", "reclamos", "legajos", "aprobacion", "stock", "precedentes", "vigencia", "guia")
+            "societario", "actas", "cobranzas", "reclamos", "legajos", "aprobacion", "stock", "precedentes", "vigencia", "guia", "sas")
 
 
 def agregar(sub):
@@ -82,6 +82,9 @@ def agregar(sub):
     a.add_argument("archivo", help="escrito en .txt, .docx o .pdf")
     a = sub.add_parser("guia", help="dirección, teléfono y correo de juzgados y organismos de Catamarca, con fuente oficial")
     a.add_argument("consulta", nargs="+")
+    a = sub.add_parser("sas", help="guía para constituir una SAS: reglas de la ley, notas por provincia y datos a juntar")
+    a.add_argument("--jurisdiccion", help="caba o catamarca")
+    a.add_argument("--checklist", action="store_true", help="lista de datos a juntar y pasos posteriores")
 
 
 def _f(texto):
@@ -155,6 +158,9 @@ def ejecutar(args):
         elif c == "guia":
             from . import guia
             print(guia.informe(" ".join(args.consulta)))
+        elif c == "sas":
+            from . import sas
+            print(sas.informe(args.jurisdiccion, args.checklist))
     except (ValueError, FileNotFoundError) as e:
         print("Error:", e)
         return 1

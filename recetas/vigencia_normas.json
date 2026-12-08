@@ -1,5 +1,5 @@
 {
- "LEEME": "Tabla editable: normas que ya no rigen como se las suele citar. Campos: tipo, numero, anio, jurisdiccion, articulos (vacío = toda la norma), estado, por, desde, alcance, nota, fuente, verificado. Sumá filas solo con el texto oficial a la vista.",
+ "LEEME": "Tabla editable: normas que ya no rigen como se las suele citar. Campos: tipo, numero, organismo (opcional: la cita debe nombrarlo cerca), anio, jurisdiccion, articulos (vacío = toda la norma), estado, por, desde, alcance, nota, fuente, verificado. Sumá filas solo con el texto oficial a la vista.",
  "actualizado": "2026-12-08",
  "normas": [
   {
@@ -220,6 +220,42 @@
    "nota": "",
    "fuente": "Texto oficial de la norma que la deroga, modifica o reemplaza: Disp. SSDCyLC 954/2025, art. 10 (hoy: arts. 4 y 5)",
    "verificado": true
+  },
+  {
+   "tipo": "resolucion",
+   "anio": "2024",
+   "jurisdiccion": "nacional (rige en CABA)",
+   "organismo": "IGJ",
+   "articulos": [],
+   "estado": "derogada",
+   "por": "RG IGJ 11/2026, art. 1",
+   "desde": "2026-09-23",
+   "desde_nota": "vigencia según su art. 13 (día siguiente a la publicación del 22/09/2026)",
+   "alcance": "",
+   "nota": "Para constituir SAS en CABA rige la RG IGJ 15/2024 con los cambios de la RG 11/2026.",
+   "fuente": "Texto oficial de la RG IGJ 11/2026, arts. 1 y 13; la página de la IGJ marca la RG 11/2024 como derogada",
+   "verificado": true,
+   "id": "nac-rg-igj-11-2024",
+   "numero": "11",
+   "nombre": "RG IGJ 11/2024 (inscripción de SAS)"
+  },
+  {
+   "tipo": "resolucion",
+   "anio": "2020",
+   "jurisdiccion": "nacional (rige en CABA)",
+   "organismo": "IGJ",
+   "articulos": [],
+   "estado": "derogada",
+   "por": "RG IGJ 11/2026, art. 1",
+   "desde": "2026-09-23",
+   "desde_nota": "vigencia según su art. 13 (día siguiente a la publicación del 22/09/2026)",
+   "alcance": "",
+   "nota": "Para constituir SAS en CABA rige la RG IGJ 15/2024 con los cambios de la RG 11/2026.",
+   "fuente": "Texto oficial de la RG IGJ 11/2026, arts. 1 y 13; la página de la IGJ marca la RG 11/2024 como derogada",
+   "verificado": true,
+   "id": "nac-rg-igj-3-2020",
+   "numero": "3",
+   "nombre": "RG IGJ 3/2020"
   }
  ]
 }

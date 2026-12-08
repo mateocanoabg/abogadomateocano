@@ -11,11 +11,11 @@ import re
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TABLA = os.path.join(RAIZ, "recetas", "vigencia_normas.json")
 
-TIPOS = {"ley": "ley", "decreto": "decreto", "dto": "decreto", "resolucion": "resolucion", "res": "resolucion"}
+TIPOS = {"ley": "ley", "decreto": "decreto", "dto": "decreto", "resolucion": "resolucion", "res": "resolucion", "rg": "resolucion"}
 ALIAS = {"lct": ("ley", "20744"), "ley de contrato de trabajo": ("ley", "20744"), "ley de bases": ("ley", "27742")}
 
 CITA = re.compile(
-    r"(?i)\b(ley|decreto|dto\.?|resoluci[oó]n|res\.)\s*(?:n(?:ro|°|º|\.)?\s*\.?\s*)?(\d{1,2}(?:\.\d{3})|\d{1,6})(?:\s*/\s*(\d{2,4}))?"
+    r"(?i)\b(ley|decreto|dto\.?|resoluci[oó]n(?:\s+general)?(?:\s+igj)?|res\.(?:\s*gral\.)?(?:\s*igj)?|rg(?:\s+igj)?)\s*(?:n(?:ro|°|º|\.)?\s*\.?\s*)?(\d{1,2}(?:\.\d{3})|\d{1,6})(?:\s*/\s*(\d{2,4}))?"
 )
 ALIAS_RE = re.compile(r"(?i)\b(lct|ley de contrato de trabajo|ley de bases)\b")
 ART = re.compile(r"(?i)^[\s,(]*(?:arts?\.?|art[ií]culos?)\s*(\d{1,4}(?:\s*(?:bis|ter))?)((?:\s*(?:,|y|a|al)\s*\d{1,4})*)")
@@ -51,7 +51,7 @@ def citas(texto):
     """Lista de citas: tipo, numero, anio, articulos, posicion, texto citado."""
     out = []
     for m in CITA.finditer(texto or ""):
-        tipo = TIPOS.get(_sin_tilde(m.group(1)).rstrip("."), "")
+        tipo = TIPOS.get(_sin_tilde(m.group(1)).split()[0].rstrip("."), "")
         anio = m.group(3) or ""
         if anio and len(anio) == 2:
             anio = ("20" if int(anio) < 50 else "19") + anio
@@ -82,6 +82,10 @@ def revisar(texto, normas=None):
                 continue
             if n.get("anio") and c["anio"] and n["anio"] != c["anio"]:
                 continue
+            if n.get("organismo"):
+                cerca = (texto or "")[max(0, c["pos"] - 40):c["pos"] + len(c["cita"]) + 15].lower()
+                if n["organismo"].lower() not in cerca:
+                    continue
             if n.get("articulos"):
                 if c["articulos"]:
                     if not any(_en_rango(a, n["articulos"]) for a in c["articulos"]):

@@ -22,3 +22,19 @@ def test_guia_busca_y_muestra_fuente():
     r = guia.informe("juzgado trabajo")
     assert "Fuente:" in r and "Trabajo" in r
     assert "No encontré" in guia.informe("zzzz qqqq")
+
+
+def test_vigencia_rg_igj_derogada_solo_si_nombra_igj():
+    assert any(a["nivel"] == "rojo" for a in vigencia.revisar("Según la RG IGJ 11/2024, la SAS se inscribe así."))
+    assert any(a["nivel"] == "rojo" for a in vigencia.revisar("Resolución General IGJ N° 3/2020"))
+    assert vigencia.revisar("La Resolución 11/2024 del ente provincial") == []
+
+
+def test_guia_sas_ley_jurisdiccion_y_checklist():
+    from abogadomateocano import sas
+    r = sas.informe()
+    assert "art. 40" in r and "Catamarca" in r and "no es asesoramiento" in r
+    c = sas.informe("catamarca", checklist=True)
+    assert "suplente" in c and "Ley 5834" in c and "Ciudad de Buenos Aires" not in c
+    assert "[VERIFICAR]" in c
+    assert "No tengo notas" in sas.informe("marte")
