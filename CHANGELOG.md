@@ -1,7 +1,13 @@
 # Cambios
 
 
-## Sin publicar (08-12-2026)
+## 0.9.0 (diciembre de 2026)
+- Contratos entre privados, del lado de la empresa: contrato de trabajo, apercibimiento o suspensión por escrito, carta de despido con causa, contrato con proveedor o cliente (pyme), acuerdo de confidencialidad y compraventa internacional. Usan cláusulas comunes propias (no las del Estado) y marcan lo que preocupa: sanciones sin hechos concretos, descuentos de sueldo, motivos genéricos de despido, renuncias anticipadas, Incoterm y ley aplicable que faltan. Las normas que se nombran se verifican antes de usar.
+- PDF a Word editable (comando word y sección nueva del panel). Los escaneos se leen con OCR si la PC tiene Tesseract; queda el texto de cada página, sin el diseño original, y avisa qué páginas no se pudieron leer.
+- Chat: entiende negaciones ("no quiero tapar nada"), actúa solo si está seguro y, si duda entre dos cosas, te deja elegir; recuerda el tema (después de un plazo, "¿y con 15 días?" lo recalcula); registro opcional y apagable, en tu navegador y sin números, de lo que no entendió.
+- docs/PARA_QUIEN.md: tres tipos de oficina nuevos (RR.HH., pymes y administración, comercio exterior y relaciones internacionales).
+
+## Cambios previos de la 0.8.x (08-12-2026)
 - Panel con interfaz nueva: pantalla de inicio con 6 tarjetas grandes, más herramientas abajo, botón Inicio en cada sección, colores sobrios (verde azulado; rojo solo para errores, verde para lo correcto) y letra normal en los resultados.
 - El vencimiento del plazo aparece grande arriba; las notas técnicas, en letra chica.
 - Resumen al revisar o armar: "N cosas para mirar antes de firmar".

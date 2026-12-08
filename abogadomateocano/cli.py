@@ -201,6 +201,9 @@ def main(argv=None):
     se.add_argument("--salida", default="separados")
     wp = sub.add_parser("pdf", help="pasar Word a PDF (con Word o LibreOffice de la PC)")
     wp.add_argument("archivos", nargs="+")
+    pw = sub.add_parser("word", help="pasar un PDF a Word editable (los escaneados, con OCR si hay Tesseract)")
+    pw.add_argument("archivos", nargs="+")
+    pw.add_argument("--sin-ocr", action="store_true")
     an = sub.add_parser("antiguedad", help="años, meses y días entre dos fechas")
     an.add_argument("desde")
     an.add_argument("hasta", nargs="?")
@@ -306,11 +309,17 @@ def main(argv=None):
         diagnostico.guardar(texto)
         print("\nGuardado en la carpeta actual como diagnostico.txt")
         return 0
-    if args.comando in ("foliar", "separar", "antiguedad", "dato", "calendario", "pdf"):
+    if args.comando in ("foliar", "separar", "antiguedad", "dato", "calendario", "pdf", "word"):
         from . import utilidades
         if args.comando == "pdf":
             for a in args.archivos:
                 print("  -", utilidades.word_a_pdf(a))
+        elif args.comando == "word":
+            for a in args.archivos:
+                d, n, o, v = utilidades.pdf_a_word(a, ocr=not args.sin_ocr)
+                print(f"  - {d} ({n} páginas, {o} leídas con OCR)")
+                if v:
+                    print("    Sin texto legible en las páginas:", ", ".join(map(str, v)), "(¿está instalado Tesseract?)")
         elif args.comando == "foliar":
             d, a, b = utilidades.foliar(args.archivos, args.salida, args.desde, solo_impares=args.dorso)
             print(f"Listo: {d} (fojas {a} a {b})")

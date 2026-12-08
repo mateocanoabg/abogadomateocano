@@ -10,6 +10,7 @@
 import datetime as dt
 import io
 import os
+import re
 import uuid
 
 from . import validar
@@ -121,6 +122,37 @@ def word_a_pdf(ruta, carpeta=None):
     if not os.path.exists(destino):
         raise ValueError("No se pudo convertir a PDF")
     return destino
+
+
+def pdf_a_word(ruta, carpeta=None, ocr=True):
+    """Pasa un PDF a un Word editable. Si el PDF es un escaneo, lee el texto con OCR (Tesseract, si está instalado).
+    Devuelve (ruta del .docx, cantidad de páginas, páginas leídas con OCR, páginas sin texto).
+    El Word queda con el texto de cada página; no copia el diseño original (columnas, sellos, firmas).
+    Todo pasa en esta PC, sin internet."""
+    import docx
+    from . import extraer
+    carpeta = carpeta or os.path.dirname(os.path.abspath(ruta))
+    destino = os.path.join(carpeta, os.path.splitext(os.path.basename(ruta))[0] + " (editable).docx")
+    paginas = extraer.leer(ruta, usar_ocr=ocr)
+    doc = docx.Document()
+    doc.core_properties.author = ""
+    ocr_n, vacias = 0, []
+    for i, pag in enumerate(paginas):
+        if i:
+            doc.add_page_break()
+        texto = (pag.texto or "").strip()
+        if not texto:
+            vacias.append(pag.numero)
+            doc.add_paragraph("[Página sin texto legible: revisala a mano]")
+            continue
+        if pag.ocr:
+            ocr_n += 1
+        for bloque in re.split(r"\n\s*\n", texto):
+            linea = " ".join(x.strip() for x in bloque.splitlines() if x.strip())
+            if linea:
+                doc.add_paragraph(linea)
+    doc.save(destino)
+    return destino, len(paginas), ocr_n, vacias
 
 
 # ---------- Fechas ----------

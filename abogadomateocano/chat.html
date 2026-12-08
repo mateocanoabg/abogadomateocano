@@ -121,33 +121,61 @@ function fechasEn(t){const o=[],a=norm(t);let m;const hoy=new Date(),Y=hoy.getFu
 function diasEn(t){let a=norm(t).replace(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/g," ").replace(/(\d{1,2}) de [a-z]+( de \d{4})?/g," ");
  let m=/(\d{1,3})\s*(?:dias|d\b|habiles)/.exec(a)||/(?:plazo de|por)\s*(\d{1,3})\b/.exec(a);return m?m[1]:null}
 function numerosEn(t){return (t.match(/\d[\d.\-]{6,}\d/g)||[]).filter(x=>x.replace(/\D/g,"").length>=7)}
+/* motor: cada intención suma puntos por palabras; las negaciones restan; se actúa solo con confianza y ventaja sobre la segunda */
+let topico=null,ult={f:null,d:null};
+const BLOQ=/(plazo|vence|cuit|cbu|dni)/;
+const NEG=re=>new RegExp("(?:\\bno\\b|\\bsin\\b|nada de|ya no|deja de|deja)\\s+(?:\\w+\\s+){0,3}(?:"+re.source+")");
+function logOn(){try{return localStorage.getItem("bc_log")=="1"}catch(_){return false}}
+function logLista(){try{return JSON.parse(localStorage.getItem("bc_sin")||"[]")}catch(_){return []}}
+function logGuardar(t){if(!logOn())return;try{const l=logLista();l.push(norm(t).replace(/\d/g,"#").slice(0,120));localStorage.setItem("bc_sin",JSON.stringify(l.slice(-50)))}catch(_){}}
+function comandoRegistro(a){
+ if(/(activ\w*|prend\w*|guard\w*) (el )?(registro|lo que no (te )?entiendo)/.test(a)){try{localStorage.setItem("bc_log","1")}catch(_){return bot("<p>Este navegador no deja guardar el registro.</p>")}
+  return bot("<p>Listo. Guardo en este navegador, sin números ni datos, lo que no entienda, para mejorar el asistente. No se envía a ningún lado. Decime <b>apagar registro</b> para borrarlo.</p>")}
+ if(/(apag\w*|desactiv\w*|borr\w*|elimin\w*) (el )?registro/.test(a)){try{localStorage.removeItem("bc_log");localStorage.removeItem("bc_sin")}catch(_){}return bot("<p>Registro apagado y borrado.</p>")}
+ if(/(ver|mostr\w*|dame) (el )?registro/.test(a)){const l=logLista();return bot(l.length?`<p>Lo que no entendí (${l.length}):</p><pre>${esc(l.join("\n"))}</pre>`:"<p>No hay nada guardado. Para activarlo decime <b>activar registro</b>.</p>")}
+ return null}
+const INT=[
+ {id:"conectar",nombre:"Conectar mi IA",pal:[[/conect|\bmcp\b/,3],[/claude|chatgpt|\bgpt\b|grok|gemini|mi ia|otra ia/,2]],
+  run:()=>bot("<p>Se conecta con tu IA de escritorio (Claude, Cursor y otras que aceptan MCP): ella usa el programa y vos le pedís en palabras.</p><p>En la PC corré <b>python -m abogadomateocano conectar</b> y te da la configuración lista.</p><p>ChatGPT, Grok y las apps del celular piden un servidor en internet: acá no se ofrece a propósito, por seguridad. Con ellas, usá este chat.</p>")},
+ {id:"ayuda",nombre:"Qué puedo hacer",pal:[[/que (mas )?(haces|hace|podes|sabes|puedo)/,3],[/ayuda|opciones|funciones|para que sirve/,3]],run:()=>ayuda()},
+ {id:"pc",nombre:"Armar o auditar documentos",pal:[[/armar|redactar|proyecto de resolucion|dictamen|auditar|auditoria|foliar|folio|separar|unir pdf|comparar|limpiar|metadatos|planilla|telegram|bot\b|word a pdf|pdf a word|escaneado|a word editable/,3],[/expediente/,2]],
+  run:t=>{const a=norm(t);return bot(irPC(PC?"Eso se hace en el panel. Tocá el botón.":"Eso lo hace la versión de PC: arma documentos desde el expediente, audita, busca en PDF, folia, compara y limpia datos ocultos. Todo en tu computadora.",
+   /(auditar|auditoria)/.test(a)?"auditar":/comparar/.test(a)?"comparar":/(limpiar|metadatos)/.test(a)?"limpiar":/planilla/.test(a)?"planilla":/(foliar|folio|separar|unir pdf|word a pdf|pdf a word|escaneado|a word editable)/.test(a)?"herramientas":/expediente/.test(a)?"buscar":"armar"))}},
+ {id:"tapar",nombre:"Tapar datos personales",pal:[[/tapa|tapar|anonimiz|oculta|censura/,3],[/datos personales/,2]],
+  run:t=>{const x=t.replace(/^.*?(tap[aá]r?|anonimiz\w*|ocult\w*|censur\w*)[^:]*:?/i,"").trim()||ultimoTexto;
+   if(x.length<12)return bot("<p>Pegá el texto que querés tapar (o adjuntá un Word) y lo hago.</p>");return tapar(x)}},
+ {id:"plazo",nombre:"Contar un plazo",pal:[[/plazo|vence|vencimiento|dias habiles|cuanto (me )?queda|notific/,3]],extra:t=>fechasEn(t).length&&diasEn(t)?3:0,
+  run:t=>{pend={i:"plazo",f:fechasEn(t)[0]||null,d:diasEn(t)};if(pend.f&&pend.d){const x=pend;pend=null;return plazo(x.f,x.d)}return pedirPlazo()}},
+ {id:"dato",nombre:"Controlar CUIT, CBU o DNI",pal:[[/cuit|cuil|cbu|dni/,3],[/controla|valida|verifica|es valido|esta bien/,1]],extra:t=>numerosEn(t).length?(t.replace(/[\d.\-\s]/g,"").length<8?3:0):-9,
+  run:t=>dato(numerosEn(t))},
+ {id:"revisar",nombre:"Revisar un texto o Word",pal:[[/revisa|revisar|controla|controlar|errores|chequea|mira|verifica/,2]],extra:t=>t.length<60?0:-9,
+  run:()=>ultimoTexto?revisarTexto(ultimoTexto):bot("<p>Adjuntá un Word con el clip o pegá el texto y lo reviso.</p>")},
+];
+function puntuar(t){const a=norm(t);return INT.map(it=>{let s=0,neg=false;for(const [re,p] of it.pal){if(re.test(a)){if(NEG(re).test(a))neg=true;else s+=p}}
+  if(s&&BLOQ.test(a)&&!["plazo","dato"].includes(it.id))s-=5;if(s&&it.extra)s+=it.extra(t);return {it,s,neg}}).sort((x,y)=>y.s-x.s)}
 async function procesar(t){
  const a=norm(t);
  if(pend&&pend.i=="plazo"){const f=fechasEn(t)[0],d=diasEn(t)||(/^\s*\d{1,3}\s*$/.test(t)?t.trim():null);if(f)pend.f=f;if(d)pend.d=d;
   if(pend.f&&pend.d){const x=pend;pend=null;return plazo(x.f,x.d)}
   if(!pend.f&&!pend.d&&!/plazo|vence|dias/.test(a)){pend=null}else return pedirPlazo()}
+ const cr=comandoRegistro(a);if(cr)return cr;
  if(/\b(hola|buenas|buen dia|buenos dias|hey)\b/.test(a)&&t.length<30){return bot("<p>Hola. Decime qué necesitás o tocá una opción de abajo.</p>")}
- if(/(conectar|conecto|mcp|claude|chatgpt|gpt|grok|gemini|mi ia|otra ia)/.test(a)&&!/(plazo|vence|cuit|cbu|dni)/.test(a))
-  return bot("<p>Se conecta con tu IA de escritorio (Claude, Cursor y otras que aceptan MCP): ella usa el programa y vos le pedís en palabras.</p><p>En la PC corré <b>python -m abogadomateocano conectar</b> y te da la configuración lista.</p><p>ChatGPT, Grok y las apps del celular piden un servidor en internet: acá no se ofrece a propósito, por seguridad. Con ellas, usá este chat.</p>");
- if(/(que (mas )?(haces|hace|podes|sabes|puedo)|ayuda|opciones|funciones|para que sirve)/.test(a))return ayuda();
- if(/(armar|redactar|proyecto de resolucion|dictamen|auditar|auditoria|expediente|foliar|folio|separar|unir pdf|comparar|limpiar|metadatos|planilla|telegram|bot\b|word a pdf)/.test(a)&&!/(plazo|vence|cuit|cbu|dni)/.test(a))
-  return bot(irPC(PC?"Eso se hace en el panel. Tocá el botón.":"Eso lo hace la versión de PC: arma documentos desde el expediente, audita, busca en PDF, folia, compara y limpia datos ocultos. Todo en tu computadora.",
-   /(auditar|auditoria)/.test(a)?"auditar":/comparar/.test(a)?"comparar":/(limpiar|metadatos)/.test(a)?"limpiar":/planilla/.test(a)?"planilla":/(foliar|folio|separar|unir pdf|word a pdf)/.test(a)?"herramientas":/expediente/.test(a)?"buscar":"armar"));
- if(/(tapa|tapar|anonimiz|oculta|censura|datos personales)/.test(a)){const x=t.replace(/^.*?(tap[aá]r?|anonimiz\w*|ocult\w*|censur\w*)[^:]*:?/i,"").trim()||ultimoTexto;
-  if(x.length<12)return bot("<p>Pegá el texto que querés tapar (o adjuntá un Word) y lo hago.</p>");return tapar(x)}
- if(/(plazo|vence|vencimiento|dias habiles|cuanto (me )?queda|notific)/.test(a)||(fechasEn(t).length&&diasEn(t))){pend={i:"plazo",f:fechasEn(t)[0]||null,d:diasEn(t)};
-  if(pend.f&&pend.d){const x=pend;pend=null;return plazo(x.f,x.d)}return pedirPlazo()}
- if(t.length>=120){ultimoTexto=t;sugerir([["Revisarlo",()=>{yo("Revisarlo");revisarTexto(t)}],["Tapar los datos personales",()=>{yo("Tapar los datos personales");tapar(t)}]]);return bot("<p>Recibí el texto. ¿Qué querés que haga? Tocá una opción de abajo.</p>")}
- const nums=numerosEn(t);
- if(nums.length&&(/(cuit|cuil|cbu|dni|controla|valida|verifica|es valido|esta bien)/.test(a)||t.replace(/[\d.\-\s]/g,"").length<8))return dato(nums);
- if(/(revisa|revisar|controla|controlar|errores|chequea|mira|verifica)/.test(a)&&t.length<60){if(ultimoTexto)return revisarTexto(ultimoTexto);
-  return bot("<p>Adjuntá un Word con el clip o pegá el texto y lo reviso.</p>")}
+ /* repregunta sobre el tema activo: "¿y con 15 días?" */
+ if(topico=="plazo"&&ult.f&&t.length<60&&!/(cuit|cbu|dni|tapa|revisa)/.test(a)){const f=fechasEn(t)[0],d=diasEn(t)||(/^\s*\d{1,3}\s*$/.test(t)?t.trim():null);
+  if((f||d)&&!(f&&d&&false))return plazo(f||ult.f,d||ult.d)}
+ if(t.length>=120){const m=/^\s*(tapa|tapar|anonimiz\w*)\b/i.test(t);if(m){const it=INT.find(i=>i.id=="tapar");return it.run(t)}
+  ultimoTexto=t;sugerir([["Revisarlo",()=>{yo("Revisarlo");revisarTexto(t)}],["Tapar los datos personales",()=>{yo("Tapar los datos personales");tapar(t)}]]);return bot("<p>Recibí el texto. ¿Qué querés que haga? Tocá una opción de abajo.</p>")}
+ const r=puntuar(t),m1=r[0],m2=r[1];
+ if(m1.s>=2&&m1.s-m2.s>=2||m1.s>=2&&m2.s<=0)return m1.it.run(t);
+ if(m1.s>=2&&m2.s>=2){sugerir([m1,m2].map(x=>[x.it.nombre,()=>{yo(x.it.nombre);x.it.run(t)}]));return bot("<p>Puedo entenderlo de dos maneras. ¿Cuál querés?</p>")}
+ if(r.some(x=>x.neg)){SUG0();return bot("<p>Listo, eso no lo hago. Decime qué necesitás o tocá una opción de abajo.</p>")}
+ logGuardar(t);
  bot("<p>No te entendí del todo. Probá, por ejemplo:</p><p>• \"Plazo de 10 días hábiles desde el 04/12/2026\"<br>• \"Controlá el CUIT 30-71234567-2\"<br>• Adjuntá un Word para revisarlo</p>");SUG0()}
 function fHoy(off){const d=new Date(Date.now()-off*864e5);return `${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`}
 function pedirPlazo(){if(!pend.f){sugerir([["Hoy",()=>{yo("Hoy");procesar(fHoy(0))}],["Ayer",()=>{yo("Ayer");procesar(fHoy(1))}]]);return bot("<p>¿Qué día te notificaron? Tocá una opción o escribí la fecha.</p>")}
  sugerir([3,5,10,15,30].map(n=>[n+" días",()=>{yo(n+" días");procesar(String(n))}]));return bot("<p>¿De cuántos días hábiles es el plazo?</p>")}
 async function usar(f){const e=escribiendo();try{await motor();const r=await f();e();return r}catch(x){e();bot("<p>No pude hacerlo en este navegador. La versión de PC sí.</p>");throw x}}
-async function plazo(f,d){const r=await usar(async()=>J(await glue.plazo(f,d)));if(r.error)return bot(`<p class="a">${esc(r.error)}</p>`);bot(vPlazo(r.texto));
+async function plazo(f,d){const r=await usar(async()=>J(await glue.plazo(f,d)));if(r.error)return bot(`<p class="a">${esc(r.error)}</p>`);topico="plazo";ult={f:f,d:d};bot(vPlazo(r.texto));
  SUG0()}
 async function dato(n){const r=await usar(async()=>J(await glue.dato(n.join(" "))));bot(vDato(r.lineas));SUG0()}
 async function revisarTexto(txt,tipo=""){const r=await usar(async()=>J(await glue.revisar(txt,tipo)));bot(vRev(r));

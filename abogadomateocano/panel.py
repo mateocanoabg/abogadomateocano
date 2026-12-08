@@ -328,6 +328,18 @@ class Manejador(BaseHTTPRequestHandler):
                 if not hechos:
                     raise ValueError("Subí uno o más Word (.docx)")
                 return self._json({"trabajo": tid, "generados": [os.path.basename(h) for h in hechos]})
+            if self.path == "/api/word":
+                hechos, avisos = [], []
+                for r in rutas:
+                    if r.lower().endswith(".pdf"):
+                        d, n, o, v = utilidades.pdf_a_word(r, salida)
+                        hechos.append(d)
+                        if v:
+                            avisos.append(f"{os.path.basename(r)}: sin texto legible en las páginas {', '.join(map(str, v))}")
+                if not hechos:
+                    raise ValueError("Subí uno o más PDF")
+                return self._json({"trabajo": tid, "generados": [os.path.basename(h) for h in hechos],
+                                   "texto": " ".join(avisos)})
             if self.path == "/api/separar":
                 pdfs = [r for r in rutas if r.lower().endswith(".pdf")]
                 if len(pdfs) != 1:
@@ -551,6 +563,8 @@ a{color:var(--azul);font-weight:700;text-decoration:underline}
 <button class="btn" onclick="foliar()">Foliar</button><div id="res_foliar"></div>
 <h3>Pasar Word a PDF</h3><p>Usa Microsoft Word o LibreOffice de esta PC.</p><input type="file" id="arch_pdf" multiple accept=".docx">
 <button class="btn" onclick="apdf()">Convertir</button><div id="res_pdf"></div>
+<h3>Pasar PDF a Word editable</h3><p>Sirve también para escaneos: lee el texto con OCR si la PC tiene Tesseract. Queda el texto de cada página, sin el diseño original.</p><input type="file" id="arch_word" multiple accept=".pdf">
+<button class="btn" onclick="awordp()">Convertir a Word</button><div id="res_word"></div>
 <h3>Separar un PDF</h3><input type="file" id="arch_separar" accept=".pdf"><label>Páginas (por ejemplo 1-3,4,5-9; vacío = una por archivo)</label><input id="rangos_separar">
 <button class="btn" onclick="separar()">Separar</button><div id="res_separar"></div>
 <h3>Antigüedad entre dos fechas</h3><label>Desde (DD/MM/AAAA)</label><input id="desde_ant"><label>Hasta (vacío = hoy)</label><input id="hasta_ant">
@@ -713,6 +727,7 @@ async function proyecto(){const f=new FormData();f.set("accion","proyecto");f.se
 async function auditarExp(){const f=archivos("arch_aud");f.set("tramite",tramite.value);f.set("anio",anio_aud.value);res_aud.innerHTML="Auditando (puede tardar)...";const r=await post("/api/auditar",f);if(!error(res_aud,r))res_aud.innerHTML=`<pre>${esc(r.texto)}</pre>`+enlaces(r)}
 async function juicio(acc){const div={caducidad:res_cad,astreintes:res_ast,recurso:res_rec,regimen:res_reg}[acc];const f=acc=="caducidad"?archivos("arch_cad"):acc=="recurso"?archivos("arch_rec"):new FormData();f.set("accion",acc);f.set("monto",j_monto.value);f.set("desde",j_desde.value);f.set("hasta",j_hasta.value);f.set("tope",j_tope.value);f.set("tipo",j_tipo.value);f.set("fecha",j_fecha.value);const r=await post("/api/juicios",f);div.textContent=r.texto||r.error}
 async function foliar(){const f=archivos("arch_foliar");f.set("desde",desde_foliar.value);f.set("dorso",dorso_foliar.checked?"1":"0");const r=await post("/api/foliar",f);if(!error(res_foliar,r))res_foliar.innerHTML=`<p>${esc(r.texto)}</p>`+enlaces(r)}
+async function awordp(){const r=await post("/api/word",archivos("arch_word"));if(!error(res_word,r)){res_word.innerHTML=enlaces(r)+(r.texto?`<p class="a">${esc(r.texto)}</p>`:"")}}
 async function apdf(){const r=await post("/api/pdf",archivos("arch_pdf"));if(!error(res_pdf,r))res_pdf.innerHTML=enlaces(r)}
 async function separar(){const f=archivos("arch_separar");f.set("rangos",rangos_separar.value);const r=await post("/api/separar",f);if(!error(res_separar,r))res_separar.innerHTML=enlaces(r)}
 async function antig(){const f=new FormData();f.set("desde",desde_ant.value);f.set("hasta",hasta_ant.value);const r=await post("/api/antiguedad",f);res_ant.textContent=r.texto||r.error}

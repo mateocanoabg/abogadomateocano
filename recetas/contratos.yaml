@@ -381,3 +381,251 @@ tipos:
     alertas_rojas:
       - nombre: El patrocinante decide la programación
         buscar: ["patrocinante.{0,60}(definira|decidira|elegira)"]
+
+# ---------------------------------------------------------------------------
+# 0.9.0: contratos entre privados (empresas, pymes, RR.HH., comercio exterior).
+# Los tipos con "base: privado" usan estas cláusulas comunes en lugar de las
+# del Estado. Es una ayuda para no olvidarse de nada: no reemplaza la lectura
+# de quien firma. Las normas que se nombran: verificá el texto vigente.
+# ---------------------------------------------------------------------------
+comunes_privado:
+  clausulas:
+    - nombre: Identificación completa de las partes (nombre o razón social, CUIT o DNI, domicilio)
+      buscar: ["cuit|c\\.u\\.i\\.t|dni|d\\.n\\.i"]
+    - nombre: Quién firma y con qué facultades (cargo, poder o acta)
+      buscar: ["en su caracter de", "en representacion", "apoderado", "presidente", "gerente"]
+    - nombre: Objeto claro (qué se acuerda exactamente)
+      buscar: ["objeto"]
+    - nombre: Plazo o vigencia con fecha de inicio y de fin
+      buscar: ["plazo", "vigencia"]
+    - nombre: Precio o remuneración, forma y fecha de pago
+      buscar: ["precio", "remuneracion", "honorarios", "forma de pago", "se abonara"]
+    - nombre: Causales de rescisión y preaviso
+      buscar: ["rescision", "rescindir", "preaviso", "resolver el contrato"]
+    - nombre: Qué pasa ante un incumplimiento (con tope si hay multa)
+      buscar: ["incumplimiento", "penalidad", "multa", "clausula penal"]
+    - nombre: Domicilios especiales para notificaciones
+      buscar: ["domicilio especial", "domicilio electronico", "constituyen domicilio", "notificaciones"]
+    - nombre: Ley aplicable y jurisdicción
+      buscar: ["jurisdiccion", "tribunales", "ley aplicable", "arbitraje"]
+    - nombre: Lugar, fecha y cantidad de ejemplares
+      buscar: ["ejemplares", "a un solo efecto", "en la ciudad de"]
+  alertas_rojas:
+    - nombre: Huecos sin completar (puntos, rayas, XXX o corchetes)
+      buscar: ["\\.{8,}", "_{6,}", "x{4,}", "\\[ *\\]", "n[°º] *_+"]
+    - nombre: Montos o plazos indeterminados ("a convenir", "a definir")
+      buscar: ["a convenir", "a definir", "a determinar"]
+    - nombre: Renovación automática sin aviso previo para frenarla
+      buscar: ["renovacion automatica", "se renovara automaticamente", "prorroga automatica"]
+    - nombre: Mora automática o intereses sin tasa clara
+      buscar: ["mora automatica", "mora se producira de pleno derecho", "intereses a la tasa que fije"]
+    - nombre: Facultades "arbitrarias" o "discrecionales" de una sola parte
+      buscar: ["arbitrari", "discrecional", "a su solo criterio", "a exclusivo criterio"]
+    - nombre: Renuncia amplia a reclamos o a la jurisdicción
+      buscar: ["renuncia a (todo|cualquier) reclamo", "renuncia(n)? al fuero"]
+    - nombre: Pago total anticipado sin garantía
+      buscar: ["pago total anticipado", "por adelantado la totalidad"]
+  documentos:
+    - Constancia de inscripción en ARCA vigente de cada parte
+    - DNI del firmante y, si es sociedad, estatuto y acta o poder que acredite que puede obligarla
+    - Constancia de que la cuenta de cobro está a nombre y CUIT de la contraparte
+    - Todos los anexos que el contrato menciona, firmados
+
+# Tipos nuevos (se suman a "tipos" de arriba al cargar).
+tipos_privados:
+  rrhh_contrato_trabajo:
+    nombre: "RR.HH.: contrato de trabajo (lado de la empresa)"
+    base: privado
+    clausulas:
+      - nombre: Categoría, tareas y convenio colectivo aplicable
+        buscar: ["categoria", "convenio colectivo", "c\\.c\\.t", "tareas"]
+      - nombre: Jornada y lugar de trabajo
+        buscar: ["jornada", "horario", "lugar de trabajo"]
+      - nombre: Remuneración y conceptos (básico, adicionales, forma y fecha de pago)
+        buscar: ["remuneracion", "sueldo", "basico", "salario"]
+      - nombre: Modalidad de contratación y, si hay período de prueba, su duración (verificar régimen vigente)
+        buscar: ["periodo de prueba", "tiempo indeterminado", "plazo fijo", "modalidad"]
+      - nombre: Deber de confidencialidad y uso de los bienes de la empresa
+        buscar: ["confidencial", "reserva", "bienes de la empresa", "herramientas de trabajo"]
+      - nombre: Reglamento interno o normas de conducta que el trabajador recibe
+        buscar: ["reglamento", "normas de conducta", "codigo de conducta", "politica"]
+      - nombre: Datos personales del trabajador (finalidad y tratamiento)
+        buscar: ["datos personales"]
+    alertas_rojas:
+      - nombre: Renuncia anticipada a derechos laborales (es nula)
+        buscar: ["renuncia (anticipada )?a (todo|cualquier|los) (derecho|reclamo)", "renuncia a indemnizacion"]
+      - nombre: Se llama "locación de servicios" a una tarea con horario y órdenes (riesgo de relación encubierta)
+        buscar: ["locacion de servicios.{0,200}(horario|ordenes|exclusividad)"]
+      - nombre: Pacto de no competir sin límite de tiempo, zona o compensación
+        buscar: ["no competir", "no competencia", "no concurrencia"]
+    documentos:
+      - Alta en ARCA (Mi Simplificación) antes de empezar a trabajar
+      - Examen preocupacional, si corresponde
+      - Alta en ART y entrega de elementos de protección, si corresponde
+      - Recibo de la entrega del reglamento interno firmado por el trabajador
+
+  rrhh_sancion:
+    nombre: "RR.HH.: apercibimiento o suspensión por escrito"
+    base: privado
+    clausulas:
+      - nombre: Datos del trabajador y de quien sanciona
+        buscar: ["legajo", "dni", "cuil", "empleador"]
+      - nombre: Hechos concretos con fecha, hora y lugar
+        buscar: ["el dia", "con fecha", "en fecha", "siendo las"]
+      - nombre: Norma o deber que se incumplió (reglamento, instrucción previa o ley)
+        buscar: ["reglamento", "incumplio", "deber", "instruccion", "politica"]
+      - nombre: Sanción aplicada con su duración o días exactos
+        buscar: ["apercibimiento", "suspension de", "suspende por", "dias de suspension"]
+      - nombre: Fecha desde la que rige y cuándo vuelve a trabajar
+        buscar: ["a partir del", "reintegrar", "retomara", "volvera a"]
+      - nombre: Aviso de que puede cuestionarla en el plazo legal (verificar plazo vigente)
+        buscar: ["cuestionar", "impugnar", "descargo", "plazo de"]
+      - nombre: Constancia de notificación (firma de recepción, carta documento o medio fehaciente)
+        buscar: ["recibi", "notificado", "carta documento", "acuse"]
+    alertas_rojas:
+      - nombre: Sanción sin hechos concretos ("por mala conducta" o "por reiteradas faltas")
+        buscar: ["mala conducta", "reiteradas faltas", "conducta inapropiada", "falta de respeto"]
+      - nombre: Descuento de sueldo como sanción o por daños
+        buscar: ["descuento (del|de) (sueldo|haberes)", "se descontara", "multa (al|del) trabajador"]
+      - nombre: Mezcla sanción y despido en el mismo texto
+        buscar: ["suspension.{0,120}despid", "despid.{0,120}suspension"]
+      - nombre: Huecos sin completar
+        buscar: ["\\.{8,}", "_{6,}", "x{4,}"]
+    documentos:
+      - Legajo con las sanciones anteriores y la prueba de los hechos
+      - Reglamento interno que el trabajador recibió
+      - Constancia de notificación firmada o carta documento
+      - Registro del día de suspensión en los libros y recibos de sueldo (art. 52 LCT)
+
+  rrhh_despido_causa:
+    nombre: "RR.HH.: comunicación de despido con causa (carta documento)"
+    base: privado
+    clausulas:
+      - nombre: Datos del trabajador, fecha de ingreso y categoría
+        buscar: ["fecha de ingreso", "ingreso", "categoria", "cuil"]
+      - nombre: Hechos concretos con fecha, hora y lugar
+        buscar: ["el dia", "con fecha", "en fecha", "siendo las"]
+      - nombre: Expresión suficientemente clara de los motivos (art. 243 LCT)
+        buscar: ["motivo", "causa del despido", "injuria", "incumplimiento"]
+      - nombre: Decisión de extinguir y fecha desde la que rige
+        buscar: ["extinguido", "extingue", "despido", "a partir de la recepcion", "a partir de la fecha"]
+      - nombre: Antecedentes disciplinarios con fechas, si se invocan
+        buscar: ["antecedente", "apercib", "suspension"]
+      - nombre: Pago de haberes devengados y entrega de certificación de servicios y remuneraciones (art. 80 LCT)
+        buscar: ["haberes", "liquidacion final", "certificacion", "certificado de trabajo", "art\\.? 80"]
+      - nombre: Reserva de derechos
+        buscar: ["reserva", "se reserva"]
+    alertas_rojas:
+      - nombre: Motivos genéricos o sin hechos (el despido puede caerse)
+        buscar: ["perdida de confianza", "mala conducta", "reiteradas faltas", "conducta inapropiada"]
+      - nombre: Invoca antecedentes sin fecha ni constancia
+        buscar: ["antecedentes? (disciplinarios? )?(conocidos|sabidos)", "sus conocidos antecedentes"]
+      - nombre: Dice "despido por abandono" sin intimación previa (verificar art. 244 LCT)
+        buscar: ["abandono de trabajo"]
+      - nombre: Huecos sin completar
+        buscar: ["\\.{8,}", "_{6,}", "x{4,}"]
+    documentos:
+      - Prueba de cada hecho (partes, mails, testigos, cámaras)
+      - Legajo con sanciones anteriores y sus notificaciones
+      - Liquidación final preparada y constancia de pago
+      - Certificación de servicios y remuneraciones lista para entregar
+      - Revisión de un abogado antes de enviar (una carta mal hecha es difícil de arreglar)
+
+  pyme_proveedor:
+    nombre: "Pyme: contrato con proveedor o cliente (servicios o bienes)"
+    base: privado
+    clausulas:
+      - nombre: Entregables, calidad esperada y cómo se aprueban
+        buscar: ["entregable", "especificaciones", "aprobacion", "conformidad", "recepcion"]
+      - nombre: Plazo y lugar de entrega
+        buscar: ["entrega", "lugar de entrega", "plazo de entrega"]
+      - nombre: Factura, plazo de pago e intereses por mora con tasa clara
+        buscar: ["factura", "interes", "tasa"]
+      - nombre: Tope de responsabilidad o de multas
+        buscar: ["tope", "limite de responsabilidad", "no excedera", "hasta el"]
+      - nombre: Confidencialidad
+        buscar: ["confidencial"]
+      - nombre: Propiedad de lo creado o entregado
+        buscar: ["propiedad", "derechos sobre", "licencia"]
+      - nombre: Que no hay relación de dependencia ni solidaridad laboral (si hay personal del proveedor)
+        buscar: ["relacion de dependencia", "relacion laboral", "personal del", "solidari"]
+      - nombre: Seguros, ART y obligaciones previsionales del proveedor
+        buscar: ["seguro", "art\\b", "previsional"]
+      - nombre: Impuestos y quién los paga
+        buscar: ["impuesto", "iva", "sellos"]
+    alertas_rojas:
+      - nombre: Garantía o responsabilidad ilimitada de tu lado
+        buscar: ["responsabilidad ilimitada", "sin limite de responsabilidad", "responderá por todo"]
+      - nombre: Cláusula de exclusividad sin plazo
+        buscar: ["exclusividad(?!.{0,80}(plazo|meses|anos))"]
+      - nombre: Cesión libre del contrato
+        buscar: ["podra (ceder|subcontratar).{0,30}libremente"]
+      - nombre: Rescisión solo a favor de una parte
+        buscar: ["unicamente (el cliente|el proveedor|la empresa) podra rescindir"]
+    documentos:
+      - Constancia de inscripción en ARCA y de que está al día (monotributo o ganancias)
+      - Póliza de seguro y ART si hay personal en tu establecimiento
+      - Presupuesto o propuesta que origina el contrato
+
+  pyme_confidencialidad:
+    nombre: "Pyme: acuerdo de confidencialidad (NDA)"
+    base: privado
+    clausulas:
+      - nombre: Qué es información confidencial y qué no
+        buscar: ["informacion confidencial", "no se considera"]
+      - nombre: Para qué se puede usar (finalidad)
+        buscar: ["finalidad", "unicamente para", "con el fin de"]
+      - nombre: Quién puede conocerla (empleados o asesores con necesidad de saberla)
+        buscar: ["necesidad de conocer", "asesores", "empleados"]
+      - nombre: Excepciones legales (orden judicial o autoridad)
+        buscar: ["orden judicial", "autoridad", "requerimiento"]
+      - nombre: Cuánto dura la obligación
+        buscar: ["anos", "plazo", "subsistira"]
+      - nombre: Devolución o destrucción al terminar
+        buscar: ["devolver", "devolucion", "destruir", "destruccion"]
+      - nombre: Consecuencias del incumplimiento
+        buscar: ["danos", "indemniz", "clausula penal", "medidas cautelares"]
+    alertas_rojas:
+      - nombre: Confidencialidad sin fecha de fin
+        buscar: ["en forma perpetua", "para siempre", "sin limite de tiempo"]
+      - nombre: Solo una parte queda obligada
+        buscar: ["el receptor se obliga(?!.{0,300}(ambas|reciproc))"]
+    documentos:
+      - Lista de quién va a recibir la información en cada empresa
+
+  intl_compraventa:
+    nombre: "Comercio exterior: compraventa internacional"
+    base: privado
+    clausulas:
+      - nombre: Incoterm y lugar exacto de entrega
+        buscar: ["incoterm", "fob", "cif", "exw", "fca", "dap", "ddp", "cpt", "cip"]
+      - nombre: Moneda y tipo de cambio
+        buscar: ["moneda", "dolares", "usd", "euro", "tipo de cambio"]
+      - nombre: Forma de pago y garantía (carta de crédito, transferencia, anticipo)
+        buscar: ["carta de credito", "transferencia", "anticipo", "cobranza documentaria"]
+      - nombre: Ley aplicable, aclarando si rige la Convención de Viena (Ley 22.765)
+        buscar: ["convencion de viena", "ley aplicable", "22\\.?765"]
+      - nombre: Arbitraje o tribunales competentes
+        buscar: ["arbitraje", "tribunales", "cci", "icc", "jurisdiccion"]
+      - nombre: Idioma que prevalece
+        buscar: ["idioma", "version en espanol", "version en ingles"]
+      - nombre: Documentos de embarque, origen y aduana
+        buscar: ["factura comercial", "certificado de origen", "conocimiento de embarque", "packing", "aduana"]
+      - nombre: Riesgo y seguro durante el transporte
+        buscar: ["seguro", "riesgo", "transporte"]
+      - nombre: Inspección, reclamos por calidad y plazo para hacerlos
+        buscar: ["inspeccion", "reclamo", "calidad", "defectos"]
+      - nombre: Impuestos, derechos de exportación o importación y retenciones
+        buscar: ["derechos de exportacion", "derechos de importacion", "retenciones", "aranceles", "impuestos"]
+    alertas_rojas:
+      - nombre: Controles de cambio o restricciones sin prever (verificar normas del BCRA vigentes)
+        buscar: ["divisas libres", "sin restricciones cambiarias"]
+      - nombre: Exclusividad territorial sin plazo ni mínimos
+        buscar: ["exclusividad (territorial|mundial|en todo)"]
+      - nombre: Sanciones, embargos o lavado de activos sin cláusula de cumplimiento
+        buscar: ["^$"]
+    documentos:
+      - Registro de importador o exportador y habilitaciones del producto
+      - Cotización o proforma firmada
+      - Verificación de sanciones y datos de la contraparte (persona jurídica extranjera)
+      - Revisión del régimen aduanero y cambiario vigente antes de firmar

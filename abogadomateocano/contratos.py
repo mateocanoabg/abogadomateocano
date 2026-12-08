@@ -22,7 +22,10 @@ def cargar(ruta=None):
     for c in (ruta, os.path.join(os.getcwd(), "recetas", "contratos.yaml"), RUTA):
         if c and os.path.exists(c):
             with open(c, encoding="utf-8") as f:
-                return yaml.safe_load(f) or {}
+                datos = yaml.safe_load(f) or {}
+            # Los tipos entre privados (RR.HH., pymes, comercio exterior) se muestran junto a los demás.
+            datos["tipos"] = {**datos.get("tipos", {}), **datos.get("tipos_privados", {})}
+            return datos
     raise FileNotFoundError("No encuentro recetas/contratos.yaml")
 
 
@@ -38,16 +41,17 @@ def revisar_contrato(texto, tipo="general", ruta=None):
         raise KeyError(f"Tipo '{tipo}' no está. Disponibles: {', '.join(tipos)}")
     base = _sin_tildes(texto)
 
-    clausulas = list(conf.get("comunes", {}).get("clausulas", []))
+    comunes = conf.get("comunes_privado" if tipos[tipo].get("base") == "privado" else "comunes", {})
+    clausulas = list(comunes.get("clausulas", []))
     clausulas += tipos[tipo].get("clausulas", [])
-    rojas = list(conf.get("comunes", {}).get("alertas_rojas", []))
+    rojas = list(comunes.get("alertas_rojas", []))
     rojas += tipos[tipo].get("alertas_rojas", [])
 
     faltan, presentes = [], []
     for c in clausulas:
         (presentes if _aparece(base, c["buscar"]) else faltan).append(c["nombre"])
     alertas = [r["nombre"] for r in rojas if _aparece(base, r["buscar"])]
-    documentos = list(conf.get("comunes", {}).get("documentos", []))
+    documentos = list(comunes.get("documentos", []))
     documentos += tipos[tipo].get("documentos", [])
     return {"tipo": tipos[tipo].get("nombre", tipo), "faltan": faltan, "presentes": presentes,
             "alertas_rojas": alertas, "documentos": documentos}

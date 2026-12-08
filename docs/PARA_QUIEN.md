@@ -1,6 +1,6 @@
 # ¿Para quién es abogadomateocano?
 
-Un mismo programa, gratis, para siete tipos de oficinas. Cada una empieza por lo suyo. Los comandos se usan desde la ventana, el panel en el navegador, el celular o la IA de escritorio.
+Un mismo programa, gratis, para diez tipos de oficinas. Cada una empieza por lo suyo. Los comandos se usan desde la ventana, el panel en el navegador, el celular o la IA de escritorio.
 
 Creado por el **Dr. Mateo Cano**, abogado. Si preferís que lo ponga en marcha en tu oficina o necesitás el trabajo jurídico alrededor, mirá [SERVICIOS.md](SERVICIOS.md).
 
@@ -100,6 +100,51 @@ Creado por el **Dr. Mateo Cano**, abogado. Si preferís que lo ponga en marcha e
 | Explicar en lenguaje claro | `claro` |
 | Tapar datos personales antes de compartir un caso | `tapar` |
 | Leyes, fallos y libros gratis para estudiar el caso | `fuentes` |
+
+## 8. Recursos humanos (del lado de la empresa)
+
+**Lo que más tiempo lleva:** legajos en orden, sanciones bien escritas, cartas documento, plazos y antigüedad.
+
+| Para | Usá |
+|---|---|
+| Revisar un contrato de trabajo antes de firmarlo | `contrato --tipo rrhh_contrato_trabajo` |
+| Revisar un apercibimiento o una suspensión (hechos concretos, norma incumplida, notificación) | `contrato --tipo rrhh_sancion` |
+| Revisar la carta de despido con causa antes de enviarla | `contrato --tipo rrhh_despido_causa` |
+| Carta documento o intimación | receta *Carta documento o intimación* |
+| Antigüedad exacta (años, meses y días) | `antiguedad` |
+| Plazos en días hábiles con los feriados de tu provincia | `plazo`, `calendario` |
+| Tapar datos del legajo antes de compartirlo | `tapar` |
+| Controlar CUIL y CBU antes de cargar un alta o un pago | `dato` |
+
+Las normas laborales cambian: el programa marca qué falta, pero cada plazo y cada artículo se verifica antes de usarlo. Una carta de despido siempre pasa por un abogado antes de salir.
+
+## 9. Pymes y licenciados en administración
+
+**Lo que más tiempo lleva:** contratos con proveedores y clientes, pedir y ordenar documentación, controlar datos de cobro, vencimientos.
+
+| Para | Usá |
+|---|---|
+| Contrato con proveedor o cliente (entregables, mora, tope de responsabilidad) | `contrato --tipo pyme_proveedor` |
+| Acuerdo de confidencialidad | `contrato --tipo pyme_confidencialidad` |
+| Convenio entre partes | receta *Convenio privado* |
+| Pedir al proveedor lo que falta para pagarle | receta *Pedido de documentación* |
+| Controlar CUIT y CBU del proveedor | `dato` |
+| Vencimientos de una planilla al calendario | `calendario` |
+| De PDF o escaneo a Word editable | `word` |
+| Tapar datos antes de mandar un documento | `tapar` |
+
+## 10. Comercio exterior y relaciones internacionales
+
+**Lo que más tiempo lleva:** que el contrato diga bien el Incoterm, la moneda, la ley aplicable y dónde se discute, y ubicar la norma o el organismo del otro país.
+
+| Para | Usá |
+|---|---|
+| Revisar una compraventa internacional (Incoterm, pago, ley aplicable, arbitraje, documentos de embarque) | `contrato --tipo intl_compraventa` |
+| Fuentes del exterior, organismos internacionales y bases de tratados | `fuentes --categoria internacional` |
+| Revisar un contrato en español o en inglés por palabras clave | `contrato` |
+| Tapar datos antes de compartir un caso | `tapar` |
+
+El control revisa por palabras: no reemplaza la lectura de un abogado que conozca el régimen aduanero y cambiario vigente.
 
 ---
 
