@@ -1,0 +1,53 @@
+# Feriados provinciales fijos. Solo se aplican al calcular plazos los que tienen "verificado: true"
+# (texto oficial leído). Los demás solo generan un aviso "verificar" si caen dentro del plazo.
+# Para elegir la provincia: variable AMC_PROVINCIA (por ejemplo AMC_PROVINCIA=Catamarca).
+# Muchas fechas son "días no laborables" (obligatorios para la administración, optativos para privados):
+# controlá el alcance en la norma antes de usarla para un plazo.
+# Datos de otras provincias: recopilados el 08-12-2026 de respuestas de varias IA que coinciden; NO verificados.
+# Si verificás una con el texto oficial, poné verificado: true y el link en "fuente". Feriados nacionales no van acá.
+provincias:
+  Catamarca:
+    - {dia: "11-05", motivo: "Natalicio de Fray Mamerto Esquiú", norma: "Ley 4553 art. 2 (mod. Ley 5525 art. 4)", verificado: true, fuente: "https://digesto.catamarca.gob.ar/digesto/crearpdf/ley/560"}
+    - {dia: "25-08", motivo: "Autonomía de Catamarca", norma: "Ley 4553 art. 2 (mod. Ley 5525 art. 4)", verificado: true, fuente: "https://digesto.catamarca.gob.ar/digesto/crearpdf/ley/560"}
+    - {dia: "07-09", motivo: "Día del Milagro", norma: "Ley 4553 art. 2 (mod. Ley 5525 art. 4)", verificado: true, fuente: "https://digesto.catamarca.gob.ar/digesto/crearpdf/ley/560"}
+  Chubut:
+    - {dia: "30-04", motivo: "Plebiscito de 1902", norma: "Ley I N° 85", verificado: false}
+    - {dia: "28-07", motivo: "Desembarco de los colonos galeses", norma: "Ley I N° 85", verificado: false}
+    - {dia: "03-11", motivo: "Juramento a la Bandera de los pueblos tehuelche y mapuche (puede trasladarse)", norma: "Ley I N° 547 y Ley I N° 857", verificado: false}
+    - {dia: "13-12", motivo: "Día del Petróleo Nacional", norma: "Ley I N° 85", verificado: false}
+  Corrientes:
+    - {dia: "16-07", motivo: "Coronación Pontificia de la Virgen de Itatí", norma: "Decreto 2580/1986", verificado: false}
+  Entre Ríos:
+    - {dia: "03-02", motivo: "Batalla de Caseros (no laborable)", norma: "Ley 7285", verificado: false}
+  Formosa:
+    - {dia: "08-04", motivo: "Fundación de Formosa", norma: "A VERIFICAR", verificado: false}
+  Jujuy:
+    - {dia: "23-08", motivo: "Éxodo Jujeño", norma: "Ley 4059 (mod. Ley 5005)", verificado: false}
+  La Rioja:
+    - {dia: "01-03", motivo: "Día de la Autonomía Provincial", norma: "Ley 10242", verificado: false}
+    - {dia: "20-05", motivo: "Fundación de La Rioja", norma: "Ley 6886 art. 5", verificado: false}
+    - {dia: "31-12", motivo: "Tinkunaco Riojano", norma: "Ley 6886 art. 5", verificado: false}
+  Mendoza:
+    - {dia: "25-07", motivo: "Santiago Apóstol", norma: "Ley 4081", verificado: false}
+  Misiones:
+    - {dia: "30-11", motivo: "Natalicio de Andrés Guacurarí y Artigas", norma: "Leyes VI-59 y VI-155", verificado: false}
+  Río Negro:
+    - {dia: "28-06", motivo: "Día de la Provincia (no laborable)", norma: "Ley 5135", verificado: false}
+  Salta:
+    - {dia: "20-02", motivo: "Batalla de Salta", norma: "Ley 5032", verificado: false}
+    - {dia: "17-06", motivo: "Paso a la inmortalidad de Güemes (fecha histórica)", norma: "Ley 5032", verificado: false}
+    - {dia: "15-09", motivo: "Señor y Virgen del Milagro", norma: "Ley 5032", verificado: false}
+  San Juan:
+    - {dia: "13-06", motivo: "Fundación de San Juan", norma: "Ley 14-P", verificado: false}
+  San Luis:
+    - {dia: "03-05", motivo: "Señor de Renca y Señor de la Quebrada", norma: "Ley 5496", verificado: false}
+    - {dia: "25-08", motivo: "San Luis Rey de Francia", norma: "Ley 5496", verificado: false}
+  Santa Cruz:
+    - {dia: "27-10", motivo: "Fallecimiento de Néstor Kirchner", norma: "Ley 3342", verificado: false}
+    - {dia: "07-12", motivo: "Huelgas Patagónicas", norma: "Ley 3668", verificado: false}
+  Santiago del Estero:
+    - {dia: "25-07", motivo: "Santiago Apóstol y fundación de la ciudad", norma: "Ley 4511", verificado: false}
+  Tierra del Fuego:
+    - {dia: "01-06", motivo: "Día de la Provincia", norma: "Ley 7/1992", verificado: false}
+  Tucumán:
+    - {dia: "24-09", motivo: "Batalla de Tucumán", norma: "A VERIFICAR (las fuentes citan Ley 1765 o 1965)", verificado: false}

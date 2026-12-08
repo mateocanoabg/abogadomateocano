@@ -299,5 +299,35 @@ class TestOpinion(unittest.TestCase):
             self.assertFalse(os.path.exists(r))
 
 
+class TestFeriadosProvinciales(unittest.TestCase):
+    def test_catamarca_verificado_se_saltea(self):
+        from abogadomateocano import plazos
+        plazos_nac = plazos.feriados_nacionales
+        plazos.feriados_nacionales = plazos._tabla_propia
+        try:
+            cal = plazos.Calendario(provincia="catamarca")
+            self.assertIn("Esquiú", cal.motivo(dt.date(2027, 5, 11)))
+            self.assertIsNone(plazos.Calendario(provincia="").motivo(dt.date(2027, 5, 11)))
+        finally:
+            plazos.feriados_nacionales = plazos_nac
+
+    def test_sin_verificar_solo_avisa(self):
+        from abogadomateocano import plazos
+        cal = plazos.Calendario(provincia="Salta")
+        self.assertIsNone(cal.motivo(dt.date(2027, 2, 22)))  # lunes común
+        self.assertTrue(cal.es_habil(dt.date(2027, 9, 15)))
+        self.assertIn("Milagro", cal.aviso(dt.date(2027, 9, 15)))
+        texto = plazos.informe(dt.date(2027, 9, 13), 5, cal, hoy=dt.date(2027, 9, 1))
+        self.assertIn("VERIFICAR", texto)
+
+
+class TestRutaReceta(unittest.TestCase):
+    def test_no_sale_de_la_carpeta(self):
+        from abogadomateocano import panel
+        for mala in ("../../etc/passwd.yaml", "/etc/passwd", "recetas/../../x.yaml", "", "recetas/no_existe.yaml"):
+            with self.assertRaises(ValueError):
+                panel._ruta_receta(mala)
+
+
 if __name__ == "__main__":
     unittest.main()

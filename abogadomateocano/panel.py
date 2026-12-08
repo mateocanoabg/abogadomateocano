@@ -53,8 +53,13 @@ def _recetas():
 
 
 def _ruta_receta(rid):
-    ruta = os.path.abspath(os.path.join(RAIZ, rid))
-    if not ruta.startswith(RAIZ + os.sep) or not ruta.endswith(".yaml"):
+    base = os.path.realpath(RAIZ)
+    ruta = os.path.realpath(os.path.join(base, str(rid or "")))
+    try:
+        dentro = os.path.commonpath([base, ruta]) == base and ruta != base
+    except ValueError:  # otra unidad de disco en Windows
+        dentro = False
+    if not dentro or not ruta.lower().endswith(".yaml") or not os.path.isfile(ruta):
         raise ValueError("Receta inválida")
     return ruta
 

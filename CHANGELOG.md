@@ -6,6 +6,8 @@
 - Bandeja de aprobación: un agente o la IA propone un mensaje y no sale hasta que una persona aprueba ese texto exacto. Si el texto cambia, hay que aprobar de nuevo. Cada mensaje se envía una sola vez y queda el recibo.
 - Revisar configuración de IA: busca claves a la vista (las muestra tapadas), .env que se podría subir, permisos de "cualquier comando", servidores MCP sin versión fija e instrucciones peligrosas.
 - Clasificar mensajes en 4 grupos (descartar, para leer, reunión, para responder) sin IA.
+- Feriados provinciales: se elige la provincia con AMC_PROVINCIA. Catamarca verificada con el Digesto (11/05, 25/08 y 07/09). Las demás provincias solo avisan "verificar" hasta que alguien confirme la norma.
+- Seguridad: el panel controla mejor la ruta de la receta (no puede salir de su carpeta, también en Windows).
 - Ideas adaptadas del proyecto ECC (licencia MIT), con código propio. Ver NOTICE.
 
 ## 0.4.1 (diciembre de 2026)

@@ -83,11 +83,49 @@ def cargar_extra(ruta=None):
     return salida
 
 
+RUTA_PROVINCIALES = os.path.join(os.path.dirname(__file__), "..", "recetas", "feriados_provinciales.yaml")
+
+
+def _normalizar(texto):
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(texto or "")).encode("ascii", "ignore").decode().lower()
+    return " ".join(t.split())
+
+
+def cargar_provinciales(provincia, ruta=None):
+    """Devuelve dos listas de (dia, mes, motivo): verificados y sin verificar, para la provincia elegida."""
+    ruta = ruta or RUTA_PROVINCIALES
+    if not provincia or not os.path.exists(ruta):
+        return [], []
+    import yaml
+    with open(ruta, encoding="utf-8") as f:
+        datos = (yaml.safe_load(f) or {}).get("provincias", {}) or {}
+    filas = next((v for k, v in datos.items() if _normalizar(k) == _normalizar(provincia)), []) or []
+    ok, dudosos = [], []
+    for item in filas:
+        try:
+            d, m = (int(x) for x in str(item["dia"]).split("-"))
+        except (KeyError, ValueError):
+            continue
+        motivo = f"{item.get('motivo', 'Feriado provincial')} ({item.get('norma', 'norma A VERIFICAR')})"
+        (ok if item.get("verificado") is True else dudosos).append((d, m, motivo))
+    return ok, dudosos
+
+
 class Calendario:
-    def __init__(self, extra=None, ruta_extra=None):
+    def __init__(self, extra=None, ruta_extra=None, provincia=None, ruta_provinciales=None):
         self.extra = dict(cargar_extra(ruta_extra))
         self.extra.update(extra or {})
         self._cache = {}
+        self.provincia = provincia if provincia is not None else os.environ.get("AMC_PROVINCIA", "")
+        self._prov_ok, self._prov_dudosos = cargar_provinciales(self.provincia, ruta_provinciales)
+
+    def aviso(self, fecha):
+        """Posible feriado provincial sin verificar (no se saltea, solo se avisa)."""
+        for d, m, motivo in self._prov_dudosos:
+            if fecha.day == d and fecha.month == m:
+                return motivo
+        return None
 
     def motivo(self, fecha):
         """Por qué el día es inhábil, o None si es hábil."""
@@ -97,6 +135,9 @@ class Calendario:
             return "domingo"
         if fecha in self.extra:
             return self.extra[fecha]
+        for d, m, motivo in self._prov_ok:
+            if fecha.day == d and fecha.month == m:
+                return f"Feriado provincial: {motivo}"
         if fecha.year not in self._cache:
             self._cache[fecha.year] = feriados_nacionales(fecha.year)
         return self._cache[fecha.year].get(fecha)
@@ -160,5 +201,16 @@ def informe(inicio, dias, cal=None, hoy=None):
     if feriados:
         lineas.append("Días inhábiles salteados (además de fines de semana):")
         lineas += [f"  - {f:%d/%m/%Y}: {m}" for f, m in feriados]
+    dudas = []
+    f = inicio
+    while f < vence:
+        f += dt.timedelta(days=1)
+        if cal.es_habil(f) and cal.aviso(f):
+            dudas.append((f, cal.aviso(f)))
+    if dudas:
+        lineas.append("VERIFICAR: posible feriado provincial dentro del plazo (no se descontó porque no está verificado):")
+        lineas += [f"  - {x:%d/%m/%Y}: {m}" for x, m in dudas]
+    if not getattr(cal, "provincia", ""):
+        lineas.append("No se eligió provincia (AMC_PROVINCIA): no se contaron feriados provinciales.")
     lineas.append("Controlá asuetos y feriados locales en recetas/feriados_extra.yaml y la norma de tu jurisdicción.")
     return "\n".join(lineas)
