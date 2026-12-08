@@ -1,0 +1,68 @@
+# Tabla de referencia de plazos de prescripcion para empresas. EDITABLE.
+# estado: verificado = leido en el texto oficial de InfoLEG (08/12/2026); verificar = lo dicen fuentes secundarias o falta leer el texto.
+# Los plazos no sirven solos: hay que ver desde cuando corre, si hubo suspension o interrupcion y la jurisprudencia del tribunal.
+reclamo_general:
+  plazo: 5 años
+  norma: CCyC art. 2560
+  desde_cuando: desde que la prestacion es exigible (art. 2554, sin leer)
+  estado: verificado
+  nota: El texto de InfoLEG deja a salvo otro plazo de la legislacion local. La Ley 27.799 (B.O. 02/01/2026) modifico los arts. 2532 y 2560 para los tributos locales (se rigen por la Ley 11.683); lo dicen varias fuentes, falta leer el texto actualizado.
+danos_responsabilidad_civil:
+  plazo: 3 años
+  norma: CCyC art. 2561, segundo parrafo
+  desde_cuando: desde que se produjo el daño o se conocio (art. 2554, sin leer)
+  estado: verificado
+  nota: 10 años para daños por agresiones sexuales a personas incapaces (desde que cesa la incapacidad); imprescriptibles las acciones civiles por delitos de lesa humanidad.
+dos_años:
+  - tema: todo lo que se devenga por años o plazos periodicos mas cortos (alquileres, expensas, intereses, cuotas), salvo reintegro de capital en cuotas
+    norma: CCyC art. 2562 inc. c
+    estado: verificado
+  - tema: daños de accidentes y enfermedades del trabajo por derecho comun
+    norma: CCyC art. 2562 inc. b
+    estado: verificado
+  - tema: daños del contrato de transporte de personas o cosas
+    norma: CCyC art. 2562 inc. d
+    estado: verificado
+un_año:
+  - tema: reclamos derivados de documentos endosables o al portador, desde el vencimiento
+    norma: CCyC art. 2564 inc. d
+    estado: verificado
+  - tema: cheque, acciones del portador contra librador, endosantes y avalistas
+    norma: Ley 24.452 art. 61
+    desde_cuando: cheque comun, desde la expiracion del plazo de presentacion; pago diferido, desde el rechazo del girado (a la registracion o al pago)
+    estado: verificado
+    nota: Una de las tres respuestas de IA dijo 6 meses, y es un error (la Ley 24.452 dice un año). Entre obligados, un año desde que el obligado reembolso o fue notificado de la demanda. Vencido el año queda la accion causal u otra que corresponda.
+discutido_o_sin_leer:
+  - tema: cobro de facturas
+    plazo: 5 años (general) o 2 años si el credito es periodico
+    norma: CCyC arts. 2560 y 2562 inc. c
+    estado: verificar
+    nota: Define el plazo la naturaleza del credito, no la palabra factura. Hay jurisprudencia dividida.
+  - tema: creditos laborales
+    plazo: 2 años
+    norma: LCT art. 256
+    estado: verificar
+    nota: Falta leer el texto actualizado de la LCT despues de la Ley 27.802.
+  - tema: seguros
+    plazo: 1 año
+    norma: Ley 17.418 art. 58
+    estado: verificar
+    nota: Si el asegurado es consumidor, muchos tribunales aplican 3 o 5 años. Sin criterio unificado.
+  - tema: defensa del consumidor, acciones judiciales
+    plazo: 3 años para sanciones (Ley 24.240 art. 50); para acciones judiciales, 5 años o 3 años segun el tribunal
+    norma: Ley 24.240 art. 50 y CCyC arts. 2560 y 2561
+    estado: verificar
+  - tema: pagare y letra de cambio, contra aceptante o librador
+    plazo: 3 años desde el vencimiento
+    norma: Decreto-Ley 5965/63 art. 96
+    estado: verificar
+reglas_generales:
+  - tema: intimacion fehaciente (carta documento), suspension por 6 meses y por una sola vez
+    norma: CCyC art. 2541
+    estado: verificar
+  - tema: mediacion prejudicial, suspension
+    norma: CCyC art. 2542
+    estado: verificar
+  - tema: reconocimiento de la deuda o demanda, interrupcion
+    norma: CCyC arts. 2545 y 2546
+    estado: verificar

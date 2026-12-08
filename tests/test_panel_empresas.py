@@ -36,3 +36,15 @@ def test_tabla_societaria_carga_y_marca_estado():
     for filas in d.values():
         for x in filas:
             assert x["estado"] in ("verificado", "verificar") and x["norma"]
+
+
+def test_tabla_prescripcion_marca_estado():
+    import os
+    import yaml
+    ruta = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "recetas", "tabla_prescripcion.yaml")
+    with open(ruta, encoding="utf-8") as f:
+        d = yaml.safe_load(f)
+    assert d["reclamo_general"]["plazo"] == "5 años" and d["reclamo_general"]["estado"] == "verificado"
+    for clave in ("dos_años", "un_año", "discutido_o_sin_leer", "reglas_generales"):
+        for x in d[clave]:
+            assert x["estado"] in ("verificado", "verificar") and x["norma"]
