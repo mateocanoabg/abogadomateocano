@@ -148,6 +148,27 @@ def crear_servidor():
         from . import diagnostico as d
         return d.correr()
 
+    @srv.tool()
+    def revisar_configuracion_ia(carpeta: str) -> str:
+        """Busca claves a la vista y permisos peligrosos en una carpeta permitida. Muestra las claves tapadas."""
+        from . import revisar_ia
+        return revisar_ia.informe(revisar_ia.revisar(ruta_segura(carpeta)))
+
+    @srv.tool()
+    def proponer_mensaje(destino: str, canal: str, texto: str, motivo: str = "") -> str:
+        """Deja un mensaje para alguien de afuera en la bandeja de aprobación. NO lo envía:
+        una persona tiene que aprobar el texto exacto con  abogadomateocano aprobar."""
+        from .aprobaciones import Bandeja
+        pid, h = Bandeja().proponer(destino, canal, texto, motivo, origen="ia")
+        return f"Quedó en la bandeja (#{pid}, huella {h}). Falta la aprobación de una persona."
+
+    @srv.tool()
+    def clasificar_mensaje(remitente: str, asunto: str, cuerpo: str = "") -> str:
+        """Clasifica un mensaje: descartar, solo_info, reunion o responder (sin IA)."""
+        from .clasificar import clasificar
+        g, motivo = clasificar(remitente, asunto, cuerpo)
+        return f"{g}: {motivo}"
+
     return srv
 
 

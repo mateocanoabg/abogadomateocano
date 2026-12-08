@@ -149,6 +149,18 @@ def main(argv=None):
     tp.add_argument("archivos", nargs="+")
     tp.add_argument("--salida", default="tapados")
     sub.add_parser("diagnostico", help="informe para pedir ayuda, sin datos personales")
+    op = sub.add_parser("opinion", help="enviar una opinión, idea o error (lo ves antes y lo enviás vos)")
+    op.add_argument("texto", nargs="*")
+    op.add_argument("--tipo", choices=["opinion", "idea", "error"], default="opinion")
+    op.add_argument("--sin-diagnostico", action="store_true")
+    ri = sub.add_parser("revisar-ia", help="buscar claves a la vista y permisos peligrosos de la IA")
+    ri.add_argument("carpeta", nargs="?", default=".")
+    ap = sub.add_parser("aprobar", help="bandeja de mensajes que esperan tu aprobación")
+    ap.add_argument("--db", default=None)
+    ap.add_argument("--id", type=int)
+    ap.add_argument("--huella")
+    ap.add_argument("--rechazar", action="store_true")
+    ap.add_argument("--quien", default="titular")
     sub.add_parser("bot", help="usar desde el celular por Telegram")
     sub.add_parser("mcp", help="servidor MCP para una IA de escritorio")
 
@@ -157,6 +169,8 @@ def main(argv=None):
         from .mcp_servidor import main as mcp_main
         return mcp_main()
     print(BANNER)
+    from . import opinion as _opinion
+    _opinion.contar(args.comando)
 
     if args.comando == "diagnostico":
         from . import diagnostico
@@ -164,6 +178,31 @@ def main(argv=None):
         print(texto)
         diagnostico.guardar(texto)
         print("\nGuardado en la carpeta actual como diagnostico.txt")
+        return 0
+    if args.comando == "opinion":
+        texto = " ".join(args.texto) or input("Escribí tu opinión, idea o el error: ")
+        enlace, correo = _opinion.armar(args.tipo, texto, not args.sin_diagnostico)
+        print("Revisá el texto. Nada se envió todavía.\n")
+        print(correo)
+        print("\nPara publicarlo en GitHub abrí este enlace y tocá 'Submit':\n" + enlace)
+        print("Si no tenés GitHub, copiá el texto de arriba y envialo por correo.")
+        return 0
+    if args.comando == "revisar-ia":
+        from . import revisar_ia
+        print(revisar_ia.informe(revisar_ia.revisar(args.carpeta)))
+        return 0
+    if args.comando == "aprobar":
+        from .aprobaciones import Bandeja
+        b = Bandeja(args.db)
+        if args.id is None:
+            pend = b.pendientes()
+            print(f"Esperan aprobación: {len(pend)}")
+            for f in pend:
+                print(f"\n#{f['id']} a {f['destino']} por {f['canal']} (huella {f['huella']})\n{f['texto']}")
+            print("\nPara aprobar: aprobar --id N --huella XXXXXXXX")
+            return 0
+        (b.rechazar if args.rechazar else b.aprobar)(args.id, args.huella, args.quien)
+        print("Rechazado." if args.rechazar else "Aprobado.")
         return 0
     if args.comando == "armar":
         res = _armar.armar(args.receta, args.archivos, _leer_datos(args.datos), args.salida,

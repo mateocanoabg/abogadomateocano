@@ -15,6 +15,18 @@ Este programa es libre. Podés cambiarlo, mejorarlo con tu propia IA y, si quer�
 
 Nadie puede entrar a tu computadora desde el programa. No tiene acceso remoto. Si hiciera falta ver tu pantalla, se coordina aparte, con tu permiso y en el momento.
 
+## Opinar o proponer una mejora
+
+`python -m abogadomateocano opinion --tipo idea "lo que se te ocurra"`
+
+Arma el pedido completo (tu texto, qué funciones usás más y el diagnóstico) y te muestra un enlace de GitHub. Lo revisás y lo enviás vos. Si no tenés GitHub, te deja el texto listo para el correo. El programa no envía nada por su cuenta: solo cuenta en tu PC qué funciones usás, sin contenido. Para apagar ese contador: variable AMC_SIN_CONTADOR=1.
+
+## Revisar que tu IA no tenga claves a la vista
+
+`python -m abogadomateocano revisar-ia CARPETA`
+
+Busca claves escritas en archivos, permisos demasiado amplios para la IA y servidores MCP riesgosos. Muestra las claves tapadas y no cambia nada.
+
 ## Si querés mejorarlo con tu IA
 
 Podés pedirle a tu IA (Claude, ChatGPT, Gemini u otra) que cambie el código o que arme una receta nueva. Para que no se rompa nada:

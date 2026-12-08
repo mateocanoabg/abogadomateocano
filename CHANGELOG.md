@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.5.0 (diciembre de 2026)
+
+- Opiniones con permiso: comando "opinion" arma un pedido en GitHub ya completo (texto, funciones usadas y diagnóstico). Lo ves antes y lo enviás vos. El programa solo cuenta en tu PC qué funciones usás, sin contenido; se apaga con AMC_SIN_CONTADOR=1.
+- Bandeja de aprobación: un agente o la IA propone un mensaje y no sale hasta que una persona aprueba ese texto exacto. Si el texto cambia, hay que aprobar de nuevo. Cada mensaje se envía una sola vez y queda el recibo.
+- Revisar configuración de IA: busca claves a la vista (las muestra tapadas), .env que se podría subir, permisos de "cualquier comando", servidores MCP sin versión fija e instrucciones peligrosas.
+- Clasificar mensajes en 4 grupos (descartar, para leer, reunión, para responder) sin IA.
+- Ideas adaptadas del proyecto ECC (licencia MIT), con código propio. Ver NOTICE.
+
 ## 0.4.1 (diciembre de 2026)
 
 - Comando "diagnostico" (y herramienta para la IA de escritorio): informe corto con versión, librerías y pruebas con datos inventados. No incluye documentos, datos personales ni rutas de la PC. Sirve para pedir ayuda.

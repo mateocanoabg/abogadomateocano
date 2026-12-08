@@ -9,3 +9,9 @@ debe conservar este aviso de autoría, según la Licencia Apache 2.0.
 Usa, si están instaladas, estas librerías libres de terceros, cada una con su licencia:
 holidays (MIT), python-docx (MIT), docxtpl (LGPL-2.1), pypdf (BSD), pdfplumber (MIT),
 openpyxl (MIT), PyYAML (MIT), num2words (LGPL-2.1), mcp (MIT), pytesseract (Apache-2.0).
+
+Ideas adaptadas (código escrito de cero) del proyecto ECC, de Affaan Mustafa
+(https://github.com/affaan-m/ECC), licencia MIT, Copyright (c) 2026 Affaan Mustafa:
+la bandeja de aprobación (operator-approval-loop), la lista de controles de
+configuración de IA (AgentShield) y la clasificación de mensajes en 4 grupos
+(chief-of-staff). La licencia MIT permite este uso con este aviso.
