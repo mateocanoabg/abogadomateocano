@@ -70,6 +70,47 @@ comunes:
       buscar: ["exclusividad.{0,80}(futuras|siguientes|indefinid)", "ediciones futuras"]
     - nombre: Seguro con no repetición contra el organismo en lugar de a favor del Estado
       buscar: ["no repeticion contra"]
+    # Sumadas tras cotejar las listas de cuatro IA distintas (frases típicas, revisar en contexto)
+    - nombre: El Estado mantiene indemne al contratista (la indemnidad debe ser al revés)
+      buscar: ["mantendra indemne al (contratista|proveedor|locador|concesionario|patrocinador)", "mantener indemne al (contratista|proveedor|locador|concesionario)"]
+    - nombre: El Estado renuncia a modificar, interpretar o rescindir por interés público
+      buscar: ["renuncia.{0,60}(modificar unilateralmente|rescindir|ius variandi)", "no podra modificar unilateralmente", "sin el consentimiento del contratista"]
+    - nombre: Ingreso, venta, rentabilidad o facturación mínima garantizada por el Estado
+      buscar: ["(ingreso|canon|venta|rentabilidad|facturacion|asistencia) minim[ao] garantizad", "garantiza.{0,40}(minim|rentabilidad)"]
+    - nombre: Aprobación tácita o recepción automática (sin control real)
+      buscar: ["se considerara aprobad", "se tendra por (aprobad|otorgad|recibid)", "recepcion definitiva (ficta|automatica)", "si no (son|fueran) observad"]
+    - nombre: Interpretación a favor del contratista
+      buscar: ["interpretacion.{0,60}a favor del (contratista|proveedor|concesionario)"]
+    - nombre: Tope bajo o exclusión de la responsabilidad del contratista
+      buscar: ["responsabilidad.{0,60}no excedera", "no sera responsable por (danos|perjuicios|interrupciones)", "no responde por danos"]
+    - nombre: El Estado asume impuestos, pasivos o riesgos del privado
+      buscar: ["(impuestos|tributos|tasas).{0,80}a cargo (exclusivo )?del (estado|organismo|locatario)", "asume (todos )?los pasivos", "asume el riesgo (cambiario|de inflacion)"]
+    - nombre: Pago por mejoras, inversiones o stock al terminar el contrato
+      buscar: ["(reembolsara|indemnizara|abonara).{0,60}(mejora|inversion)", "adquirir el (stock|equipamiento)", "inversiones no amortizadas"]
+    - nombre: Cesión o subcontratación libre
+      buscar: ["podra (ceder|subcontratar).{0,30}(libremente|total o parcialmente)", "ceder libremente"]
+    - nombre: Pago aunque no se preste (cachet o canon no reintegrable por cualquier causa)
+      buscar: ["no sera (reintegrable|reembolsable).{0,40}cualquiera sea la causa", "cualquiera sea la causa.{0,40}no (dara derecho|sera reintegr)", "abonara el (100|cien).{0,40}(fuerza mayor|cancelacion)"]
+    - nombre: Lucro cesante o pago total si el Estado rescinde por interés público
+      buscar: ["lucro cesante", "abonar (la totalidad|el 100).{0,40}(pendiente|restante)", "todos los canones pendientes"]
+    - nombre: Renuncia a multas o suspensión de prestaciones ante cualquier demora del Estado
+      buscar: ["no dara lugar a la aplicacion de multas", "podra suspender las prestaciones"]
+    - nombre: Derecho de preferencia, igualación de ofertas o condición de "mejor trato"
+      buscar: ["derecho de preferencia", "igualacion de ofertas", "equipararlas automaticamente", "contratar exclusivamente con el mismo"]
+    - nombre: Exención de seguros o ART
+      buscar: ["se exime.{0,60}(polizas|seguros)", "no estara obligado a contratar seguros"]
+    - nombre: Personal del contratista bajo órdenes de funcionarios (riesgo laboral solidario)
+      buscar: ["directivas.{0,40}(funcionarios|personal) del organismo"]
+    - nombre: Uso libre del nombre, escudo o logo oficial
+      buscar: ["(utilizar|usar) libremente el nombre", "escudo y nombre oficial", "sin aprobacion previa.{0,60}(logo|nombre|imagen)"]
+    - nombre: Precios o tarifas al público fijados libremente por el privado
+      buscar: ["fijar libremente los precios", "modificar las tarifas", "precio de la entrada podra ser modificado"]
+    - nombre: Retenciones o gastos "administrativos" sin detalle
+      buscar: ["gastos administrativos no especificados", "descontar unilateralmente", "retendra (el 100|la totalidad)"]
+    - nombre: Datos de compradores o usuarios en propiedad del privado
+      buscar: ["base de datos.{0,60}(propiedad|titular)", "titular exclusiva de toda la informacion"]
+    - nombre: El artista o productor puede cancelar, cambiar fechas o sustituir al artista
+      buscar: ["podra (cancelar|sustituir).{0,60}(sin|artista)", "podran ser modificad[ao]s por el artista", "modificar libremente las condiciones"]
   documentos:
     - Constancia de inscripción en ARCA vigente
     - Constancia de inscripción en Rentas de la jurisdicción, vigente

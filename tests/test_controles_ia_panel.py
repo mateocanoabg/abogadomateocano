@@ -13,7 +13,7 @@ from unittest import mock
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, RAIZ)
 
-from burocracia_cero import avisos, ia, validar  # noqa: E402
+from burocracia_cero import avisos, ia, panel, validar  # noqa: E402
 
 CBU_FICTICIO = "0110000612345678901233"
 
@@ -108,7 +108,6 @@ class TestPanel(unittest.TestCase):
     def setUpClass(cls):
         from http.server import ThreadingHTTPServer
 
-        from burocracia_cero import panel
         cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), panel.Manejador)
         cls.url = f"http://127.0.0.1:{cls.srv.server_address[1]}"
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
@@ -129,7 +128,7 @@ class TestPanel(unittest.TestCase):
         cuerpo = b"".join(partes) + f"--{limite}--\r\n".encode()
         req = urllib.request.Request(self.url + ruta, data=cuerpo, method="POST",
                                      headers={"Content-Type": f"multipart/form-data; boundary={limite}",
-                                              **({"X-BC": "1"} if cabecera else {})})
+                                              **({"X-BC": panel.TOKEN} if cabecera else {})})
         with urllib.request.urlopen(req) as r:
             return json.loads(r.read())
 
@@ -156,6 +155,15 @@ class TestPanel(unittest.TestCase):
         with urllib.request.urlopen(f"{self.url}/descargar/{r['trabajo']}/{nombre}") as d:
             self.assertTrue(d.read().startswith(b"PK"))
 
+    def test_descarga_fuera_de_carpeta(self):
+        with self.assertRaises(urllib.error.HTTPError):
+            urllib.request.urlopen(self.url + "/descargar/000000000000/..%2F..%2Fsecreto.txt")
+
+    def test_token_falso_rechazado(self):
+        req = urllib.request.Request(self.url + "/api/pase", data=b"{}", method="POST", headers={"X-BC": "1"})
+        with self.assertRaises(urllib.error.HTTPError):
+            urllib.request.urlopen(req)
+
     def test_receta_fuera_de_carpeta(self):
         with self.assertRaises(urllib.error.HTTPError) as e:
             self._post("/api/armar", {"receta": "../../etc/passwd", "datos": "{}"})
@@ -169,3 +177,25 @@ class TestPanel(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDocumentos(unittest.TestCase):
+    def test_comparar_y_limpiar(self):
+        import tempfile
+
+        import docx
+
+        from burocracia_cero import documentos
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = os.path.join(tmp, "a.docx"), os.path.join(tmp, "b.docx")
+            for ruta, precio in ((a, "$ 100,00"), (b, "$ 900,00")):
+                d = docx.Document()
+                d.add_paragraph("CLÁUSULA 1: objeto.")
+                d.add_paragraph(f"CLÁUSULA 2: precio {precio}.")
+                d.core_properties.author = "Persona Ficticia"
+                d.save(ruta)
+            cambios = documentos.comparar(a, b)
+            self.assertEqual(len(cambios), 1)
+            self.assertIn("<ins>", documentos.informe_html(a, b, cambios))
+            limpio = documentos.limpiar(a, os.path.join(tmp, "l.docx"), "Dr. Ejemplo")
+            self.assertEqual(docx.Document(limpio).core_properties.author, "Dr. Ejemplo")

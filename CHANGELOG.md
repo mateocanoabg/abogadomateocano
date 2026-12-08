@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.3.0 (diciembre de 2026)
+
+- Más fácil: el instalador de Windows instala Python si falta y crea un acceso directo en el Escritorio. Letra y botones más grandes. Pestaña de Ayuda.
+- Comparar dos versiones de un documento (rojo y verde), para detectar el doble contrato.
+- Limpiar Word y PDF antes de enviar (autor, comentarios, datos ocultos).
+- 20 alertas nuevas de cláusulas riesgosas para el Estado, cotejadas entre cuatro fuentes: indemnidad a favor del contratista, renuncia a prerrogativas, mínimos garantizados, aprobación tácita, lucro cesante, cesión libre, preferencia, datos de compradores, uso del escudo oficial y más.
+- Panel más seguro: clave por sesión en cada pedido, control de Origin y Sec-Fetch-Site, límite de archivos y descargas encerradas en su carpeta.
+- Tabla inicial de normas por provincia (A VERIFICAR) para que cada jurisdicción la complete.
+
 ## 0.2.0 (diciembre de 2026)
 
 - App en el navegador (`panel`): armar, revisar contratos, bandeja, pases e IA en pestañas. Solo atiende en la propia PC.

@@ -9,6 +9,8 @@ Comandos:
   pase       arma un texto de pase para copiar
   ensenar    convierte un Word viejo en plantilla y crea su receta
   panel      abre la app en el navegador (recomendado)
+  comparar   muestra qué cambió entre dos versiones de un documento
+  limpiar    saca autor, comentarios y datos ocultos de un Word o PDF
   ia         prueba la IA configurada o resume un expediente
   ventana    abre la ventana simple (sin navegador)
 """
@@ -18,7 +20,7 @@ import json
 import os
 import sys
 
-from . import FIRMA, __version__, armar as _armar, avisos, bitacora, contratos, ensenar, extraer, ia, pases, validar
+from . import FIRMA, __version__, armar as _armar, avisos, documentos, bitacora, contratos, ensenar, extraer, ia, pases, validar
 
 BANNER = f"""
   ==========================================================
@@ -102,6 +104,13 @@ def main(argv=None):
     e.add_argument("--nombre", default="Documento nuevo")
     e.add_argument("--carpeta", default="mis_recetas")
 
+    cp = sub.add_parser("comparar", help="comparar dos versiones")
+    cp.add_argument("version1")
+    cp.add_argument("version2")
+    cp.add_argument("--html", default="comparacion.html")
+    lp = sub.add_parser("limpiar", help="limpiar datos ocultos")
+    lp.add_argument("archivos", nargs="+")
+    lp.add_argument("--autor", default="")
     sub.add_parser("ventana", help="abrir la ventana simple")
     pn = sub.add_parser("panel", help="abrir la app en el navegador")
     pn.add_argument("--puerto", type=int, default=8765)
@@ -188,6 +197,15 @@ def main(argv=None):
         for campo, n in conteo.items():
             aviso = "  (no se encontró el texto)" if n == 0 else ""
             print(f"  {campo}: {n} reemplazos{aviso}")
+    elif args.comando == "comparar":
+        cambios = documentos.comparar(args.version1, args.version2)
+        with open(args.html, "w", encoding="utf-8") as f:
+            f.write(documentos.informe_html(args.version1, args.version2, cambios))
+        print(f"{len(cambios)} diferencias. Informe: {args.html}")
+    elif args.comando == "limpiar":
+        for ruta in args.archivos:
+            base, ext = os.path.splitext(ruta)
+            print("Listo:", documentos.limpiar(ruta, base + "_limpio" + ext, args.autor))
     elif args.comando == "panel":
         from .panel import servir
         return servir(args.puerto, not args.sin_navegador)

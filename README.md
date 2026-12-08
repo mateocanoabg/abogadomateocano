@@ -23,6 +23,8 @@ Esos errores frenan expedientes, generan observaciones y, a veces, abren la puer
 | **Informe de control** | Cada documento sale con un CONTROL.txt que dice qué dato se usó y de qué archivo y página salió. Quien firma sabe exactamente qué revisar. |
 | **Controlar contratos** | Para cada tipo de contrato (servicios, inmueble, comodato, actuación artística, proveedores, convenio, subsidio, adenda) avisa qué cláusulas faltan, cuáles preocupan y qué documentos hay que pedir. |
 | **Revisar cualquier documento** | CUIT con dígito verificador mal, montos en letras distintos a los números, fechas imposibles, huecos sin completar, tildes faltantes, espacios dobles. Sirve también para revisar lo que manda otra área. |
+| **Comparar versiones** | Subís dos versiones de un contrato o resolución y ves en rojo y verde qué cambió. Detecta el "doble contrato". |
+| **Limpiar antes de enviar** | Saca autor, comentarios y datos ocultos de Word y PDF. |
 | **Bitácora de bandeja** | Pegás tu bandeja de tareas del GDE y registra qué entró, qué salió y cuántos días lleva cada expediente. Marca los demorados. Exporta a Excel. Opcional: lee los correos de aviso en modo solo lectura. |
 | **Textos de pase** | Pases frecuentes listos para copiar y pegar, con los datos que faltan marcados. |
 | **Enseñarle un documento nuevo** | Le das un Word viejo, le decís qué partes cambian, y lo convierte en plantilla con su receta. Sin programar. |
@@ -36,9 +38,8 @@ Esos errores frenan expedientes, generan observaciones y, a veces, abren la puer
 
 ### La app (Windows)
 
-1. Instalá Python gratis desde python.org (marcá "Add Python to PATH").
-2. Bajá este repositorio (botón verde "Code", luego "Download ZIP") y descomprimilo.
-3. Doble clic en `iniciar_windows.bat`. La primera vez instala lo necesario y después abre la app en tu navegador, con pestañas para armar, revisar contratos, bandeja, pases e IA. Funciona solo en tu PC.
+1. Bajá este repositorio (botón verde "Code", luego "Download ZIP") y descomprimilo.
+2. Doble clic en `iniciar_windows.bat`. La primera vez instala lo necesario (incluso Python, si falta) y deja un acceso directo "Burocracia Cero" en el Escritorio. Después se abre en el navegador, con letra grande y pestañas para armar, revisar contratos, comparar, limpiar, bandeja, pases e IA. Funciona solo en tu PC.
 
 ### Por consola
 
@@ -78,7 +79,7 @@ Para PDF escaneados hay que instalar además [Tesseract](https://github.com/tess
 
 Cada tipo de documento es una **receta**: un archivo de texto (.yaml) que dice qué plantilla usar, qué datos hacen falta y dónde buscarlos. Cualquier empleado puede escribir una sin saber programar. Está explicado paso a paso en [docs/COMO_ENSENARLE.md](docs/COMO_ENSENARLE.md).
 
-Las recetas de cada provincia o municipio se comparten en la carpeta [recetas_comunidad](recetas_comunidad/).
+Las recetas de cada provincia o municipio se comparten en la carpeta [recetas_comunidad](recetas_comunidad/). Las normas de cada jurisdicción se van sumando en [docs/NORMAS_POR_PROVINCIA.md](docs/NORMAS_POR_PROVINCIA.md).
 
 ## Sumarse y proponer mejoras
 

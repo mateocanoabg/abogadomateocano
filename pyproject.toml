@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "burocracia-cero"
-version = "0.2.0"
+version = "0.3.0"
 description = "Herramienta libre para armar proyectos de resolución, dictámenes y contratos y controlar expedientes. Creado por el Dr. Mateo Cano."
 readme = "README.md"
 license = {text = "Apache-2.0"}
